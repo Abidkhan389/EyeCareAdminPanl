@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideAppTesting } from '../../../../../testing/app-testing';
 import { AddEditUserComponent } from './add-edit-user.component';
 
 describe('AddEditUserComponent', () => {
@@ -8,9 +9,9 @@ describe('AddEditUserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AddEditUserComponent]
-    })
-    .compileComponents();
+      imports: [AddEditUserComponent],
+      providers: [...provideAppTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AddEditUserComponent);
     component = fixture.componentInstance;

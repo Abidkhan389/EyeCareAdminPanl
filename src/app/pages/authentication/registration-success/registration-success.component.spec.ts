@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideAppTesting } from '../../../../testing/app-testing';
 import { RegistrationSuccessComponent } from './registration-success.component';
 
 describe('RegistrationSuccessComponent', () => {
@@ -8,9 +9,9 @@ describe('RegistrationSuccessComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RegistrationSuccessComponent]
-    })
-    .compileComponents();
+      imports: [RegistrationSuccessComponent],
+      providers: [...provideAppTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(RegistrationSuccessComponent);
     component = fixture.componentInstance;

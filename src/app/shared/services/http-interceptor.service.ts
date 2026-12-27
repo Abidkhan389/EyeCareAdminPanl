@@ -19,6 +19,35 @@ import { ALERT_TYPE } from 'src/app/shared/models/alert';
 import { APIToken } from 'src/app/_common/constant';
 import { TokenHelper } from 'src/app/_common/tokenHelper';
 
+/**
+ * Readable text for a failed API call. A 400 from the backend carries its own validation
+ * messages (ProblemDetails `errors`: either [{ propertyName, errorMessage }] from the
+ * validation pipeline, or { field: [messages] } from model binding, plus `detail`); show
+ * those rather than the generic "Http failure response ..." text.
+ */
+export function apiErrorMessage(error: HttpErrorResponse): string {
+  const body = error.error;
+  if (error.status === 400 && body && typeof body === 'object') {
+    const errors = body.errors;
+    const messages: string[] = [];
+    if (Array.isArray(errors)) {
+      for (const e of errors) {
+        const m = e?.errorMessage ?? e?.ErrorMessage;
+        if (typeof m === 'string' && m) messages.push(m);
+      }
+    } else if (errors && typeof errors === 'object') {
+      for (const list of Object.values(errors)) {
+        for (const m of Array.isArray(list) ? list : [list]) {
+          if (typeof m === 'string' && m) messages.push(m);
+        }
+      }
+    }
+    if (messages.length) return [...new Set(messages)].join(' ');
+    if (typeof body.detail === 'string' && body.detail) return body.detail;
+  }
+  return 'Error Details: ' + error.message;
+}
+
 let isRefreshing = false;
 const refreshSubject = new BehaviorSubject<string | null>(null);
 
@@ -106,10 +135,7 @@ export const appHttpInterceptor: HttpInterceptorFn = (req, next) => {
 
       // ❌ Other errors
       if (error.status !== 401) {
-        alertService.alert(
-          'Error Details: ' + error.message,
-          ALERT_TYPE.ERROR
-        );
+        alertService.alert(apiErrorMessage(error), ALERT_TYPE.ERROR);
       }
 
       return throwError(() => error);

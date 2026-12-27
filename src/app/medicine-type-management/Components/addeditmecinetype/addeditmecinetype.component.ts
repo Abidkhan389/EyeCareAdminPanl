@@ -43,7 +43,7 @@ export class AddeditmecinetypeComponent {
   }
   validateform() {
     this.MedicineTypeForm= this.fb.group({
-      typeName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(100)])],
+      typeName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(50)])],
       medicinePotency: this.fb.array([]),
     })
   }

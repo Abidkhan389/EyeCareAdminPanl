@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideAppTesting } from '../../../../testing/app-testing';
 import { GoogleCallbackComponent } from './google-callback.component';
 
 describe('GoogleCallbackComponent', () => {
@@ -8,9 +9,9 @@ describe('GoogleCallbackComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GoogleCallbackComponent]
-    })
-    .compileComponents();
+      imports: [GoogleCallbackComponent],
+      providers: [...provideAppTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GoogleCallbackComponent);
     component = fixture.componentInstance;
