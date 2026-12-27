@@ -1,91 +1,71 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
-import {
-  FormGroup,
-  FormControl,
-  Validators,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from 'src/app/auth/services/auth.service';
-import { passwordValidator } from 'src/app/shared/customValidators/passwordValidator';
-import { confirmPasswordValidator } from 'src/app/shared/customValidators/confirmPasswordValidator';
-import { confirmEmailOrPhoneNumber } from 'src/app/shared/customValidators/confirmEmailOrPhone';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ALERT_TYPE } from 'src/app/shared/models/alert';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { Router, RouterLink } from '@angular/router';
+
+import { AuthService } from '../../../auth/services/auth.service';
+import { confirmEmailOrPhoneNumber } from '../../../shared/customValidators/confirmEmailOrPhone';
+import { confirmPasswordValidator } from '../../../shared/customValidators/confirmPasswordValidator';
+import { passwordValidator } from '../../../shared/customValidators/passwordValidator';
+import { ALERT_TYPE } from '../../../shared/models/alert';
+import { AlertService } from '../../../shared/services/alert.service';
+
+/** What the register form sends: the e-mail or phone number as `uname`, and both password fields. */
+export interface RegisterRequest {
+  uname: string;
+  cpassword: string;
+  password: string;
+}
+
 @Component({
-    selector: 'app-side-register',
-    imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatIconModule,
-        MatButtonModule,
-        RouterLink,
-    ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './side-register.component.html'
+  selector: 'app-side-register',
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule, RouterLink],
+  templateUrl: './side-register.component.html',
 })
 export class AppSideRegisterComponent {
-  options = this.settings.getOptions();
-  hide = signal(true);
-  constructor(
-    private settings: CoreService,
-    private router: Router,
-    private authService: AuthService,
-    private alertService: AlertService
-  ) {}
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly alertService = inject(AlertService);
 
-  form = new FormGroup({
-    uname: new FormControl('', [
-      Validators.required,
-      Validators.minLength(6),
-      confirmEmailOrPhoneNumber(),
-    ]),
-    cpassword: new FormControl('', [
-      Validators.required,
-      confirmPasswordValidator('password'),
-    ]),
-    password: new FormControl('', [
-      Validators.required,
-      passwordValidator(),
-      Validators.minLength(8),
-    ]),
+  protected readonly hide = signal(true);
+
+  protected readonly form = new FormGroup({
+    uname: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(6), confirmEmailOrPhoneNumber()],
+    }),
+    cpassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, confirmPasswordValidator('password')],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, passwordValidator(), Validators.minLength(8)],
+    }),
   });
 
   get f() {
     return this.form.controls;
   }
 
-  submit() {
-    // console.log(this.form.value);
-    if (this.form.valid) {
-      //const { uname, cpassword, password } = this.form.value;
-      let model = { ...this.form.getRawValue() } as any;
-
-      this.authService
-        .registerUser(model)
-        .subscribe((x) => {
-          console.log(x);
-          if (x.success) {
-            this.router.navigate(['authentication/registersuccess']);
-          } else {
-            this.alertService.alert(
-              'Fialed to register. Please contact admin if issue persists!',
-              ALERT_TYPE.ERROR
-            );
-          }
-        });
+  submit(): void {
+    if (!this.form.valid) {
+      return;
     }
+    const model: RegisterRequest = this.form.getRawValue();
+    this.authService.registerUser(model).subscribe((response) => {
+      if (response.success) {
+        this.router.navigate(['authentication/registersuccess']);
+      } else {
+        this.alertService.alert('Fialed to register. Please contact admin if issue persists!', ALERT_TYPE.ERROR);
+      }
+    });
   }
-  clickEvent(event: MouseEvent) {
+
+  clickEvent(event: MouseEvent): void {
     this.hide.set(!this.hide());
     event.stopPropagation();
   }

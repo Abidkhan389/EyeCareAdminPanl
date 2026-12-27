@@ -39,7 +39,7 @@ export abstract class ApiService implements IBaseService {
 //     // showSuccessMessage(payload.message);
 //     return payload.data!;  // ✅ sirf actual data return karo
 //   } else {
-//     showErrorMessage(payload.message);
+//     showErrorMessage(payload.message as unknown as string);
 //     throw new Error(typeof payload.message === 'string' ? payload.message : JSON.stringify(payload.message)); // optional but recommended
 //   }
 // }
@@ -87,7 +87,7 @@ export abstract class ApiService implements IBaseService {
     if (payload.success) {
       return payload.data ?? [];
     } else {
-      showErrorMessage(payload.message);
+      showErrorMessage(payload.message as unknown as string);
       return [];
     }
   }

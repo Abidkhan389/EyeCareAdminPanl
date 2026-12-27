@@ -2,7 +2,7 @@
     <mat-card-content>
       <div class="table-xs-responsive " style="    margin-left: -28px;">
         <div class="row flex-nowrap">
-          @for(topcard of topcards; track topcard.title) {
+          @for(topcard of topcards(); track topcard.title) {
           <div class="col">
             <mat-card
               class="shadow-none text-center {{

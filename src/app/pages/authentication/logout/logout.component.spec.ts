@@ -1,24 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
+import { AuthService } from '../../../auth/services/auth.service';
 import { provideAppTesting } from '../../../../testing/app-testing';
 import { LogoutComponent } from './logout.component';
 
 describe('LogoutComponent', () => {
-  let component: LogoutComponent;
-  let fixture: ComponentFixture<LogoutComponent>;
+  it('signs the user out as soon as the page opens', () => {
+    TestBed.configureTestingModule({ imports: [LogoutComponent], providers: [...provideAppTesting()] });
+    const logout = spyOn(TestBed.inject(AuthService), 'logout');
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [LogoutComponent],
-      providers: [...provideAppTesting()],
-    }).compileComponents();
+    TestBed.createComponent(LogoutComponent).detectChanges();
 
-    fixture = TestBed.createComponent(LogoutComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(logout).toHaveBeenCalledTimes(1);
   });
 });

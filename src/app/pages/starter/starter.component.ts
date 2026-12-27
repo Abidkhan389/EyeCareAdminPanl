@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { AppWelcomeComponent } from 'src/app/dashboards/components/welcome/welcome.component';
 import { AppCustomersComponent } from 'src/app/dashboards/components/customers/customers.component';
 import { AppProjectsComponent } from 'src/app/dashboards/components/projects/projects.component';
@@ -24,7 +24,7 @@ import { MatCardModule } from '@angular/material/card';
     ],
     templateUrl: './starter.component.html',
     styleUrls: ['./starter.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    
     encapsulation: ViewEncapsulation.None
 })
 export class StarterComponent {}

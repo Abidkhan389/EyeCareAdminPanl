@@ -1,4 +1,4 @@
-@if(mobileQuery.matches) {
+@if(wide()) {
 <div class="horizontal-sidebar p-y-8">
   <div class="container">
     <div>
@@ -8,7 +8,7 @@
           [item]="item"
           class="parentBox {{ item.ddType }}"
           [ngClass]="{
-            pactive: item.route == parentActive ? 'pactive' : ''
+            pactive: item.route == parentActive() ? 'pactive' : ''
           }"
         >
         </app-horizontal-nav-item>

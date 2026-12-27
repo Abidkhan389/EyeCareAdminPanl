@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CoreService } from 'src/app/services/core.service';
+
+import { CoreService } from '../../../../services/core.service';
 
 @Component({
-    selector: 'app-branding',
-    imports: [RouterLink],
-    styles: `
+  selector: 'app-branding',
+  imports: [RouterLink],
+  styles: `
   .d-flex{
     display: flex;
     margin-bottom: -30px;
@@ -26,35 +27,25 @@ import { CoreService } from 'src/app/services/core.service';
     margin-left: 43px;
   }
   `,
-    changeDetection: ChangeDetectionStrategy.Eager,
-    template: `
+  template: `
     <div class="branding d-flex">
       <a [routerLink]="['/']">
-        <img
-          [src]="this.logoSrc"
-          class="align-middle m-2 branding-logo"
-          alt="logo"
-        />
+        <img [src]="logoSrc()" class="align-middle m-2 branding-logo" alt="logo" />
       </a>
-      @if(!this.options.sidenavCollapsed){
-      <p class="brand-p">Eye Care</p>
+      @if (!options().sidenavCollapsed) {
+        <p class="brand-p">Eye Care</p>
       }
     </div>
-    @if(!this.options.sidenavCollapsed){
-    <span class="brand-sp">EyeCare System</span>
+    @if (!options().sidenavCollapsed) {
+      <span class="brand-sp">EyeCare System</span>
     }
-  `
+  `,
 })
 export class BrandingComponent {
-  options = this.settings.getOptions();
-  logoSrc = './assets/LogoWithBrand/eye-care-logo.jpg';
-  constructor(private settings: CoreService) {
-    this.settings.notify.subscribe((x) => {
-      if (x['theme'] === 'dark') {
-        this.logoSrc = './assets/LogoWithBrand/logo_dark.png';
-      } else {
-        this.logoSrc = './assets/LogoWithBrand/eye-care-logo.jpg';
-      }
-    });
-  }
+  protected readonly options = inject(CoreService).options;
+  protected readonly logoSrc = computed(() =>
+    this.options().theme === 'dark'
+      ? './assets/LogoWithBrand/logo_dark.png'
+      : './assets/LogoWithBrand/eye-care-logo.jpg',
+  );
 }

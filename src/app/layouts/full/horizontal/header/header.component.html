@@ -101,7 +101,7 @@
     >
       <i-tabler
         class="d-flex icon-22"
-        [name]="options.theme === 'dark' ? 'sun' : 'moon'"
+        [name]="options().theme === 'dark' ? 'sun' : 'moon'"
       ></i-tabler>
     </button>
 
@@ -123,7 +123,7 @@
     <!-- --------------------------------------------------------------- -->
     <button [matMenuTriggerFor]="flags" mat-mini-fab color="inherit">
       <img
-        [src]="selectedLanguage.icon"
+        [src]="selectedLanguage().icon"
         class="rounded-circle object-cover icon-20 m-t-4"
       />
     </button>

@@ -3,7 +3,7 @@
 
     <div class="p-24">
       <h6 class="f-s-16 f-w-600 mat-subtitle-1 f-s-16 m-b-16">Theme Option</h6>
-      <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.theme" (change)="setDark()"
+      <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().theme" (ngModelChange)="update({ theme: $event })"
         class="customizer-button-group gap-16" [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
         <mat-button-toggle [value]="'light'">
           <div class="d-flex align-items-center f-w-500">
@@ -23,7 +23,7 @@
         <h6 class="f-s-16 f-w-600 mat-subtitle-1 f-s-16 m-b-16 m-t-24 p-t-16">
           Theme Colors
         </h6>
-        <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.activeTheme" (change)="setColor()"
+        <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().activeTheme" (ngModelChange)="update({ activeTheme: $event })"
           class="customizer-button-group theme-colors two-row"
           [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
           <mat-button-toggle [value]="'blue_theme'" class="b-all">
@@ -70,7 +70,7 @@
         Theme Direction
       </h6>
 
-      <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.dir" (change)="setDir()"
+      <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().dir" (ngModelChange)="update({ dir: $event })"
         class="customizer-button-group gap-16" [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
         <mat-button-toggle [value]="'ltr'">
           <div class="d-flex align-items-center f-w-500">
@@ -86,14 +86,14 @@
         </mat-button-toggle>
       </mat-button-toggle-group>
 
-      @if(!options.horizontal){
+      @if(!options().horizontal){
       <div>
         <h6 class="f-s-16 f-w-600 mat-subtitle-1 f-s-16 m-b-16 m-t-24 p-t-16">
           Sidebar type
         </h6>
 
-        <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.sidenavCollapsed"
-          (change)="setSidebar()" class="customizer-button-group gap-16"
+        <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().sidenavCollapsed" (ngModelChange)="update({ sidenavCollapsed: $event })"
+          class="customizer-button-group gap-16"
           [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
           <mat-button-toggle [value]="false">
             <div class="d-flex align-items-center f-w-500">
@@ -114,7 +114,7 @@
         Layout type
       </h6>
 
-      <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.horizontal"
+      <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().horizontal" (ngModelChange)="update({ horizontal: $event })"
         class="customizer-button-group gap-16" [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
         <mat-button-toggle [value]="false">
           <div class="d-flex align-items-center f-w-500">
@@ -134,7 +134,7 @@
         Card with
       </h6>
 
-      <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.cardBorder"
+      <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().cardBorder" (ngModelChange)="update({ cardBorder: $event })"
         class="customizer-button-group gap-16" [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
         <mat-button-toggle [value]="false">
           <div class="d-flex align-items-center f-w-500">
@@ -154,7 +154,7 @@
         Container Option
       </h6>
 
-      <mat-button-toggle-group #group="matButtonToggleGroup" [(ngModel)]="options.boxed"
+      <mat-button-toggle-group #group="matButtonToggleGroup" [ngModel]="options().boxed" (ngModelChange)="update({ boxed: $event })"
         class="customizer-button-group gap-16" [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()">
         <mat-button-toggle [value]="false">
           <div class="d-flex align-items-center f-w-500">

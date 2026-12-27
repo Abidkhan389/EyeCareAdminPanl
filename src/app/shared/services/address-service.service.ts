@@ -4,25 +4,23 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class AddressServiceService {
-  constructor() {}
-
   getCountries(): Country[] {
-    return this.countryList; // Adjust the path to your JSON file
+    return this.countryList;
   }
 
-  // Fetch states based on country code (e.g., 'USA', 'CAN')
+  /** The states or provinces of a country (only USA and CAN have lists; others answer []). */
   getStates(countryCode: string): State[] {
-    return this.statesList[countryCode]; // Adjust the path to your JSON file
+    return this.statesList[countryCode] ?? [];
   }
 
-  countryList: Country[] = [
+  readonly countryList: Country[] = [
     { code: 'USA', name: 'United States' },
     { code: 'CAN', name: 'Canada' },
     { code: 'MEX', name: 'Mexico' },
     { code: 'GBR', name: 'United Kingdom' },
     { code: 'AUS', name: 'Australia' },
   ];
-  statesList: CountryStates = {
+  readonly statesList: CountryStates = {
     USA: [
       { code: 'AL', name: 'Alabama' },
       { code: 'AK', name: 'Alaska' },

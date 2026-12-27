@@ -45,7 +45,7 @@
 
               <!-- <div class="or-border m-t-30">or sign in with</div> -->
 
-              @if (step === 'credentials') {
+              @if (step() === 'credentials') {
                 <form class="m-t-30" [formGroup]="form" (ngSubmit)="submit($event)">
                   <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Username</mat-label>
                   <mat-form-field appearance="outline" class="w-100" color="primary">
@@ -88,7 +88,7 @@
                   <!-- input -->
                 </form>
               }
-              @if (step === 'credentials') {
+              @if (step() === 'credentials') {
                 <button mat-stroked-button color="primary" class="w-100 m-t-12" type="button" (click)="loginWithGoogle()">
                   <div class="d-flex align-items-center justify-content-center">
                     <img src="https://developers.google.com/identity/images/g-logo.png" alt="google" width="18" class="m-r-8" />
@@ -103,7 +103,7 @@
               }
 
               <!-- Two-Factor Authentication: first-time authenticator setup -->
-              @if (step === 'setup') {
+              @if (step() === 'setup') {
                 <div class="m-t-30">
                   <h6 class="f-w-600 f-s-16 m-b-8">Set up your Authenticator app</h6>
                   <span class="f-s-14 d-block m-b-16">
@@ -111,13 +111,13 @@
                     compatible app, then enter the 6-digit code it shows below.
                   </span>
                   <div class="d-flex justify-content-center m-b-16">
-                    @if (qrCodeDataUrl) {
-                      <img [src]="qrCodeDataUrl" alt="Authenticator QR code" width="180" height="180" />
+                    @if (qrCodeDataUrl()) {
+                      <img [src]="qrCodeDataUrl()" alt="Authenticator QR code" width="180" height="180" />
                     }
                   </div>
-                  @if (otpSecret) {
+                  @if (otpSecret()) {
                     <span class="f-s-12 d-block m-b-16 text-center">
-                      Can't scan it? Enter this key manually: <strong>{{ otpSecret }}</strong>
+                      Can't scan it? Enter this key manually: <strong>{{ otpSecret() }}</strong>
                     </span>
                   }
                   <form [formGroup]="twoFactorForm" (ngSubmit)="verifyTwoFactor($event)">
@@ -136,26 +136,26 @@
               }
 
               <!-- Two-Factor Authentication: enter code for an already-configured authenticator -->
-              @if (step === 'code') {
+              @if (step() === 'code') {
                 <div class="m-t-30">
                   <h6 class="f-w-600 f-s-16 m-b-8">Two-Factor Authentication</h6>
                   <span class="f-s-14 d-block m-b-16">
-                    {{ useRecoveryCode
+                    {{ useRecoveryCode()
                     ? 'Enter one of your recovery codes.'
                     : 'Enter the 6-digit code from your authenticator app.' }}
                   </span>
                   <form [formGroup]="twoFactorForm" (ngSubmit)="verifyTwoFactor($event)">
                     <mat-form-field appearance="outline" class="w-100" color="primary">
                       <input matInput formControlName="code"
-                        [maxlength]="useRecoveryCode ? 20 : 6"
-                        [placeholder]="useRecoveryCode ? 'Recovery code' : '123456'" />
+                        [maxlength]="useRecoveryCode() ? 20 : 6"
+                        [placeholder]="useRecoveryCode() ? 'Recovery code' : '123456'" />
                       </mat-form-field>
                       <button mat-flat-button color="primary" class="w-100" [disabled]="twoFactorForm.invalid">
                         Verify &amp; Sign In
                       </button>
                       <div class="d-flex align-items-center justify-content-between m-t-12">
                         <a class="text-primary f-w-600 text-decoration-none f-s-14" (click)="toggleRecoveryCode()">
-                          {{ useRecoveryCode ? 'Use authenticator code instead' : 'Use a recovery code instead' }}
+                          {{ useRecoveryCode() ? 'Use authenticator code instead' : 'Use a recovery code instead' }}
                         </a>
                       </div>
                       <button mat-button type="button" class="w-100 m-t-8" (click)="backToCredentials()">
@@ -166,7 +166,7 @@
                 }
 
                 <!-- Two-Factor Authentication: show one-time recovery codes after first setup -->
-                @if (step === 'recovery-codes') {
+                @if (step() === 'recovery-codes') {
                   <div class="m-t-30">
                     <h6 class="f-w-600 f-s-16 m-b-8">Save your recovery codes</h6>
                     <span class="f-s-14 d-block m-b-16">
@@ -174,7 +174,7 @@
                       access to your authenticator app. They won't be shown again.
                     </span>
                     <div class="recovery-codes-box m-b-16 p-16" style="background:rgba(0,0,0,0.04); border-radius:8px;">
-                      @for (code of recoveryCodes; track code) {
+                      @for (code of recoveryCodes(); track code) {
                         <div class="f-s-14 f-w-600" style="font-family: monospace;">
                           {{ code }}
                         </div>

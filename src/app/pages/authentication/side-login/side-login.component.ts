@@ -1,250 +1,220 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
-import {
-  FormGroup,
-  FormControl,
-  Validators,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { AuthService } from 'src/app/auth/services/auth.service';
-import { LoadingService } from 'src/app/shared/services/loading.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { finalize, first } from 'rxjs';
-import { ALERT_TYPE } from 'src/app/shared/models/alert';
-import { TokenHelper } from 'src/app/_common/tokenHelper';
-import { APIToken } from 'src/app/_common/constant';
-import { toDataURL } from 'qrcode';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
+import { toDataURL } from 'qrcode';
+import { finalize, first } from 'rxjs';
+
+import { APIToken } from '../../../_common/constant';
+import { AuthService } from '../../../auth/services/auth.service';
+import { LoginData, LoginRequest } from '../../../auth/models/auth.models';
+import { ApiResponse } from '../../../core/api/api-response';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
+import { ALERT_TYPE } from '../../../shared/models/alert';
+import { AlertService } from '../../../shared/services/alert.service';
+import { LoadingService } from '../../../shared/services/loading.service';
+
 type LoginStep = 'credentials' | 'setup' | 'code' | 'recovery-codes';
 
+const LOGIN_FAILED = 'Login failed. Username or password maybe incorrect!';
+const CODE_PATTERN = /^\d{6}$/;
+
+/** The token that lets a browser skip the second step on later sign-ins (kept across sign-outs). */
+const trustedDevice = {
+  get: (): string | null => localStorage.getItem(APIToken.trustedDeviceTokenKey),
+  set: (token: string): void => localStorage.setItem(APIToken.trustedDeviceTokenKey, token),
+};
+
 @Component({
-    selector: 'app-side-login',
-    imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        MatButtonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatIconModule,
-        MatCheckboxModule,
-        RouterLink,
-        LoadingComponent,
-    ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './side-login.component.html'
+  selector: 'app-side-login',
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatCheckboxModule,
+    RouterLink,
+    LoadingComponent,
+  ],
+  templateUrl: './side-login.component.html',
 })
 export class AppSideLoginComponent {
-  options = this.settings.getOptions();
-  hide = signal(true);
-  constructor(
-    private settings: CoreService,
-    private router: Router,
-    private authService: AuthService,
-    private loadingService: LoadingService,
-    private alertService: AlertService
-  ) {
+  private readonly authService = inject(AuthService);
+  private readonly loadingService = inject(LoadingService);
+  private readonly alertService = inject(AlertService);
 
-  }
+  protected readonly hide = signal(true);
 
-  form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.minLength(6)]),
-    password: new FormControl('', [Validators.required]),
-    rememberDevice: new FormControl(false),
+  protected readonly form = new FormGroup({
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    rememberDevice: new FormControl(false, { nonNullable: true }),
   });
 
   // --- Two-Factor Authentication state ---
-  step: LoginStep = 'credentials';
-  useRecoveryCode = false;
-  qrCodeDataUrl: string | null = null;
-  otpSecret: string | null = null;
-  recoveryCodes: string[] = [];
+  protected readonly step = signal<LoginStep>('credentials');
+  protected readonly useRecoveryCode = signal(false);
+  protected readonly qrCodeDataUrl = signal<string | null>(null);
+  protected readonly otpSecret = signal<string | null>(null);
+  protected readonly recoveryCodes = signal<string[]>([]);
   private pendingCredentials: { email: string; password: string; rememberDevice: boolean } | null = null;
-  private pendingLoginData: any = null;
+  private pendingLoginData: LoginData | null = null;
 
-  private readonly CODE_PATTERN = /^\d{6}$/;
-
-  twoFactorForm = new FormGroup({
-    code: new FormControl('', [Validators.required, Validators.pattern(this.CODE_PATTERN)]),
+  protected readonly twoFactorForm = new FormGroup({
+    code: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(CODE_PATTERN)] }),
   });
 
   get f() {
     return this.form.controls;
   }
 
-  submit(e: Event) {
+  submit(e: Event): void {
     e.preventDefault();
 
     if (this.form.invalid) {
       return;
     }
 
-    this.pendingCredentials = {
-      email: this.form.getRawValue().email ?? '',
-      password: this.form.getRawValue().password ?? '',
-      rememberDevice: this.form.getRawValue().rememberDevice ?? false,
-    };
-
+    this.pendingCredentials = this.form.getRawValue();
     this.doLogin(null, null);
   }
 
-  verifyTwoFactor(e: Event) {
+  verifyTwoFactor(e: Event): void {
     e.preventDefault();
 
     if (this.twoFactorForm.invalid || !this.pendingCredentials) {
       return;
     }
 
-    const code = this.twoFactorForm.getRawValue().code ?? '';
-    this.doLogin(
-      this.useRecoveryCode ? null : code,
-      this.useRecoveryCode ? code : null
-    );
+    const code = this.twoFactorForm.getRawValue().code;
+    this.doLogin(this.useRecoveryCode() ? null : code, this.useRecoveryCode() ? code : null);
   }
 
-  private doLogin(twoFactorCode: string | null, twoFactorRecoveryCode: string | null) {
+  private doLogin(twoFactorCode: string | null, twoFactorRecoveryCode: string | null): void {
     if (!this.pendingCredentials) {
       return;
     }
 
     this.loadingService.show();
 
-    const model: any = {
+    const model: LoginRequest = {
       email: this.pendingCredentials.email,
       password: this.pendingCredentials.password,
       twoFactorCode,
       twoFactorRecoveryCode,
       rememberDevice: this.pendingCredentials.rememberDevice,
-      trustedDeviceToken: localStorage.getItem(APIToken.trustedDeviceTokenKey),
+      trustedDeviceToken: trustedDevice.get(),
     };
 
     this.authService
       .login(model)
       .pipe(
         first(),
-        finalize(() => {
-          this.loadingService.hide();
-        })
+        finalize(() => this.loadingService.hide()),
       )
       .subscribe({
-        next: (response: any) => this.handleLoginResponse(response),
-        error: () => {
-          this.alertService.alert(
-            'Login failed. Username or password maybe incorrect!',
-            ALERT_TYPE.ERROR
-          );
-        },
+        next: (response) => this.handleLoginResponse(response),
+        error: () => this.alertService.alert(LOGIN_FAILED, ALERT_TYPE.ERROR),
       });
   }
 
-  private handleLoginResponse(response: any) {
+  private handleLoginResponse(response: ApiResponse<LoginData | null>): void {
     if (!response.success) {
-      this.alertService.alert(
-        response.message ?? 'Login failed. Username or password maybe incorrect!',
-        ALERT_TYPE.ERROR
-      );
+      this.alertService.alert(response.message ?? LOGIN_FAILED, ALERT_TYPE.ERROR);
       return;
     }
 
     const data = response.data;
 
     if (data?.requiresTwoFactor) {
-      this.useRecoveryCode = false;
+      this.useRecoveryCode.set(false);
       this.twoFactorForm.reset();
       this.applyTwoFactorValidators();
 
       if (data.setupRequired) {
-        this.otpSecret = data.secret;
-        this.step = 'setup';
-        this.generateQrCode(data.otpAuthUri);
+        this.otpSecret.set(data.secret ?? null);
+        this.step.set('setup');
+        this.generateQrCode(data.otpAuthUri ?? '');
       } else {
-        this.step = 'code';
+        this.step.set('code');
       }
       return;
     }
 
     if (!data) {
-      this.alertService.alert(
-        'Login failed. Username or password maybe incorrect!',
-        ALERT_TYPE.ERROR
-      );
+      this.alertService.alert(LOGIN_FAILED, ALERT_TYPE.ERROR);
       return;
     }
 
     if (data.recoveryCodes?.length) {
       // First time the authenticator is confirmed - show the one-time recovery
       // codes before finishing the login.
-      this.recoveryCodes = data.recoveryCodes;
+      this.recoveryCodes.set(data.recoveryCodes);
       this.pendingLoginData = data;
-      this.step = 'recovery-codes';
+      this.step.set('recovery-codes');
       return;
     }
 
     this.completeLogin(data);
   }
 
-  private generateQrCode(otpAuthUri: string) {
-    this.qrCodeDataUrl = null;
+  private generateQrCode(otpAuthUri: string): void {
+    this.qrCodeDataUrl.set(null);
     toDataURL(otpAuthUri)
-      .then((url) => (this.qrCodeDataUrl = url))
+      .then((url) => this.qrCodeDataUrl.set(url))
       .catch(() => {
-        this.alertService.alert(
-          'Unable to generate the QR code. Please use the manual key instead.',
-          ALERT_TYPE.WARNING
-        );
+        this.alertService.alert('Unable to generate the QR code. Please use the manual key instead.', ALERT_TYPE.WARNING);
       });
   }
 
-  continueAfterRecoveryCodes() {
+  continueAfterRecoveryCodes(): void {
     if (this.pendingLoginData) {
       this.completeLogin(this.pendingLoginData);
     }
   }
 
-  private completeLogin(data: any) {
+  private completeLogin(data: LoginData): void {
     if (data.trustedDeviceToken) {
-      localStorage.setItem(APIToken.trustedDeviceTokenKey, data.trustedDeviceToken);
+      trustedDevice.set(data.trustedDeviceToken);
     }
     this.authService.startSession(data);
   }
 
-  toggleRecoveryCode() {
-    this.useRecoveryCode = !this.useRecoveryCode;
+  toggleRecoveryCode(): void {
+    this.useRecoveryCode.update((useCode) => !useCode);
     this.twoFactorForm.reset();
     this.applyTwoFactorValidators();
   }
 
-  private applyTwoFactorValidators() {
-    const control = this.twoFactorForm.get('code');
-    if (this.useRecoveryCode) {
-      control?.setValidators([Validators.required, Validators.minLength(5)]);
+  private applyTwoFactorValidators(): void {
+    const control = this.twoFactorForm.controls.code;
+    if (this.useRecoveryCode()) {
+      control.setValidators([Validators.required, Validators.minLength(5)]);
     } else {
-      control?.setValidators([Validators.required, Validators.pattern(this.CODE_PATTERN)]);
+      control.setValidators([Validators.required, Validators.pattern(CODE_PATTERN)]);
     }
-    control?.updateValueAndValidity();
+    control.updateValueAndValidity();
   }
 
-  backToCredentials() {
-    this.step = 'credentials';
+  backToCredentials(): void {
+    this.step.set('credentials');
     this.pendingCredentials = null;
-    this.qrCodeDataUrl = null;
-    this.otpSecret = null;
+    this.qrCodeDataUrl.set(null);
+    this.otpSecret.set(null);
     this.twoFactorForm.reset();
   }
 
-  clickEvent(event: MouseEvent) {
+  clickEvent(event: MouseEvent): void {
     this.hide.set(!this.hide());
     event.stopPropagation();
   }
-  loginWithGoogle() {
-    // Trigger Google login
+
+  loginWithGoogle(): void {
     this.authService.googleLogin();
   }
 }

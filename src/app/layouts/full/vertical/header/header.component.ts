@@ -1,31 +1,26 @@
-import {
-  Component,
-  Output,
-  EventEmitter,
-  Input,
-  ViewEncapsulation,
-  ChangeDetectionStrategy
-} from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { navItems } from '../sidebar/sidebar-data';
-import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { TablerIconComponent } from 'angular-tabler-icons';
-import { Route, Router, RouterLink } from '@angular/router';
-
+import { Component, ViewEncapsulation, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PatientReportsByDoctorComponent } from 'src/app/auth/patient-reports-by-doctor/patient-reports-by-doctor.component';
-import { ROLES } from 'src/app/shared/models/ROLES';
-
-import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatDividerModule } from '@angular/material/divider';
-interface notifications {
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TablerIconComponent } from 'angular-tabler-icons';
+
+import { PatientReportsByDoctorComponent } from '../../../../auth/patient-reports-by-doctor/patient-reports-by-doctor.component';
+import { AuthService } from '../../../../auth/services/auth.service';
+import { SessionService } from '../../../../core/session/session.service';
+import { CoreService } from '../../../../services/core.service';
+import { ROLES } from '../../../../shared/models/ROLES';
+import { navItems } from '../sidebar/sidebar-data';
+
+interface HeaderNotification {
   id: number;
   icon: string;
   color: string;
@@ -34,15 +29,15 @@ interface notifications {
   subtitle: string;
 }
 
-interface profiledd {
+interface ProfileLink {
   id: number;
   title: string;
   link: string;
-  queryParams?: { [key: string]: string }; // Add this line
+  queryParams?: Record<string, string>;
   new?: boolean;
 }
 
-interface apps {
+interface HeaderApp {
   id: number;
   icon: string;
   color: string;
@@ -50,54 +45,69 @@ interface apps {
   subtitle: string;
   link: string;
 }
-interface loginUserDetail {
-  userFullName: string;
-  userRole: string;
-  userProfilePicturePath: string;
-  userEmail: string;
+
+interface Language {
+  language: string;
+  code: string;
+  type?: string;
+  icon: string;
 }
 
+const DEFAULT_AVATAR = '/assets/images/profile/user-1.jpg';
+
 @Component({
-    selector: 'app-header',
-    imports: [
-        MatIconModule,
-        MatButtonModule,
-        MatTooltipModule,
-        MatMenuModule,
-        MatToolbarModule,
-        FormsModule,
-        TranslatePipe,
-        TablerIconComponent,
-        RouterLink,
-    ],
-    templateUrl: './header.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+  selector: 'app-header',
+  imports: [
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    MatMenuModule,
+    MatToolbarModule,
+    TranslatePipe,
+    TablerIconComponent,
+    RouterLink,
+  ],
+  templateUrl: './header.component.html',
+  encapsulation: ViewEncapsulation.None,
 })
 export class HeaderComponent {
-  @Input() showToggle = true;
-  @Input() toggleChecked = false;
-  @Output() toggleMobileNav = new EventEmitter<void>();
-  @Output() toggleMobileFilterNav = new EventEmitter<void>();
-  @Output() toggleCollapsed = new EventEmitter<void>();
-  isSuperAdmin = false;
-  userDetail: loginUserDetail = {
-    userFullName: '',
-    userRole: '',
-    userProfilePicturePath: '',
-    userEmail: '',
-  };
+  private readonly settings = inject(CoreService);
+  private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
+  private readonly authService = inject(AuthService);
+  private readonly session = inject(SessionService);
 
-  showFiller = false;
+  readonly showToggle = input(true);
+  readonly toggleMobileNav = output<void>();
+  readonly toggleMobileFilterNav = output<void>();
+  readonly toggleCollapsed = output<void>();
 
-  public selectedLanguage: any = {
+  protected readonly options = this.settings.options;
+
+  protected readonly isSuperAdmin = computed(() => this.session.user().roles.includes(ROLES.SuperAdmin));
+  /** Admins and super admins also see the subscription and invoice links in the profile menu. */
+  protected readonly isAdmin = computed(() => {
+    const roles = this.session.user().roles;
+    return roles.includes(ROLES.Admin) || roles.includes(ROLES.SuperAdmin);
+  });
+
+  protected readonly userDetail = computed(() => {
+    const user = this.session.user();
+    return {
+      userFullName: `${user.firstName} ${user.lastName}`,
+      userEmail: user.userName,
+      userProfilePicturePath: user.profilePicture ? this.adjustProfileImgUrl(user.profilePicture) : DEFAULT_AVATAR,
+    };
+  });
+
+  protected readonly selectedLanguage = signal<Language>({
     language: 'English',
     code: 'en',
     type: 'US',
     icon: '/assets/images/flag/icon-flag-en.svg',
-  };
+  });
 
-  public languages: any[] = [
+  protected readonly languages: Language[] = [
     {
       language: 'English',
       code: 'en',
@@ -109,48 +119,7 @@ export class HeaderComponent {
       code: 'ar',
       icon: '/assets/images/flag/icon-flag-es.svg',
     },
-    // {
-    //   language: 'Español',
-    //   code: 'es',
-    //   icon: '/assets/images/flag/icon-flag-es.svg',
-    // },
-    // {
-    //   language: 'Français',
-    //   code: 'fr',
-    //   icon: '/assets/images/flag/icon-flag-fr.svg',
-    // },
-    // {
-    //   language: 'German',
-    //   code: 'de',
-    //   icon: '/assets/images/flag/icon-flag-de.svg',
-    // },
   ];
-
-  constructor(
-    private settings: CoreService,
-    private vsidenav: CoreService,
-    public dialog: MatDialog,
-    private translate: TranslateService,
-    private router: Router
-  ) {
-  }
-  trackByTitle(index: number, profile: profiledd): string {
-    return profile.title;
-  }
-  ngOnInit(): void {
-    const rolesStr = localStorage.getItem('roles') || '';
-  this.isSuperAdmin = rolesStr.split(',').includes(ROLES.SuperAdmin);
-    this.userDetail.userFullName =
-      localStorage.getItem('firstName') +
-      ' ' +
-      localStorage.getItem('lastName');
-    this.userDetail.userEmail = localStorage.getItem('email') ?? '';
-    this.userDetail.userRole = localStorage.getItem('roles') ?? '';
-    const profileImage = localStorage.getItem('profilePicture');
-    this.userDetail.userProfilePicturePath = profileImage
-      ? this.adjustProfileImgUrl(profileImage)
-      : '/assets/images/profile/user-1.jpg';
-  }
 
   adjustProfileImgUrl(profileImage: string): string {
     if (profileImage.includes('http') || profileImage.includes('https')) {
@@ -159,33 +128,35 @@ export class HeaderComponent {
     return `/UploadedFiles/${profileImage}`;
   }
 
-  options = this.settings.getOptions();
-
-  setDark() {
+  protected setDark(): void {
     this.settings.toggleTheme();
   }
-  openPatientReports() {
+
+  protected openPatientReports(): void {
     this.dialog.open(PatientReportsByDoctorComponent, {
       width: '60%',
       autoFocus: false,
       disableClose: true,
-      data: {} // pass any data if needed
-    });
-  }
-  openDialog() {
-    const dialogRef = this.dialog.open(AppSearchDialogComponent);
-
-    dialogRef.afterClosed().subscribe((result) => {
-      console.log(`Dialog result: ${result}`);
+      data: {},
     });
   }
 
-  changeLanguage(lang: any): void {
+  protected openDialog(): void {
+    this.dialog.open(AppSearchDialogComponent);
+  }
+
+  protected changeLanguage(lang: Language): void {
     this.translate.use(lang.code);
-    this.selectedLanguage = lang;
+    this.selectedLanguage.set(lang);
   }
 
-  notifications: notifications[] = [
+  protected onSignOut(profile: ProfileLink): void {
+    if (profile.title === 'Sign Out') {
+      this.authService.logout();
+    }
+  }
+
+  protected readonly notifications: HeaderNotification[] = [
     {
       id: 1,
       icon: 'a-b-2',
@@ -228,7 +199,7 @@ export class HeaderComponent {
     },
   ];
 
-  profiledd: profiledd[] = [
+  protected readonly profiledd: ProfileLink[] = [
     {
       id: 1,
       title: 'My Profile',
@@ -261,7 +232,7 @@ export class HeaderComponent {
     },
   ];
 
-  apps: apps[] = [
+  protected readonly apps: HeaderApp[] = [
     {
       id: 1,
       icon: 'solar:chat-line-line-duotone',
@@ -327,38 +298,23 @@ export class HeaderComponent {
       link: '/',
     },
   ];
-
-  onSignOut(profile: profiledd): void {
-    if (profile.title === 'Sign Out') {
-      localStorage.clear(); // Clear all localStorage items
-      // Redirect to login page
-      this.router.navigate(['/authentication/login']);
-    }
-  }
 }
 
 @Component({
-    selector: 'search-dialog',
-    imports: [
-        FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatButtonModule,
-        MatDialogModule,
-        MatDividerModule,
-        TablerIconComponent,
-        RouterLink,
-    ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: 'search-dialog.component.html'
+  selector: 'search-dialog',
+  imports: [
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatDividerModule,
+    TablerIconComponent,
+    RouterLink,
+  ],
+  templateUrl: 'search-dialog.component.html',
 })
 export class AppSearchDialogComponent {
-  searchText: string = '';
-  navItems = navItems;
-
-  navItemsData = navItems.filter((navitem) => navitem.displayName);
-
-  // filtered = this.navItemsData.find((obj) => {
-  //   return obj.displayName == this.searchinput;
-  // });
+  protected readonly searchText = signal('');
+  protected readonly navItemsData = navItems.filter((navitem) => navitem.displayName);
 }

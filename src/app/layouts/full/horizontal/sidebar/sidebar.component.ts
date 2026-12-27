@@ -1,44 +1,36 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  ChangeDetectorRef,
-  OnChanges,
-  ChangeDetectionStrategy
-} from '@angular/core';
-import { navItems } from './sidebar-data';
-import { Router } from '@angular/router';
-import { NavService } from '../../../../services/nav.service';
-import { MediaMatcher } from '@angular/cdk/layout';
-import { AppHorizontalNavItemComponent } from './nav-item/nav-item.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { NgClass } from '@angular/common';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { map } from 'rxjs';
+
+import { AppHorizontalNavItemComponent } from './nav-item/nav-item.component';
+import { navItems } from './sidebar-data';
 
 @Component({
-    selector: 'app-horizontal-sidebar',
-    imports: [AppHorizontalNavItemComponent, NgClass],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './sidebar.component.html'
+  selector: 'app-horizontal-sidebar',
+  imports: [AppHorizontalNavItemComponent, NgClass],
+  templateUrl: './sidebar.component.html',
 })
-export class AppHorizontalSidebarComponent implements OnInit {
-  navItems = navItems;
-  parentActive = '';
+export class AppHorizontalSidebarComponent {
+  private readonly router = inject(Router);
 
-  mobileQuery: MediaQueryList;
-  private _mobileQueryListener: () => void;
+  protected readonly navItems = navItems;
+  /** First URL segment of the current page, to mark the matching top-level entry. */
+  protected readonly parentActive = signal('');
 
-  constructor(
-    public navService: NavService,
-    public router: Router,
-    media: MediaMatcher,
-    changeDetectorRef: ChangeDetectorRef
-  ) {
-    this.mobileQuery = media.matchMedia('(min-width: 1100px)');
-    this._mobileQueryListener = () => changeDetectorRef.detectChanges();
-    this.mobileQuery.addListener(this._mobileQueryListener);
-    this.router.events.subscribe(
-      () => (this.parentActive = this.router.url.split('/')[1])
-    );
+  /** True when the window is wide enough (1100px) to show the menu bar. */
+  protected readonly wide = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 1100px)')
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  constructor() {
+    this.router.events
+      .pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(() => this.parentActive.set(this.router.url.split('/')[1]));
   }
-
-  ngOnInit(): void { }
 }

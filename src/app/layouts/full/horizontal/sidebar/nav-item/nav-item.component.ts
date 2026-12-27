@@ -1,38 +1,31 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  ChangeDetectionStrategy
-} from '@angular/core';
-import { Router } from '@angular/router';
-import { NavService } from '../../../../../services/nav.service';
 import { NgClass } from '@angular/common';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
-import { MatListModule } from '@angular/material/list';
+import { NavService } from '../../../../../services/nav.service';
+import { NavItem } from '../../../vertical/sidebar/nav-item/nav-item';
+
 @Component({
-    selector: 'app-horizontal-nav-item',
-    imports: [
-        MatIconModule,
-        MatListModule,
-        NgClass
-    ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './nav-item.component.html'
+  selector: 'app-horizontal-nav-item',
+  imports: [MatIconModule, NgClass],
+  templateUrl: './nav-item.component.html',
 })
-export class AppHorizontalNavItemComponent implements OnInit {
-  @Input() depth: any;
-  @Input() item: any;
+export class AppHorizontalNavItemComponent {
+  private readonly router = inject(Router);
+  private readonly navService = inject(NavService);
 
-  constructor(public navService: NavService, public router: Router) {
-    if (this.depth === undefined) {
-      this.depth = 0;
-    }
-  }
+  readonly item = input.required<NavItem>();
 
-  ngOnInit() { }
-  onItemSelected(item: any) {
-    if (!item.children || !item.children.length) {
+  /** Highlights the entry whose route is the current page (re-evaluated on every navigation). */
+  protected readonly isActive = computed(() => {
+    this.navService.currentUrl();
+    const route = this.item().route;
+    return route ? this.router.isActive(route, true) : false;
+  });
+
+  protected onItemSelected(item: NavItem): void {
+    if (!item.children?.length && item.route) {
       this.router.navigate([item.route]);
     }
   }

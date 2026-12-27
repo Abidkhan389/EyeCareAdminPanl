@@ -1,26 +1,14 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-  ChangeDetectionStrategy
-} from '@angular/core';
-import { BrandingComponent } from './branding.component';
+import { Component, input, output } from '@angular/core';
 import { TablerIconComponent } from 'angular-tabler-icons';
 
-@Component({
-    selector: 'app-sidebar',
-    imports: [BrandingComponent, TablerIconComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './sidebar.component.html'
-})
-export class SidebarComponent implements OnInit {
-  constructor() { }
-  @Input() showToggle = true;
-  @Output() toggleMobileNav = new EventEmitter<void>();
-  @Output() toggleCollapsed = new EventEmitter<void>();
+import { BrandingComponent } from './branding.component';
 
-  ngOnInit(): void { }
+@Component({
+  selector: 'app-sidebar',
+  imports: [BrandingComponent, TablerIconComponent],
+  templateUrl: './sidebar.component.html',
+})
+export class SidebarComponent {
+  readonly showToggle = input(true);
+  readonly toggleMobileNav = output<void>();
 }

@@ -13,17 +13,17 @@
               ></i>
             </div>
             <mat-card-title class="f-s-20 text-nowrap"
-              >Welcome <br />{{loginuserName}}</mat-card-title
+              >Welcome <br />{{session.user().fullName}}</mat-card-title
             >
           </div>
           <div class="row mt-auto">
             <div class="col-6 border-white-50">
               <span class="op-75">Curr.Month Patient</span>
-              <h5 class="m-b-0 text-white f-s-23 m-t-4 f-w-700">{{currentMonthCount}}</h5>
+              <h5 class="m-b-0 text-white f-s-23 m-t-4 f-w-700">{{currentMonthCount()}}</h5>
             </div>
             <div class="col-6">
               <span class="op-75">Curr.Week Patient</span>
-              <h5 class="m-b-0 text-white f-s-23 m-t-4 f-w-700">{{CurrentWeekCount}}</h5>
+              <h5 class="m-b-0 text-white f-s-23 m-t-4 f-w-700">{{currentWeekCount()}}</h5>
             </div>
           </div>
         </div>

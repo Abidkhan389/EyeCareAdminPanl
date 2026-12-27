@@ -1,37 +1,41 @@
-import {
-  Directive,
-  Input,
-  OnInit,
-  Optional,
-  Self
-} from '@angular/core';
+import { Directive, OnInit, inject, input } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
+/**
+ * Disables a form control unless the signed-in user has one of the allowed roles.
+ * A user without them (a doctor) also gets `loggedInDoctorId` pre-selected.
+ *
+ * `<mat-select formControlName="doctorId" [appRoleBasedDisable]="['Admin']"
+ *   [currentUserRoles]="roles" [loggedInDoctorId]="id">`
+ */
 @Directive({
-    selector: '[appRoleBasedDisable]'
+  selector: '[appRoleBasedDisable]',
 })
 export class RoleBasedDisableDirective implements OnInit {
-  @Input('appRoleBasedDisable') allowedRoles: string[] = []; // e.g. ['admin', 'super admin']
-  @Input() currentUserRoles: string[] = []; // roles of current user
-  @Input() loggedInDoctorId: any | null = null; // optional input for doctor id
+  private readonly ngControl = inject(NgControl, { optional: true, self: true });
 
-  constructor(@Optional() @Self() private ngControl: NgControl) {}
+  /** Roles that may change the control, e.g. `['Admin', 'SuperAdmin']`. */
+  readonly allowedRoles = input<string[]>([], { alias: 'appRoleBasedDisable' });
+  /** Roles of the signed-in user. */
+  readonly currentUserRoles = input<string[]>([]);
+  /** The doctor to pre-select for users who are not allowed to choose. */
+  readonly loggedInDoctorId = input<string | number | null | undefined>(null);
 
   ngOnInit(): void {
-    if (!this.ngControl?.control) return;
+    const control = this.ngControl?.control;
+    if (!control) return;
 
-    const isAllowed = this.allowedRoles.some(role =>
-      this.currentUserRoles.includes(role)
-    );
+    const currentRoles = this.currentUserRoles();
+    const isAllowed = this.allowedRoles().some((role) => currentRoles.includes(role));
 
     if (!isAllowed) {
-      // Not admin or super admin → doctor logged in
-      if (this.loggedInDoctorId) {
-        this.ngControl.control.setValue(this.loggedInDoctorId); // pre-select doctor
+      const doctorId = this.loggedInDoctorId();
+      if (doctorId) {
+        control.setValue(doctorId);
       }
-      this.ngControl.control.disable(); // disable dropdown
+      control.disable();
     } else {
-      this.ngControl.control.enable(); // allow selection for admins
+      control.enable();
     }
   }
 }

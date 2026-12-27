@@ -1,6 +1,30 @@
 import { saveAs } from 'file-saver';
 // "universal-single-thread" builds the file on the calling thread (no web worker to bundle).
-import writeXlsxFile from 'write-excel-file/universal-single-thread';
+import writeXlsxFile, { type Row as XlsxRow } from 'write-excel-file/universal-single-thread';
+
+/** One patient line of the doctor report. */
+export interface ReportPatient {
+  patientFirstName: string;
+  patientLastName: string;
+  patientCnic: string;
+  patientCity: string;
+  patientMobile: string;
+  timeSlot: string;
+  docterDiscountFee: number;
+  appointmentDate: string;
+}
+
+/** One doctor of the report with the doctor's patients. */
+export interface ReportDoctorBlock {
+  doctor: {
+    doctorFirstName: string;
+    doctorLastName: string;
+    doctorCnic: string;
+    doctorMobile: string;
+  };
+  totalPatients: number;
+  patients: ReportPatient[];
+}
 
 type Cell = string | number | null | { value: string; fontWeight: 'bold' };
 type Row = Cell[];
@@ -12,7 +36,7 @@ export class excelGeneratorService {
    * One block per doctor: a summary row, then a bold header and one row per patient,
    * with two blank rows between doctors.
    */
-  static buildDoctorPatientRows(data: any[]): Row[] {
+  static buildDoctorPatientRows(data: ReportDoctorBlock[]): Row[] {
     const rows: Row[] = [];
 
     data.forEach((docBlock) => {
@@ -41,7 +65,7 @@ export class excelGeneratorService {
         bold('Appointment Date'),
       ]);
 
-      docBlock.patients.forEach((p: any) => {
+      docBlock.patients.forEach((p) => {
         rows.push([
           `${p.patientFirstName} ${p.patientLastName}`,
           p.patientCnic,
@@ -61,15 +85,16 @@ export class excelGeneratorService {
   }
 
   /** The finished .xlsx file. */
-  static async buildDoctorPatientReport(data: any[]): Promise<Blob> {
+  static async buildDoctorPatientReport(data: ReportDoctorBlock[]): Promise<Blob> {
     const rows = excelGeneratorService.buildDoctorPatientRows(data);
-    return writeXlsxFile(rows as any, {
+    // The library's row type does not model our `{ value, fontWeight }` header cells, hence the cast.
+    return writeXlsxFile(rows as unknown as XlsxRow[], {
       sheet: 'Report',
       columns: Array.from({ length: 8 }, () => ({ width: 18 })),
     }).toBlob();
   }
 
-  static async exportDoctorPatientReport(data: any[], fileName: string): Promise<void> {
+  static async exportDoctorPatientReport(data: ReportDoctorBlock[], fileName: string): Promise<void> {
     const blob = await excelGeneratorService.buildDoctorPatientReport(data);
     saveAs(blob, `${fileName}.xlsx`);
   }

@@ -16,7 +16,6 @@ import {
 import { AlertService } from './alert.service';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { ALERT_TYPE } from 'src/app/shared/models/alert';
-import { APIToken } from 'src/app/_common/constant';
 import { TokenHelper } from 'src/app/_common/tokenHelper';
 
 /**
@@ -77,7 +76,7 @@ export const appHttpInterceptor: HttpInterceptorFn = (req, next) => {
           refreshSubject.next(null);
 
           return auth.refreshToken().pipe(
-            switchMap((res: any) => {
+            switchMap((res) => {
               isRefreshing = false;
 
               // ✅ save BOTH tokens
