@@ -1,4 +1,4 @@
-@if (loading) {
+﻿@if (loading()) {
   <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
   </div>
@@ -40,7 +40,7 @@
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
           <mat-form-field appearance="outline" class="w-100">
             <mat-chip-grid #chipGrid aria-label="Enter Medicine Potency">
-              @for (witness of medicinePotency.controls; track witness; let i = $index) {
+              @for (witness of potencyControls(); track witness; let i = $index) {
                 <mat-chip-row [editable]="true"
                   (removed)="removemedicinePotency(i)" (edited)="editmedicinePotency(i, $event)"
                   [aria-description]="'press enter to edit witness ' + witness.value">
@@ -65,7 +65,7 @@
             <i class="fa fa-close"></i> Cancel
           </button>
 
-          <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="MedicineTypeForm.invalid">
+          <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="invalid()">
             {{ data.MedicineTypeId ? "Update MedicineType" : "Create MedicineType" }}
           </button>
         </div>
@@ -75,4 +75,5 @@
 
 
   </div>
+
 

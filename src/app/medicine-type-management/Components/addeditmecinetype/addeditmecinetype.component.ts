@@ -1,75 +1,91 @@
-import { Component, inject, Inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { Messages } from 'src/app/shared/Validators/validation-messages';
-import { MedicinetypeService } from '../../Services/medicinetype.service';
-import { Patterns } from 'src/app/shared/Validators/patterns';
-import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { finalize } from 'rxjs';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { ResultMessages } from 'src/app/_common/constant';
-
-import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { COMMA, ENTER } from '@angular/cdk/keycodes';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
+﻿import { COMMA, ENTER } from '@angular/cdk/keycodes';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatChipEditedEvent, MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+
+import { ResultMessages } from '../../../_common/constant';
+import { showErrorMessage } from '../../../_common/messages';
+import { Patterns } from '../../../shared/Validators/patterns';
+import { NoWhitespaceValidator } from '../../../shared/Validators/validators';
+import { AddEditMedicineTypeRequest } from '../../models/medicine-type.models';
+import { MedicinetypeService } from '../../Services/medicinetype.service';
+
+/** What the list (or another screen) passes to the dialog. */
+export interface AddEditMedicineTypeDialogData {
+  /** Present when editing. */
+  MedicineTypeId?: string;
+  /** Show the record without allowing changes. */
+  IsReadOnly?: boolean;
+}
+
 @Component({
-    selector: 'app-addeditmecinetype',
-    imports: [
-        MatFormFieldModule,
-        MatInputModule,
-        MatIconModule,
-        MatButtonModule,
-        MatChipsModule,
-        MatProgressSpinnerModule,
-        ReactiveFormsModule,
-        TranslatePipe
-    ],
-    templateUrl: './addeditmecinetype.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './addeditmecinetype.component.scss'
+  selector: 'app-addeditmecinetype',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    MatChipsModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
+  templateUrl: './addeditmecinetype.component.html',
+  styleUrl: './addeditmecinetype.component.scss',
 })
-export class AddeditmecinetypeComponent {
-  MedicineTypeForm: FormGroup;
-  loading: any;
-  validationMessages = Messages.validation_messages;
-  hide = true;
+export class AddeditmecinetypeComponent implements OnInit {
+  private readonly medicineTypeService = inject(MedicinetypeService);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly dialogRef = inject<MatDialogRef<AddeditmecinetypeComponent, boolean>>(MatDialogRef);
+  readonly data = inject<AddEditMedicineTypeDialogData>(MAT_DIALOG_DATA);
+
   readonly addOnBlur = true;
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
-  readonly announcer = inject(LiveAnnouncer);
-  constructor(private medicineTypeService: MedicinetypeService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddeditmecinetypeComponent>,
-    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any) {
 
+  readonly loading = signal(false);
+
+  /** The type name is limited to 50 characters, like the backend validator. */
+  readonly MedicineTypeForm = this.fb.group({
+    typeName: [
+      '',
+      [NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(50)],
+    ],
+    medicinePotency: this.fb.array<FormControl<string>>([]),
+  });
+
+  /** True while the form must not be saved (kept as a signal: loading a record changes it asynchronously). */
+  readonly invalid = toSignal(this.MedicineTypeForm.statusChanges.pipe(map((status) => status === 'INVALID')), {
+    initialValue: true,
+  });
+
+  /** The chip controls, mirrored from the form array so the template can react to changes. */
+  readonly potencyControls = signal<FormControl<string>[]>([]);
+
+  get medicinePotency() {
+    return this.MedicineTypeForm.controls.medicinePotency;
   }
+
   ngOnInit(): void {
-    this.validateform();
     if (this.data.MedicineTypeId) {
-      this.GetMedicineType()
+      this.GetMedicineType();
     }
   }
-  validateform() {
-    this.MedicineTypeForm= this.fb.group({
-      typeName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(50)])],
-      medicinePotency: this.fb.array([]),
-    })
-  }
-   // Getter for witnesses FormArray
-   get medicinePotency(): FormArray {
-    return this.MedicineTypeForm.get('medicinePotency') as FormArray;
-  }
+
   addmedicinePotency(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
     if (value) {
       this.medicinePotency.push(this.fb.control(value));
+      this.syncPotencies();
     }
-    // Clear the input
     if (event.input) {
       event.input.value = '';
     }
@@ -77,74 +93,64 @@ export class AddeditmecinetypeComponent {
 
   removemedicinePotency(index: number): void {
     this.medicinePotency.removeAt(index);
+    this.syncPotencies();
   }
 
-  editmedicinePotency(index: number, event: any): void {
+  editmedicinePotency(index: number, event: MatChipEditedEvent): void {
     const value = (event.value || '').trim();
     if (value) {
       this.medicinePotency.at(index).setValue(value);
     }
   }
-  GetMedicineType() {
-    this.loading = true;
-    let model = Object.assign({});
-    model.id = this.data.MedicineTypeId;
-  
-    this.medicineTypeService.getMedicineTypeById(model).pipe(
-      finalize(() => {
-        this.loading = false; // ✅ Ensures `loading` is reset when the API call completes
-      })
-    )
-    .subscribe(
-      (result: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-        if (result) {
-          this.MedicineTypeForm.patchValue({
-            typeName: result.data.typeName, 
+
+  GetMedicineType(): void {
+    this.loading.set(true);
+    this.medicineTypeService.getMedicineTypeById(this.data.MedicineTypeId as string).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.MedicineTypeForm.patchValue({ typeName: response.data.typeName });
+          this.medicinePotency.clear();
+          (response.data.medicinePotency ?? []).forEach((potency) => {
+            this.medicinePotency.push(new FormControl(potency, { nonNullable: true, validators: Validators.required }));
           });
-          
-          // Populate `medicinePotency` FormArray
-          this.medicinePotency.clear(); // Clear existing form array values
-          result.data.medicinePotency.forEach((potency: string) => {
-            this.medicinePotency.push(new FormControl(potency, Validators.required));
-          });
-          
+          this.syncPotencies();
           if (this.data.IsReadOnly) {
             this.MedicineTypeForm.disable();
           }
         }
+        this.loading.set(false);
       },
-      (error: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
+      error: () => {
+        this.loading.set(false);
         showErrorMessage(ResultMessages.serverError);
-      }
-    );
-  }
-  AddEdit(){
-    this.loading = true;
-    // this.addEdituser = this.userForm.value;
-    let model = Object.assign({}, this.MedicineTypeForm.getRawValue());
-    // let phn=Helpers.appendPhoneNumber(this.UserForm.get("mobileNumber").value)
-    // if(phn){
-    //   model.mobileNumber = phn;
-    // }
-    if (this.data.MedicineTypeId)
-      model.medicineTypeId = this.data.MedicineTypeId
-      this.medicineTypeService.addEditMedicineType(model).subscribe((data: any) => {
-      if(data)
-                 {
-                   showSuccessMessage(data.message);
-                   this.dialogref.close(true);
-                 }
-                 else{
-                   showErrorMessage(data.message);
-                   this.loading = true;
-                 }
+      },
     });
   }
-   //Its Close The DialogRef Modal
-   closeClick() {
-    this.dialogref.close();
+
+  AddEdit(): void {
+    this.loading.set(true);
+    const model: AddEditMedicineTypeRequest = this.MedicineTypeForm.getRawValue();
+    if (this.data.MedicineTypeId) {
+      model.medicineTypeId = this.data.MedicineTypeId;
+    }
+    this.medicineTypeService.addEditMedicineType(model).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
+        } else {
+          this.loading.set(false);
+        }
+      },
+      error: () => this.loading.set(false),
+    });
   }
 
-  
-  
+  /** Closes the dialog without saving. */
+  closeClick(): void {
+    this.dialogRef.close();
+  }
+
+  private syncPotencies(): void {
+    this.potencyControls.set([...this.medicinePotency.controls]);
+  }
 }
