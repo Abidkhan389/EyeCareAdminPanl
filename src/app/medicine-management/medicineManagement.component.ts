@@ -1,12 +1,13 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { MaterialModule } from 'src/app/material.module';
 
 @Component({
     selector: 'app-medicineManagement',
     templateUrl: './medicineManagement.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MaterialModule, RouterOutlet]
 })
 export class medicineManagementComponent {
   title = new BehaviorSubject<string>('Medicine');
