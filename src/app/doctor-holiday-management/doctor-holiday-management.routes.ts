@@ -1,11 +1,11 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 import { DoctorHolidaysListComponent } from './Components/doctor-holidays-list/doctor-holidays-list.component';
-import { doctorHolidayManagementComponents } from './doctorHolidayManagement.components';
+import { DoctorHolidayManagementComponent } from './doctor-holiday-management.component';
 
 export const DoctorHolidayManagementRoutes: Routes = [
   {
     path: '',
-    component: doctorHolidayManagementComponents,
+    component: DoctorHolidayManagementComponent,
     children: [
       {
         path: '',
@@ -14,3 +14,4 @@ export const DoctorHolidayManagementRoutes: Routes = [
     ],
   },
 ];
+

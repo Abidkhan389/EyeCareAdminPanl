@@ -1,24 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+﻿import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
-import { MatCardModule } from '@angular/material/card';
+/** Hosts the availability screens (list and view) in the router outlet. */
 @Component({
-    selector: 'app-doctor-availability-management',
-    templateUrl: './doctor-availability-management.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterOutlet, MatCardModule]
+  selector: 'app-doctor-availability-management',
+  templateUrl: './doctor-availability-management.component.html',
+  imports: [RouterOutlet],
 })
-export class DoctorAvailabilityManagementComponent {
-title = new BehaviorSubject<string>('DoctorAvailability');
-
-  constructor(private route: ActivatedRoute) {}
-
-  ngOnInit(): void {
-    this.route.data.subscribe((data) => {
-      if (data['title']) {
-        this.title.next(data['title']); // Dynamically update title from route data
-      }
-    });
-  }
-}
+export class DoctorAvailabilityManagementComponent {}
