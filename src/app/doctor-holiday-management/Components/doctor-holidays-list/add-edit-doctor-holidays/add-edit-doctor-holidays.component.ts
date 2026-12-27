@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { AuthService } from 'src/app/auth/services/auth.service';
+import { SessionService } from 'src/app/core/session/session.service';
 import { DoctorHolidayService } from 'src/app/doctor-holiday-management/Services/doctor-holiday.service';
 import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
 import { Patterns } from 'src/app/shared/Validators/patterns';
@@ -51,11 +51,11 @@ export class AddEditDoctorHolidaysComponent {
   lodgedInDoctorId:any;
    constructor(private doctorHolidayService: DoctorHolidayService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditDoctorHolidaysComponent>,
       private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any,public patientAppointmentService: PatientAppointmentService
-    ,private authService: AuthService) {
+    ,private session: SessionService) {
   
     }
     ngOnInit(): void {
-      const currentUser = this.authService.getCurrentUser();
+      const currentUser = this.session.read();
       this.lodgedInUserRole = currentUser?.roles || [];
       this.lodgedInDoctorId=currentUser.id
       this.validateform();

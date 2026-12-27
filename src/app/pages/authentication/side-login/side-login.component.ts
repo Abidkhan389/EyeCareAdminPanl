@@ -212,9 +212,7 @@ export class AppSideLoginComponent {
     if (data.trustedDeviceToken) {
       localStorage.setItem(APIToken.trustedDeviceTokenKey, data.trustedDeviceToken);
     }
-    TokenHelper.setToken(data);
-    AuthService.SaveUserInfo(data);
-    AuthService.RedirectUserHome(data, this.router);
+    this.authService.startSession(data);
   }
 
   toggleRecoveryCode() {

@@ -1,181 +1,88 @@
-import { AlertService } from './../../shared/services/alert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Router, Routes } from '@angular/router';
-import { catchError, from, map, Observable, switchMap, throwError } from 'rxjs';
-import { TokenHelper } from 'src/app/_common/tokenHelper';
-import { ApiService } from 'src/app/_common/_services/api.service';
-import { APIPaths, APIToken } from 'src/app/_common/constant';
-//o Auth imports
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { OAuthService } from 'angular-oauth2-oidc';
-import { googleAuthConfig } from '../configration/googleAuthConfig';
-import { ROLES } from 'src/app/shared/models/ROLES';
-import { environment } from 'src/environments/environment';
-@Injectable({
-  providedIn: 'root',
-})
-export class AuthService extends ApiService {
-  private readonly loginUrl = '/login?useCookies=false&useSessionCookies=false';
-  private readonly RegisterUrl =
-    '/register?useCookies=false&useSessionCookies=false';
-    private apiUrl = 'api/Account';
+import { Observable, catchError, from, switchMap, throwError } from 'rxjs';
 
-  constructor(
-   private http: HttpClient,
-    private router: Router,
-    private oAuth: OAuthService,
-    private alertService: AlertService
-  ) {
-    super(http);
+import { TokenHelper } from '../../_common/tokenHelper';
+import { APIPaths, APIToken } from '../../_common/constant';
+import { ApiClient } from '../../core/api/api-client';
+import { ApiResponse } from '../../core/api/api-response';
+import { SessionService } from '../../core/session/session.service';
+import { AlertService } from '../../shared/services/alert.service';
+import { environment } from '../../../environments/environment';
+import { googleAuthConfig } from '../configration/googleAuthConfig';
+import { LoginData, LoginRequest, RefreshTokenData } from '../models/auth.models';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly api = inject(ApiClient);
+  private readonly router = inject(Router);
+  private readonly oAuth = inject(OAuthService);
+  private readonly alertService = inject(AlertService);
+  private readonly session = inject(SessionService);
+
+  constructor() {
     this.oAuth.configure(googleAuthConfig);
   }
 
-  getCurrentUser(): { userName: string; roles: string[]; id?: string } {
-    const roles = localStorage.getItem('roles')?.split(',') ?? [];
-    const userName = localStorage.getItem('email') ?? '';
-    const id = localStorage.getItem('id') ?? '';
-    return {
-      userName,
-      roles,
-      id,
-    };
+  login(model: LoginRequest): Observable<ApiResponse<LoginData | null>> {
+    return this.http
+      .post<ApiResponse<LoginData | null>>(`${environment.baseUrl}Account/Login`, model)
+      .pipe(catchError((error: HttpErrorResponse) => this.alertService.catchError(error)));
   }
 
-  login(model:any) {
+  registerUser(model: unknown): Observable<ApiResponse<unknown>> {
     return this.http
-    .post<any>(`${environment.baseUrl}Account/Login`, model)
-      .pipe(
-        catchError((error: HttpErrorResponse) =>
-          this.alertService.catchError(error)
-        )
-      );
-  }
-  registerUser(model: any): Observable<any> {
-    //return this.http.post<any>(this.apiUrl, model);
-    return this.http
-      .post<any>(`${environment.baseUrl}Administrator/UserRegister`, model)
-      .pipe(
-        catchError((error: HttpErrorResponse) =>
-          this.alertService.catchError(error)
-        )
-      );
+      .post<ApiResponse<unknown>>(`${environment.baseUrl}Administrator/UserRegister`, model)
+      .pipe(catchError((error: HttpErrorResponse) => this.alertService.catchError(error)));
   }
 
-  logout() {
+  /** Stores the tokens and the user's details, then opens the app's home page. */
+  startSession(data: LoginData): void {
+    TokenHelper.setToken(data);
+    this.session.save(data);
+    this.router.navigate(['']);
+  }
+
+  logout(): void {
     localStorage.removeItem(APIToken.accessTokenKey);
     localStorage.removeItem(APIToken.refreshTokenKey);
-    localStorage.removeItem('roles');
-    localStorage.removeItem('firstName');
-    localStorage.removeItem('lastName');
-    localStorage.removeItem('profilePicture');
-    localStorage.removeItem('email');
-    localStorage.removeItem('id');
-    localStorage.removeItem('FullName');
     TokenHelper.removeAccessToken();
-     // This method redirects the user to Google's End Session Endpoint,
-    // which gives them a chance to log out of Google completely.
-    this.oAuth.logoutUrl = 'https://accounts.google.com/logout'; // <-- Ensure this is set
-    this.oAuth.logOut(true); 
+    this.session.clear();
+    // Redirects through Google's end-session endpoint so the Google account is signed out too.
+    this.oAuth.logoutUrl = 'https://accounts.google.com/logout';
+    this.oAuth.logOut(true);
     this.router.navigate(['authentication/login']);
   }
 
- static RedirectUserHome(
-  response: {
-    token?: string;
-    message?: string;
-    roles: string[];
-    email?: string;
-    firstName?: string;
-    lastName?: string;
-    profilePicture?: string;
-    id?: string;
-  },
-  router: Router
-) {
-  const roles = response.roles;
-
-  if (roles.includes(ROLES.Admin) || roles.includes(ROLES.SuperAdmin) || roles.includes(ROLES.Doctor) || roles.includes(ROLES.Rerecptionist) || roles.includes(ROLES.DoctorAssistant)) {
-    router.navigate(['']);
-  } else if (roles.includes('PARENT') || roles.includes('STUDENT')) {
-    router.navigate(['/parent']);
-  } else if (roles.includes('TEACHER')) {
-    router.navigate(['/learning']);
-  } else if (roles.includes('DRIVER')) {
-    router.navigate(['/route']);
-  } else if (roles.includes('FINANCE')) {
-    router.navigate(['/billing']);
-  } else {
-    // Optional: fallback if no role matches
-    router.navigate(['/']);
-  }
-}
-
-  public static SaveUserInfo(response: {
-    token?: string;
-    message?: string;
-    roles: string[];
-    email?: string;
-    firstName?: string;
-    lastName?: string;
-    profilePicture?: string;
-    id?: string;
-    user?:any;  
-  }) {
-    
-    localStorage.setItem('firstName', response.firstName ?? '');
-    localStorage.setItem('lastName', response.lastName ?? '');
-    localStorage.setItem('id', response.id ?? '');
-    localStorage.setItem('profilePicture', response.profilePicture ?? '');
-    localStorage.setItem('roles', response.roles.toString());
-    localStorage.setItem('email', response.email ?? '');
-    const fullName = `${response.firstName ?? ''} ${response.lastName ?? ''}`.trim(); localStorage.setItem('FullName', fullName);
-  }
-  public static filterRoutes(routes: Routes): Routes {
-    const userRoles = localStorage.getItem('roles')?.split(',') ?? [];
-    return routes;
+  refreshToken(): Observable<ApiResponse<RefreshTokenData>> {
+    return this.api.post<RefreshTokenData>(APIPaths.refreshToken, {
+      refreshToken: localStorage.getItem(APIToken.refreshTokenKey),
+    });
   }
 
-   refreshToken() {
-  const model = {
-    refreshToken: localStorage.getItem(APIToken.refreshTokenKey)
-  };
-
-    let onSuccess = (value: any) => {let data = value; return data; };
-
-    return this.service(this.post(APIPaths.refreshToken, model)).pipe(
-        map(value => this.processPayload(value)),
-        map(onSuccess)
-      );
-  }
-   saveTokens(token: string, refreshToken?: string) {
+  saveTokens(token: string, refreshToken?: string): void {
     localStorage.setItem(APIToken.accessTokenKey, token);
-    localStorage.setItem(APIToken.refreshTokenKey, refreshToken ?? "");
+    localStorage.setItem(APIToken.refreshTokenKey, refreshToken ?? '');
   }
-  // ---------------------
-  // GOOGLE LOGIN
-  // ---------------------
-   googleLogin() {
+
+  /** Opens Google's sign-in screen. */
+  googleLogin(): void {
     this.oAuth.loadDiscoveryDocument();
-    this.oAuth.initLoginFlow(); // opens Google popup/screen
+    this.oAuth.initLoginFlow();
   }
 
-processGoogleLogin(): Observable<any> {
-  return from(this.oAuth.loadDiscoveryDocumentAndTryLogin()).pipe(
-    switchMap(() => {
-      if (!this.oAuth.hasValidIdToken()) {
-        return throwError(() => 'No valid Google token');
-      }
-
-      const model = {
-        idToken: this.oAuth.getIdToken()
-      };
-
-      return this.service(
-        this.post(APIPaths.googleLogin, model)
-      );
-    }),
-    map(value => this.processPayload(value))
-  );
-}
-
+  /** Finishes the Google redirect: exchanges Google's id token for this app's own tokens. */
+  processGoogleLogin(): Observable<ApiResponse<LoginData>> {
+    return from(this.oAuth.loadDiscoveryDocumentAndTryLogin()).pipe(
+      switchMap(() => {
+        if (!this.oAuth.hasValidIdToken()) {
+          return throwError(() => 'No valid Google token');
+        }
+        return this.api.post<LoginData>(APIPaths.googleLogin, { idToken: this.oAuth.getIdToken() });
+      }),
+    );
+  }
 }

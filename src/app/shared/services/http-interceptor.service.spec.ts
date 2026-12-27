@@ -55,7 +55,7 @@ describe('appHttpInterceptor', () => {
     http.get('/api/test').subscribe({ error: () => {} });
     httpMock.expectOne('/api/test').flush({}, { status: 403, statusText: 'Forbidden' });
     expect(alertService.alert).toHaveBeenCalledWith('You are not authorized.', jasmine.anything());
-    expect(router.navigate).toHaveBeenCalledWith(['/welcome']);
+    expect(router.navigate).toHaveBeenCalledWith(['/authentication/error']);
   });
 
   it('shows the error details for other failures (e.g. 400 validation errors)', () => {

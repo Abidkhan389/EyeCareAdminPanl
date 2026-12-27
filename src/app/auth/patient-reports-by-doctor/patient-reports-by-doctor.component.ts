@@ -7,7 +7,7 @@ import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { excelGeneratorService } from 'src/app/_common/_helper/excelGeneratorService';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 import { PatientCheckUpHistryReportsService } from 'src/services/Reports/patient-check-up-histry-reports.service';
-import { AuthService } from '../services/auth.service';
+import { SessionService } from 'src/app/core/session/session.service';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -39,7 +39,7 @@ export class PatientReportsByDoctorComponent implements OnInit {
   minDate!: Date;
 
   constructor(private patientCheckUpHistryReportsService: PatientCheckUpHistryReportsService, private fb: FormBuilder, private dialogref: MatDialogRef<PatientReportsByDoctorComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any,private authService:AuthService) { }
+    @Inject(MAT_DIALOG_DATA) public data: any,private session: SessionService) { }
   ngOnInit(): void {
     this.minDate = this.getDateYearsBack(3);
     this.validateform();
@@ -66,7 +66,7 @@ export class PatientReportsByDoctorComponent implements OnInit {
         next: (res: any) => {
           if (res.success) {
            // Logged in user name (example)
-        const userName =   localStorage.getItem('firstName') + ' ' + localStorage.getItem('lastName');
+        const userName = this.session.read().fullName;
 
         const fileName =
           `PatientReport_${userName}_${Helpers.formatDate(new Date())}`;

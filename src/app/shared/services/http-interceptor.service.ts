@@ -104,7 +104,6 @@ export const appHttpInterceptor: HttpInterceptorFn = (req, next) => {
               );
 
               auth.logout();
-              router.navigate(['/logon']);
 
               return throwError(() => err);
             })
@@ -130,11 +129,11 @@ export const appHttpInterceptor: HttpInterceptorFn = (req, next) => {
       // ❌ 403 Forbidden
       if (error.status === 403) {
         alertService.alert('You are not authorized.', ALERT_TYPE.ERROR);
-        router.navigate(['/welcome']);
+        router.navigate(['/authentication/error']);
       }
 
-      // ❌ Other errors
-      if (error.status !== 401) {
+      // ❌ Other errors (401 is the refresh flow, 403 already alerted above)
+      if (error.status !== 401 && error.status !== 403) {
         alertService.alert(apiErrorMessage(error), ALERT_TYPE.ERROR);
       }
 

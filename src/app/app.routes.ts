@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
 import { BlankComponent } from './layouts/blank/blank.component';
 import { FullComponent } from './layouts/full/full.component';
-import { AuthGuard } from './auth/auth.guard';
+import { authGuard } from './auth/guards/auth.guard';
 import { ROLES } from './shared/models/ROLES';
-import { RoleGuard } from './auth/RoleGuard';
+import { roleGuard } from './auth/guards/role.guard';
 
 export const routes: Routes = [
   { path: '',
@@ -24,7 +24,7 @@ export const routes: Routes = [
           urls: [{ title: 'Starter', url: '/starter' }, { title: 'Starter' }],
            allowedRoles: [ ROLES.SuperAdmin,ROLES.Admin,ROLES.Rerecptionist,ROLES.Doctor,ROLES.DoctorAssistant],
         },
-        canActivate: [AuthGuard],
+        canActivate: [authGuard, roleGuard],
       },
      
       {
@@ -41,7 +41,7 @@ export const routes: Routes = [
             ROLES.Rerecptionist,ROLES.DoctorAssistant
           ],
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'user',
@@ -53,7 +53,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin, ROLES.Admin],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'medicineType',
@@ -65,7 +65,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin, ROLES.Admin,ROLES.Doctor],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'medicine',
@@ -77,7 +77,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin, ROLES.Admin,ROLES.Doctor],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'patientAppointment',
@@ -89,7 +89,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin, ROLES.Doctor,ROLES.Rerecptionist,ROLES.DoctorAssistant],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'doctorAvailability',
@@ -101,7 +101,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin,ROLES.Admin, ROLES.Doctor],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'PatientHistory',
@@ -113,7 +113,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin,ROLES.Admin, ROLES.Doctor,ROLES.Rerecptionist,ROLES.DoctorAssistant],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       {
         path: 'doctorHoliDay',
@@ -125,7 +125,7 @@ export const routes: Routes = [
           allowedRoles: [ROLES.SuperAdmin,ROLES.Admin, ROLES.Doctor],
          
         },
-        canActivate: [AuthGuard,RoleGuard],
+        canActivate: [authGuard, roleGuard],
       },
       
     ],

@@ -15,7 +15,7 @@ import { UserManagementService } from 'src/app/user-management/Services/user-man
 import { LookUpService } from 'src/app/_common/_services/look-up.service';
 import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
 import { R } from '@angular/cdk/keycodes';
-import { AuthService } from 'src/app/auth/services/auth.service';
+import { SessionService } from 'src/app/core/session/session.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -78,10 +78,10 @@ export class AddEditUserComponent extends DropDownUtils {
   maxDate: Date = new Date(new Date().setFullYear(new Date().getFullYear() + 4));
   isSuperAdmin = false;
   constructor(private userManagementService: UserManagementService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditUserComponent>,
-    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, protected lookupService: LookUpService, private authService: AuthService) {
+    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, protected lookupService: LookUpService, private session: SessionService) {
     super(lookupService);
     this.getAllDoctorDDL().subscribe(data => (this.doctorList = data));
-    this.isSuperAdmin = this.authService.getCurrentUser().roles.includes(ROLES.SuperAdmin);
+    this.isSuperAdmin = this.session.read().roles.includes(ROLES.SuperAdmin);
   }
   ngOnInit(): void {
     this.getAllRoles();

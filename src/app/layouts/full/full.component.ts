@@ -18,7 +18,7 @@ import { AppHorizontalHeaderComponent } from './horizontal/header/header.compone
 import { AppHorizontalSidebarComponent } from './horizontal/sidebar/sidebar.component';
 import { AppBreadcrumbComponent } from './shared/breadcrumb/breadcrumb.component';
 import { CustomizerComponent } from './shared/customizer/customizer.component';
-import { AuthService } from 'src/app/auth/services/auth.service';
+import { SessionService } from 'src/app/core/session/session.service';
 import { NavItem } from './vertical/sidebar/nav-item/nav-item';
 
 import { MatIconModule } from '@angular/material/icon';
@@ -169,7 +169,7 @@ export class FullComponent implements OnInit {
     private breakpointObserver: BreakpointObserver,
     private navService: NavService,
     private activatedRoute: ActivatedRoute,
-    private authService: AuthService
+    private session: SessionService
   ) {
     this.htmlElement = document.querySelector('html')!;
     this.layoutChangesSubscription = this.breakpointObserver
@@ -183,7 +183,7 @@ export class FullComponent implements OnInit {
         }
         this.isContentWidthFixed = state.breakpoints[MONITOR_VIEW];
         this.resView = state.breakpoints[BELOWMONITOR];
-        this.userRoles = authService.getCurrentUser()?.roles ?? [];
+        this.userRoles = session.read().roles;
       });
 
     // Initialize project theme with options

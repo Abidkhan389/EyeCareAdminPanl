@@ -22,7 +22,6 @@ import { AddEditPatientAppointmentComponent } from './add-edit-patient-appointme
 import { AddEditPatientCheckupDescriptionComponent } from 'src/app/patient-checkup-description/Components/patientcheckup-description/add-edit-patient-checkup-description/add-edit-patient-checkup-description.component';
 import { PatientCheckUpDescriptionService } from 'src/app/patient-checkup-description/Services/patient-check-up-description.service';
 import { TokenHelper } from 'src/app/_common/tokenHelper';
-import { AuthService } from 'src/app/auth/services/auth.service';
 import { ROLES } from 'src/app/shared/models/ROLES';
 import { PatientDiscountComponent } from './patient-discount/patient-discount.component';
 import { IcheckupStatus } from 'src/app/_common/_interfaces/doctor/IcheckupStatus';
@@ -79,7 +78,7 @@ export class PatientAppointmentListComponent {
   ROLES = ROLES;
   constructor(private patientCheckUpDescriptionService: PatientCheckUpDescriptionService, private patientAppointmentService: PatientAppointmentService, private dilog: MatDialog, private fb: FormBuilder, private modalService: NgbModal,
     protected router: Router, private route: ActivatedRoute, private message: MatSnackBar,
-    private confirmationService: ConfirmationService, private authService: AuthService) {
+    private confirmationService: ConfirmationService) {
     this.tableParams = { start: 0, limit: 5, sort: '', order: 'ASC', search: null };
   }
   ngOnInit(): void {
