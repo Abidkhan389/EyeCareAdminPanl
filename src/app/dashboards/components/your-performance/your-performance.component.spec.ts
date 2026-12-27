@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { YourPerformanceComponent } from './your-performance.component';
+import { AppYourPerformanceComponent } from './your-performance.component';
 
-describe('YourPerformanceComponent', () => {
-  let component: YourPerformanceComponent;
-  let fixture: ComponentFixture<YourPerformanceComponent>;
+describe('AppYourPerformanceComponent', () => {
+  let component: AppYourPerformanceComponent;
+  let fixture: ComponentFixture<AppYourPerformanceComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [YourPerformanceComponent]
+      imports: [AppYourPerformanceComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(YourPerformanceComponent);
+    fixture = TestBed.createComponent(AppYourPerformanceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
