@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideAppTesting } from '../../../../testing/app-testing';
 import { ConfirmDeleteModalComponent } from './confirm-delete-modal.component';
 
 describe('ConfirmDeleteModalComponent', () => {
@@ -8,9 +9,9 @@ describe('ConfirmDeleteModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConfirmDeleteModalComponent]
-    })
-    .compileComponents();
+      imports: [ConfirmDeleteModalComponent],
+      providers: [...provideAppTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmDeleteModalComponent);
     component = fixture.componentInstance;

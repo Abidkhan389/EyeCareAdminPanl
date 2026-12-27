@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideAppTesting } from '../../../../testing/app-testing';
 import { AppRevenueForecastComponent } from './app-revenue-forecast.component';
 
 describe('AppRevenueForecastComponent', () => {
@@ -8,9 +9,9 @@ describe('AppRevenueForecastComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AppRevenueForecastComponent]
-    })
-    .compileComponents();
+      imports: [AppRevenueForecastComponent],
+      providers: [...provideAppTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AppRevenueForecastComponent);
     component = fixture.componentInstance;
