@@ -4,6 +4,7 @@ import {
   Input,
   ChangeDetectorRef,
   OnChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { navItems } from './sidebar-data';
 import { Router } from '@angular/router';
@@ -13,10 +14,10 @@ import { AppHorizontalNavItemComponent } from './nav-item/nav-item.component';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-horizontal-sidebar',
-  standalone: true,
-  imports: [AppHorizontalNavItemComponent, CommonModule],
-  templateUrl: './sidebar.component.html',
+    selector: 'app-horizontal-sidebar',
+    imports: [AppHorizontalNavItemComponent, CommonModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './sidebar.component.html'
 })
 export class AppHorizontalSidebarComponent implements OnInit {
   navItems = navItems;

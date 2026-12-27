@@ -1,12 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ClassRoom } from '../../apiTypes/classroom';
 import { ClassroomService } from '../services/classroom.service';
 
 @Component({
-  selector: 'app-view-classroom',
-  templateUrl: './view-classroom.component.html',
-  styleUrl: './view-classroom.component.scss',
+    selector: 'app-view-classroom',
+    templateUrl: './view-classroom.component.html',
+    styleUrl: './view-classroom.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ViewClassroomComponent implements OnInit {
   classroom : any;

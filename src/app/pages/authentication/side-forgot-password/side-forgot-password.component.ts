@@ -1,14 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { MaterialModule } from '../../../material.module';
 
 @Component({
-  selector: 'app-side-forgot-password',
-  standalone: true,
-  imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './side-forgot-password.component.html',
+    selector: 'app-side-forgot-password',
+    imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './side-forgot-password.component.html'
 })
 export class AppSideForgotPasswordComponent {
   options = this.settings.getOptions();

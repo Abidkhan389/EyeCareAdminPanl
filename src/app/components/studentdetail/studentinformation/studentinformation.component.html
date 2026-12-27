@@ -6,14 +6,14 @@
     <nz-descriptions-item nzTitle="Last Name">{{ studentData?.lastName }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Country Code">{{ studentData?.countryCode }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Phone Number">{{ studentData?.phoneNumber }}</nz-descriptions-item>
-    <nz-descriptions-item nzTitle="Date of Birth">{{ studentData?.dateOfBirth | date }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Date of Birth">{{ $safeNavigationMigration(studentData?.dateOfBirth) | date }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Social Security">{{ studentData?.socialSecurity }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Identification Type">{{ studentData?.identificationType }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Identification Number">{{ studentData?.identificationNumber }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Created By">{{ studentData?.createdBy }}</nz-descriptions-item>
-    <nz-descriptions-item nzTitle="Created On">{{ studentData?.createdOn | date }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Created On">{{ $safeNavigationMigration(studentData?.createdOn) | date }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Updated By">{{ studentData?.updatedBy }}</nz-descriptions-item>
-    <nz-descriptions-item nzTitle="Updated On">{{ studentData?.updatedOn | date }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Updated On">{{ $safeNavigationMigration(studentData?.updatedOn) | date }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Is Active">{{ studentData?.isActive ? 'Yes' : 'No' }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Notes">{{ studentData?.notes }}</nz-descriptions-item>
     <nz-descriptions-item nzTitle="Citizenship">{{ studentData?.citizenship }}</nz-descriptions-item>

@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, Inject, OnInit } from '@angular/core';
+
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialogRef,  MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
@@ -12,11 +12,11 @@ import { PatientCheckUpHistryReportsService } from 'src/services/Reports/patient
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  selector: 'app-patient-reports-by-doctor',
-  standalone: true,
-  imports: [MaterialModule, CommonModule, SharedModule],
-  templateUrl: './patient-reports-by-doctor.component.html',
-  styleUrls: ['./patient-reports-by-doctor.component.scss']
+    selector: 'app-patient-reports-by-doctor',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './patient-reports-by-doctor.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./patient-reports-by-doctor.component.scss']
 })
 export class PatientReportsByDoctorComponent implements OnInit {
   reportForm!: FormGroup;

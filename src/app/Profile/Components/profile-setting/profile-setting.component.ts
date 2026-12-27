@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProfileSettingService } from '../../Services/profile-setting.service';
 import { Messages } from '../../../shared/Validators/validation-messages';
@@ -13,9 +13,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 
 @Component({
-  selector: 'app-profile-setting',
-  templateUrl: './profile-setting.component.html',
-  styleUrl: './profile-setting.component.scss'
+    selector: 'app-profile-setting',
+    templateUrl: './profile-setting.component.html',
+    styleUrl: './profile-setting.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ProfileSettingComponent implements OnInit {
   UserForm : FormGroup

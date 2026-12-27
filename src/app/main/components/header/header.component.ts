@@ -4,6 +4,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { BRAND_NAME, IBrand } from '../../../shared/models/brand';
@@ -15,6 +16,7 @@ import { ThemeService } from '../../../shared/services/theme.service';
   selector: 'app-header',
   standalone: false,
   templateUrl: './header.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent implements OnInit, OnDestroy {

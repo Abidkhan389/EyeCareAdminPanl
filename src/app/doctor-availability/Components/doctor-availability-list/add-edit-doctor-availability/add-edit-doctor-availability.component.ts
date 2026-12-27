@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, Inject, OnInit } from '@angular/core';
+
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -16,11 +16,11 @@ import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { atLeastOneItemValidator, NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 
 @Component({
-  selector: 'app-add-edit-doctor-availability',
-  standalone: true,
-  imports: [MaterialModule, CommonModule, SharedModule],
-  templateUrl: './add-edit-doctor-availability.component.html',
-  styleUrl: './add-edit-doctor-availability.component.scss'
+    selector: 'app-add-edit-doctor-availability',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './add-edit-doctor-availability.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './add-edit-doctor-availability.component.scss'
 })
 export class AddEditDoctorAvailabilityComponent implements OnInit {
   doctorAvailabilityForm: FormGroup;

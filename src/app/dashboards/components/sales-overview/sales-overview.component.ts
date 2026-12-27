@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 
 import {
@@ -28,11 +28,11 @@ export interface salesoverviewChart {
 }
 
 @Component({
-  selector: 'app-sales-overview',
-  standalone: true,
-  imports: [MaterialModule, NgApexchartsModule],
-  templateUrl: './sales-overview.component.html',
-  styleUrl: './sales-overview.component.scss'
+    selector: 'app-sales-overview',
+    imports: [MaterialModule, NgApexchartsModule],
+    templateUrl: './sales-overview.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './sales-overview.component.scss'
 })
 export class AppSalesOverviewComponent implements OnInit {
   loginuserName:any;

@@ -1,12 +1,11 @@
-import { Component, EventEmitter, Input } from '@angular/core';
+import { Component, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CoreService } from 'src/app/services/core.service';
 
 @Component({
-  selector: 'app-branding',
-  standalone: true,
-  imports: [RouterModule],
-  styles: `
+    selector: 'app-branding',
+    imports: [RouterModule],
+    styles: `
   .d-flex{
     display: flex;
     margin-bottom: -30px;
@@ -27,7 +26,8 @@ import { CoreService } from 'src/app/services/core.service';
     margin-left: 43px;
   }
   `,
-  template: `
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
     <div class="branding d-flex">
       <a [routerLink]="['/']">
         <img
@@ -43,7 +43,7 @@ import { CoreService } from 'src/app/services/core.service';
     @if(!this.options.sidenavCollapsed){
     <span class="brand-sp">EyeCare System</span>
     }
-  `,
+  `
 })
 export class BrandingComponent {
   options = this.settings.getOptions();

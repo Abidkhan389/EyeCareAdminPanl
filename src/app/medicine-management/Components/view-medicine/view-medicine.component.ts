@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
@@ -9,11 +9,11 @@ import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
-  selector: 'app-view-medicine',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './view-medicine.component.html',
-  styleUrl: './view-medicine.component.scss'
+    selector: 'app-view-medicine',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './view-medicine.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './view-medicine.component.scss'
 })
 export class ViewMedicineComponent {
   loading:boolean= true;

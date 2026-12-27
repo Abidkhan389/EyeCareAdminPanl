@@ -1,11 +1,13 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ParentPerson } from '../../../apiTypes/parentperson';
 
 @Component({
-  selector: 'app-studentparentinformation',
-  templateUrl: './studentparentinformation.component.html',
-  styleUrl: './studentparentinformation.component.css'
+    selector: 'app-studentparentinformation',
+    templateUrl: './studentparentinformation.component.html',
+    styleUrl: './studentparentinformation.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class StudentparentinformationComponent {
   parentFormGroup!: FormGroup;

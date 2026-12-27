@@ -1,10 +1,12 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-userManagement',
-  templateUrl: './userManagement.component.html'
+    selector: 'app-userManagement',
+    templateUrl: './userManagement.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class userManagementComponent {
   title = new BehaviorSubject<string>('UserManagement');

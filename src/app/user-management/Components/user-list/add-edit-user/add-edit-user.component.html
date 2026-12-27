@@ -1,188 +1,230 @@
-<div *ngIf="loading" class="loading-spinner-overlay">
+@if (loading) {
+  <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
-</div>
+  </div>
+}
 <div class="col-lg-12 modal-content">
-    <!-- Close Button Row -->
-    <div class="modal-header row d-flex justify-content-end ">
+  <!-- Close Button Row -->
+  <div class="modal-header row d-flex justify-content-end ">
 
-        <button mat-icon-button class="close-btn buttonMargin" (click)="closeClick()">
-            <mat-icon>close</mat-icon>
-        </button>
-    </div>
+    <button mat-icon-button class="close-btn buttonMargin" (click)="closeClick()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
 
-    <!-- Modal Body -->
-    <div class="modal-body">
-        <form [formGroup]="UserForm" (ngSubmit)="AddEdit()">
-            <div class="row">
+  <!-- Modal Body -->
+  <div class="modal-body">
+    <form [formGroup]="UserForm" (ngSubmit)="AddEdit()">
+      <div class="row">
 
-                <!-- First Name -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>{{ "First Name" | translate }}</mat-label>
-                        <input matInput type="text" formControlName="firstName" placeholder="First Name" />
-                        <mat-error *ngIf="UserForm.controls['firstName'].touched && !UserForm.controls['firstName'].valid">
-                            <ng-container *ngFor="let validation of validationMessages.firstName">
-                              <span *ngIf="UserForm.controls['firstName'].hasError(validation.type)">
-                                {{ validation.message }}
-                              </span>
-                            </ng-container>
-                          </mat-error>
-                    </mat-form-field>
-                </div>
-              
-                <!-- Last Name -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>{{ "Last Name" | translate }}</mat-label>
-                        <input matInput type="text" formControlName="lastName" placeholder="Last Name" />
-                        <mat-error *ngIf="UserForm.controls['lastName'].touched && !UserForm.controls['lastName'].valid">
-                            <ng-container *ngFor="let validation of validationMessages.lastName">
-                              <span *ngIf="UserForm.controls['lastName'].hasError(validation.type)">
-                                {{ validation.message }}
-                              </span>
-                            </ng-container>
-                          </mat-error>
-                    </mat-form-field>
-                </div>
-                 <!-- Role Name -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>Select Role</mat-label>
-                        <mat-select formControlName="roleId" (selectionChange)="onRoleChange()">
-                            <mat-option *ngFor="let role of RolesList" [value]="role.id">
-                                {{ role.name }}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
-                </div>
-            </div>
-            <div class="row">
-              <!-- Email -->
-              <div [ngClass]="columnClass">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Email/Phone</mat-label>
-                  <input matInput formControlName="email" placeholder="Enter Email/Phone" />
-                  <mat-error *ngIf="UserForm.controls['email'].touched && !UserForm.controls['email'].valid">
-                    <ng-container *ngFor="let validation of validationMessages.value">
-                      <span *ngIf="UserForm.controls['email'].hasError(validation.type)">
+        <!-- First Name -->
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ "First Name" | translate }}</mat-label>
+            <input matInput type="text" formControlName="firstName" placeholder="First Name" />
+            @if (UserForm.controls['firstName'].touched && !UserForm.controls['firstName'].valid) {
+              <mat-error>
+                @for (validation of validationMessages.firstName; track validation) {
+                  @if (UserForm.controls['firstName'].hasError(validation.type)) {
+                    <span>
+                      {{ validation.message }}
+                    </span>
+                  }
+                }
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Last Name -->
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ "Last Name" | translate }}</mat-label>
+            <input matInput type="text" formControlName="lastName" placeholder="Last Name" />
+            @if (UserForm.controls['lastName'].touched && !UserForm.controls['lastName'].valid) {
+              <mat-error>
+                @for (validation of validationMessages.lastName; track validation) {
+                  @if (UserForm.controls['lastName'].hasError(validation.type)) {
+                    <span>
+                      {{ validation.message }}
+                    </span>
+                  }
+                }
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <!-- Role Name -->
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Select Role</mat-label>
+            <mat-select formControlName="roleId" (selectionChange)="onRoleChange()">
+              @for (role of RolesList; track role) {
+                <mat-option [value]="role.id">
+                  {{ role.name }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row">
+        <!-- Email -->
+        <div [ngClass]="columnClass">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Email/Phone</mat-label>
+            <input matInput formControlName="email" placeholder="Enter Email/Phone" />
+            @if (UserForm.controls['email'].touched && !UserForm.controls['email'].valid) {
+              <mat-error>
+                @for (validation of validationMessages.value; track validation) {
+                  @if (UserForm.controls['email'].hasError(validation.type)) {
+                    <span>
+                      {{ validation.message }}
+                    </span>
+                  }
+                }
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Password -->
+        <div [ngClass]="columnClass">
+          <mat-form-field appearance="outline" class="w-100">
+            <input matInput [type]="hide() ? 'password' : 'text'" formControlName="password"
+              placeholder="********"
+              matTooltip="At least 4 and at most 20 characters, must contain at least one uppercase, lowercase, number, special character, and no space" />
+              <button type="button" mat-icon-button matSuffix (click)="clickEvent($event)" [attr.aria-label]="'Hide password'"
+                [attr.aria-pressed]="hide()">
+                <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (UserForm.controls['password'].touched && !UserForm.controls['password'].valid) {
+                <mat-error>
+                  @for (validation of validationMessages.password; track validation) {
+                    @if (UserForm.controls['password'].hasError(validation.type)) {
+                      <span>
                         {{ validation.message }}
                       </span>
-                    </ng-container>
-                  </mat-error>
-                </mat-form-field>
-              </div>
-            
-              <!-- Password -->
-              <div [ngClass]="columnClass">
-                <mat-form-field appearance="outline" class="w-100">
-                  <input matInput [type]="hide() ? 'password' : 'text'" formControlName="password"
-                    placeholder="********"
-                    matTooltip="At least 4 and at most 20 characters, must contain at least one uppercase, lowercase, number, special character, and no space" />
-                  <button type="button" mat-icon-button matSuffix (click)="clickEvent($event)" [attr.aria-label]="'Hide password'"
-                    [attr.aria-pressed]="hide()">
-                    <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
-                  </button>
-                  <mat-error *ngIf="UserForm.controls['password'].touched && !UserForm.controls['password'].valid">
-                    <ng-container *ngFor="let validation of validationMessages.password">
-                      <span *ngIf="UserForm.controls['password'].hasError(validation.type)">
-                        {{ validation.message }}
-                      </span>
-                    </ng-container>
-                  </mat-error>
-                </mat-form-field>
-              </div>
-            
-              <!-- Doctor Fee (Only visible if role is Doctor) -->
-              <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4" *ngIf="isDoctor">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>{{ 'Doctor Fee' | translate }}</mat-label>
-                  <input matInput type="number" min="0" max="10000" formControlName="fee" placeholder="Doctor Fee" />
-                  <mat-error *ngIf="UserForm.controls['fee'].touched && UserForm.controls['fee'].hasError('required')">
+                    }
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <!-- Doctor Fee (Only visible if role is Doctor) -->
+          @if (isDoctor) {
+            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'Doctor Fee' | translate }}</mat-label>
+                <input matInput type="number" min="0" max="10000" formControlName="fee" placeholder="Doctor Fee" />
+                @if (UserForm.controls['fee'].touched && UserForm.controls['fee'].hasError('required')) {
+                  <mat-error>
                     Doctor Fee is required
                   </mat-error>
-                </mat-form-field>
-              </div>
-               <!-- Doctor Name -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12" *ngIf="isDoctorAssistant">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>Select Doctor</mat-label>
-                        <mat-select formControlName="doctorId" >
-                            <mat-option *ngFor="let doc of doctorList" [value]="doc.id">
-                                {{ doc.userName }}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
-                </div>
+                }
+              </mat-form-field>
             </div>
-            <div class="row">
-
-                <!-- Cnic -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>CNIC</mat-label>
-                        <input matInput formControlName="cnic" placeholder="XXXXX-XXXXXXX-X" (input)="formatCNIC($event)">
-                        <mat-error *ngIf="UserForm.controls['cnic'].touched && !UserForm.controls['cnic'].valid">
-                          <ng-container *ngFor="let validation of validationMessages.cnic">
-                            <span *ngIf="UserForm.controls['cnic'].hasError(validation.type)">
-                              {{ validation.message }}
-                            </span>
-                          </ng-container>
-                        </mat-error>
-                      </mat-form-field>
-                </div>
-                <!-- City -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>{{ "City" | translate }}</mat-label>
-                        <input matInput type="text" formControlName="city" placeholder="City" />
-                        <mat-error *ngIf="UserForm.controls['city'].touched && !UserForm.controls['city'].valid">
-                            <ng-container *ngFor="let validation of validationMessages.city">
-                              <span *ngIf="UserForm.controls['city'].hasError(validation.type)">
-                                {{ validation.message }}
-                              </span>
-                            </ng-container>
-                          </mat-error>
-                    </mat-form-field>
-                </div>
-                <!-- Mobile Number -->
-                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>{{ "Mobile Number" | translate }}</mat-label>
-                        <input matInput type="text" formControlName="mobileNumber" placeholder="Mobile Number" />
-                        <mat-error *ngIf="UserForm.controls['mobileNumber'].touched && !UserForm.controls['mobileNumber'].valid">
-                            <ng-container *ngFor="let validation of validationMessages.phoneNumber">
-                              <span *ngIf="UserForm.controls['mobileNumber'].hasError(validation.type)">
-                                {{ validation.message }}
-                              </span>
-                            </ng-container>
-                          </mat-error>
-                    </mat-form-field>
-                </div>
+          }
+          <!-- Doctor Name -->
+          @if (isDoctorAssistant) {
+            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Doctor</mat-label>
+                <mat-select formControlName="doctorId" >
+                  @for (doc of doctorList; track doc) {
+                    <mat-option [value]="doc.id">
+                      {{ doc.userName }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
             </div>
+          }
+        </div>
+        <div class="row">
 
-            <!-- Two-Factor Authentication (SuperAdmin only) -->
-            <div class="row" *ngIf="isSuperAdmin">
-                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 d-flex align-items-center">
-                    <mat-slide-toggle formControlName="twoFactorEnabled" color="primary">
-                        Two-Factor Authentication
-                    </mat-slide-toggle>
-                </div>
+          <!-- Cnic -->
+          <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>CNIC</mat-label>
+              <input matInput formControlName="cnic" placeholder="XXXXX-XXXXXXX-X" (input)="formatCNIC($event)">
+              @if (UserForm.controls['cnic'].touched && !UserForm.controls['cnic'].valid) {
+                <mat-error>
+                  @for (validation of validationMessages.cnic; track validation) {
+                    @if (UserForm.controls['cnic'].hasError(validation.type)) {
+                      <span>
+                        {{ validation.message }}
+                      </span>
+                    }
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <!-- City -->
+          <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>{{ "City" | translate }}</mat-label>
+              <input matInput type="text" formControlName="city" placeholder="City" />
+              @if (UserForm.controls['city'].touched && !UserForm.controls['city'].valid) {
+                <mat-error>
+                  @for (validation of validationMessages.city; track validation) {
+                    @if (UserForm.controls['city'].hasError(validation.type)) {
+                      <span>
+                        {{ validation.message }}
+                      </span>
+                    }
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <!-- Mobile Number -->
+          <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>{{ "Mobile Number" | translate }}</mat-label>
+              <input matInput type="text" formControlName="mobileNumber" placeholder="Mobile Number" />
+              @if (UserForm.controls['mobileNumber'].touched && !UserForm.controls['mobileNumber'].valid) {
+                <mat-error>
+                  @for (validation of validationMessages.phoneNumber; track validation) {
+                    @if (UserForm.controls['mobileNumber'].hasError(validation.type)) {
+                      <span>
+                        {{ validation.message }}
+                      </span>
+                    }
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Two-Factor Authentication (SuperAdmin only) -->
+        @if (isSuperAdmin) {
+          <div class="row">
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 d-flex align-items-center">
+              <mat-slide-toggle formControlName="twoFactorEnabled" color="primary">
+                Two-Factor Authentication
+              </mat-slide-toggle>
             </div>
+          </div>
+        }
 
-             <!-- Modal Footer -->
-                <div class="modal-footer d-flex justify-content-end">
-                    <button mat-raised-button color="secondary" class="closeButtonMargin" type="button" (click)="closeClick()">
-                        <i class="fa fa-close"></i> Cancel
-                    </button>
-                    
-                    <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="UserForm.invalid">
-                        {{ data.userId ? "Update User" : "Create User" }}
-                    </button>
-                </div>
-        </form>
+        <!-- Modal Footer -->
+        <div class="modal-footer d-flex justify-content-end">
+          <button mat-raised-button color="secondary" class="closeButtonMargin" type="button" (click)="closeClick()">
+            <i class="fa fa-close"></i> Cancel
+          </button>
+
+          <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="UserForm.invalid">
+            {{ data.userId ? "Update User" : "Create User" }}
+          </button>
+        </div>
+      </form>
     </div>
 
 
-   
-</div>
+
+  </div>
 

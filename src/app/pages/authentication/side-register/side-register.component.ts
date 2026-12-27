@@ -1,4 +1,4 @@
-import { Component,signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
 import {
   FormGroup,
@@ -17,10 +17,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ALERT_TYPE } from 'src/app/shared/models/alert';
 
 @Component({
-  selector: 'app-side-register',
-  standalone: true,
-  imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './side-register.component.html',
+    selector: 'app-side-register',
+    imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './side-register.component.html'
 })
 export class AppSideRegisterComponent {
   options = this.settings.getOptions();

@@ -1,19 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MedicinetypeService } from '../../Services/medicinetype.service';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
-import { CommonModule } from '@angular/common';
+
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
-  selector: 'app-view-medicine-type',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './view-medicine-type.component.html',
-  styleUrl: './view-medicine-type.component.scss'
+    selector: 'app-view-medicine-type',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './view-medicine-type.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './view-medicine-type.component.scss'
 })
 export class ViewMedicineTypeComponent {
 

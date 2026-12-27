@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Student } from '../../apiTypes/student';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StudentService } from '../../../services/student.service';
@@ -11,9 +11,11 @@ import { StudentparentinformationComponent } from './studentparentinformation/st
 import { StudentaccountinformationComponent } from './studentaccountinformation/studentaccountinformation.component';
 
 @Component({
-  selector: 'app-studentdetail',
-  templateUrl: './studentdetail.component.html',
-  styleUrl: './studentdetail.component.css',
+    selector: 'app-studentdetail',
+    templateUrl: './studentdetail.component.html',
+    styleUrl: './studentdetail.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class StudentdetailComponent implements OnInit {
   //@ViewChild(StudentinformationComponent) studentinformationComponent!: StudentinformationComponent;

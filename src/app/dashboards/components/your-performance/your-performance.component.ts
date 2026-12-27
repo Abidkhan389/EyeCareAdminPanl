@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 
 import {
@@ -36,11 +36,11 @@ interface performanceLists {
 }
 
 @Component({
-  selector: 'app-your-performance',
-  standalone: true,
-  imports: [MaterialModule, NgApexchartsModule],
-  templateUrl: './your-performance.component.html',
-  styleUrl: './your-performance.component.scss'
+    selector: 'app-your-performance',
+    imports: [MaterialModule, NgApexchartsModule],
+    templateUrl: './your-performance.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './your-performance.component.scss'
 })
 export class AppYourPerformanceComponent {
   performanceLists: performanceLists[] = [];
@@ -114,7 +114,7 @@ export class AppYourPerformanceComponent {
       },
       stroke: {
         width: 2,
-        colors: 'var(--mdc-elevated-card-container-color)',
+        colors: 'var(--mat-card-elevated-container-color)',
       },
       tooltip: {
         fillSeriesColor: false,

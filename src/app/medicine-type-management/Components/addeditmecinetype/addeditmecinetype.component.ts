@@ -1,4 +1,4 @@
-import { Component, inject, Inject } from '@angular/core';
+import { Component, inject, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -10,18 +10,18 @@ import { MatChipInputEvent } from '@angular/material/chips';
 import { finalize } from 'rxjs';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 import { ResultMessages } from 'src/app/_common/constant';
-import { CommonModule } from '@angular/common';
+
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 
 @Component({
-  selector: 'app-addeditmecinetype',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './addeditmecinetype.component.html',
-  styleUrl: './addeditmecinetype.component.scss'
+    selector: 'app-addeditmecinetype',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './addeditmecinetype.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './addeditmecinetype.component.scss'
 })
 export class AddeditmecinetypeComponent {
   MedicineTypeForm: FormGroup;

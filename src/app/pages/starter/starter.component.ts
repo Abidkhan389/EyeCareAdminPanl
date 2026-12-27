@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../material.module';
 import { AppWelcomeComponent } from 'src/app/dashboards/components/welcome/welcome.component';
 import { AppCustomersComponent } from 'src/app/dashboards/components/customers/customers.component';
@@ -10,21 +10,20 @@ import { AppCustomersWeekComponent } from 'src/app/dashboards/components/custome
 import { AppSalesOverviewComponent } from 'src/app/dashboards/components/sales-overview/sales-overview.component';
 
 @Component({
-  selector: 'app-starter',
-  standalone: true,
-  imports:
-  [MaterialModule,
-  AppWelcomeComponent,
-  AppCustomersComponent,
-  AppProjectsComponent,
-  AppRevenueForecastComponent,
-  AppTopCardsComponentComponent,
-  AppYourPerformanceComponent,
-  AppCustomersWeekComponent,
-  AppSalesOverviewComponent
-],
-  templateUrl: './starter.component.html',
-  styleUrls: ['./starter.component.scss'],
-  encapsulation: ViewEncapsulation.None,
+    selector: 'app-starter',
+    imports: [MaterialModule,
+        AppWelcomeComponent,
+        AppCustomersComponent,
+        AppProjectsComponent,
+        AppRevenueForecastComponent,
+        AppTopCardsComponentComponent,
+        AppYourPerformanceComponent,
+        AppCustomersWeekComponent,
+        AppSalesOverviewComponent
+    ],
+    templateUrl: './starter.component.html',
+    styleUrls: ['./starter.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    encapsulation: ViewEncapsulation.None
 })
 export class StarterComponent {}

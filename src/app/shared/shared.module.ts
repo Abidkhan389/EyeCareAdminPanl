@@ -17,7 +17,6 @@ import { AdminOnlyDirective } from './directives/app-admin-only.directive';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSelectModule } from '@angular/material/select';
 //import { MatTimepickerModule } from 'mat-timepicker';
-import { NgxMatDatetimePickerModule, NgxMatTimepickerModule, NgxMatNativeDateModule } from '@angular-material-components/datetime-picker';
 import { MatOptionModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
@@ -50,9 +49,6 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     MatSlideToggleModule,
     FormsModule,
     MatSelectModule,
-    NgxMatDatetimePickerModule,
-    NgxMatTimepickerModule,
-    NgxMatNativeDateModule,
     MatOptionModule, // For mat-option
     MatButtonModule,
     TablerIconsModule,
@@ -81,9 +77,6 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     MatSlideToggleModule,
     FormsModule,
     MatSelectModule,
-    NgxMatDatetimePickerModule,
-    NgxMatTimepickerModule,
-    NgxMatNativeDateModule,
     MatOptionModule, // For mat-option
     MatButtonModule,
     TablerIconsModule,

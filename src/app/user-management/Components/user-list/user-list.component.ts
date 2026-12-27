@@ -1,6 +1,6 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -23,11 +23,11 @@ import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 import { AddEditUserComponent } from './add-edit-user/add-edit-user.component';
 
 @Component({
-  selector: 'app-user-list',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './user-list.component.html',
-  styleUrl: './user-list.component.scss'
+    selector: 'app-user-list',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './user-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './user-list.component.scss'
 })
 export class UserListComponent {
 form: FormGroup;

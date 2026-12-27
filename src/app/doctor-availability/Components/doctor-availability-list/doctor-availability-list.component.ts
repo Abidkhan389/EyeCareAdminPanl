@@ -1,6 +1,6 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -24,11 +24,11 @@ import { DayOfWeek } from 'src/app/_common/_helper/enum';
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-doctor-availability-list',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './doctor-availability-list.component.html',
-  styleUrl: './doctor-availability-list.component.scss'
+    selector: 'app-doctor-availability-list',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './doctor-availability-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './doctor-availability-list.component.scss'
 })
 export class DoctorAvailabilityListComponent {
 form: FormGroup;

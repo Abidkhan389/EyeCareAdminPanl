@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MaterialModule } from 'src/app/material.module';
 import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
@@ -10,11 +10,11 @@ import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
 @Component({
-  selector: 'app-viewpatientcheckup-description',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './viewpatientcheckup-description.component.html',
-  styleUrl: './viewpatientcheckup-description.component.scss'
+    selector: 'app-viewpatientcheckup-description',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './viewpatientcheckup-description.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './viewpatientcheckup-description.component.scss'
 })
 export class ViewpatientcheckupDescriptionComponent {
 loading:boolean= true;

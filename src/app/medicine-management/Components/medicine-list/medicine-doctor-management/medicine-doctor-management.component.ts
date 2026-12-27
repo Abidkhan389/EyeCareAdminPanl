@@ -1,7 +1,7 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ENTER, COMMA } from '@angular/cdk/keycodes';
-import { CommonModule } from '@angular/common';
-import { Component, inject, Inject, OnInit } from '@angular/core';
+
+import { Component, inject, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormArray, FormControl } from '@angular/forms';
 import { MatChipInputEvent } from '@angular/material/chips';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -19,11 +19,11 @@ import { AddEditMedicineComponent } from '../add-edit-medicine/add-edit-medicine
 import { doctorList } from 'src/app/interfaces/IDoctorList';
 
 @Component({
-  selector: 'app-medicine-doctor-management',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './medicine-doctor-management.component.html',
-  styleUrl: './medicine-doctor-management.component.scss'
+    selector: 'app-medicine-doctor-management',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './medicine-doctor-management.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './medicine-doctor-management.component.scss'
 })
 export class MedicineDoctorManagementComponent implements OnInit{
   inEditMode: boolean = false;

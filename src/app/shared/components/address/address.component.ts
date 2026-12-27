@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormControl,
@@ -7,9 +7,11 @@ import {
 import { AddressServiceService as AddressService } from '../../services/address-service.service';
 
 @Component({
-  selector: 'app-address',
-  templateUrl: './address.component.html',
-  styleUrl: './address.component.scss',
+    selector: 'app-address',
+    templateUrl: './address.component.html',
+    styleUrl: './address.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AddressComponent implements OnInit {
   @Input() form!: UntypedFormGroup;

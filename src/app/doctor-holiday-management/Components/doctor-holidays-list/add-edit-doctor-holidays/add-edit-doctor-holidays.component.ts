@@ -1,6 +1,6 @@
 
-import { CommonModule } from '@angular/common';
-import { Component, Inject, inject } from '@angular/core';
+
+import { Component, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -17,11 +17,11 @@ import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 
 @Component({
-  selector: 'app-add-edit-doctor-holidays',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './add-edit-doctor-holidays.component.html',
-  styleUrl: './add-edit-doctor-holidays.component.scss'
+    selector: 'app-add-edit-doctor-holidays',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './add-edit-doctor-holidays.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './add-edit-doctor-holidays.component.scss'
 })
 export class AddEditDoctorHolidaysComponent {
   DoctorHolidayForm: FormGroup;
