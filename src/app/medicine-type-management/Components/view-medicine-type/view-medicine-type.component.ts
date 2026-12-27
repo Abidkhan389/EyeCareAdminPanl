@@ -5,12 +5,12 @@ import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-view-medicine-type',
-    imports: [MaterialModule, SharedModule],
+    imports: [MatCardModule, MatProgressSpinnerModule],
     templateUrl: './view-medicine-type.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './view-medicine-type.component.scss'

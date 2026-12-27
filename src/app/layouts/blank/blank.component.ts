@@ -1,16 +1,16 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
 import { AppSettings } from 'src/app/config';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
 
+import { MatSidenavModule } from '@angular/material/sidenav';
 @Component({
     selector: 'app-blank',
     templateUrl: './blank.component.html',
     styleUrls: [],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterOutlet, MaterialModule, CommonModule]
+    imports: [RouterOutlet, MatSidenavModule, NgClass]
 })
 export class BlankComponent {
   private htmlElement!: HTMLHtmlElement;

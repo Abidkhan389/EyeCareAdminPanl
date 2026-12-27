@@ -1,6 +1,6 @@
 
 import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -8,17 +8,31 @@ import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { Eyes, EyeDistance } from 'src/app/_common/_helper/enum';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { MaterialModule } from 'src/app/material.module';
 import { MedicinesService } from 'src/app/medicine-management/Services/medicines.service';
 import { PatientCheckUpDescriptionService } from 'src/app/patient-checkup-description/Services/patient-check-up-description.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-add-edit-patient-checkup-description',
-    imports: [MaterialModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatIconModule,
+        MatButtonModule,
+        MatCheckboxModule,
+        MatProgressSpinnerModule,
+        ReactiveFormsModule,
+    ],
     templateUrl: './add-edit-patient-checkup-description.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './add-edit-patient-checkup-description.component.scss'

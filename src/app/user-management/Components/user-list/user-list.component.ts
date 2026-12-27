@@ -1,18 +1,16 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatSort, Sort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
+import { MatSort, Sort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalOptions, NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { Table } from 'src/app/interfaces/ITable';
-import { MaterialModule } from 'src/app/material.module';
 import { ConfirmationService } from 'src/app/shared/services/confirmation.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { UserManagementService } from '../../Services/user-management.service';
 import { finalize } from 'rxjs';
@@ -22,9 +20,26 @@ import { Patterns } from 'src/app/shared/Validators/patterns';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 import { AddEditUserComponent } from './add-edit-user/add-edit-user.component';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 @Component({
     selector: 'app-user-list',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatIconModule,
+        MatButtonModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatSlideToggleModule,
+        MatProgressBarModule,
+        ReactiveFormsModule,
+        NgbCollapse,
+        NgClass,
+    ],
     templateUrl: './user-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './user-list.component.scss'

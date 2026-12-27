@@ -16,11 +16,15 @@
                             <label>First Name:</label>
                             <input type="text" class="form-control" formControlName="firstName"
                                 placeholder="Enter First Name">
-                            <div *ngIf="form.controls['firstName'].touched && !form.controls['firstName'].valid">
-                                <span class="text-danger" *ngIf="form.controls['firstName'].hasError('required')">
+                            @if (form.controls['firstName'].touched && !form.controls['firstName'].valid) {
+                              <div>
+                                @if (form.controls['firstName'].hasError('required')) {
+                                  <span class="text-danger">
                                     First Name is required.
                                 </span>
+                                }
                             </div>
+                            }
                         </div>
                     </div>
 
@@ -29,11 +33,15 @@
                             <label>Last Name:</label>
                             <input type="text" class="form-control" formControlName="lastName"
                                 placeholder="Enter Last Name">
-                            <div *ngIf="form.controls['lastName'].touched && !form.controls['lastName'].valid">
-                                <span class="text-danger" *ngIf="form.controls['lastName'].hasError('required')">
+                            @if (form.controls['lastName'].touched && !form.controls['lastName'].valid) {
+                              <div>
+                                @if (form.controls['lastName'].hasError('required')) {
+                                  <span class="text-danger">
                                     Last Name is required.
                                 </span>
+                                }
                             </div>
+                            }
                         </div>
                     </div>
 
@@ -41,11 +49,15 @@
                         <div class="form-group">
                             <label>City:</label>
                             <input type="text" class="form-control" formControlName="city" placeholder="Enter City">
-                            <div *ngIf="form.controls['city'].touched && !form.controls['city'].valid">
-                                <span class="text-danger" *ngIf="form.controls['city'].hasError('required')">
+                            @if (form.controls['city'].touched && !form.controls['city'].valid) {
+                              <div>
+                                @if (form.controls['city'].hasError('required')) {
+                                  <span class="text-danger">
                                     City is required.
                                 </span>
+                                }
                             </div>
+                            }
                         </div>
                     </div>
 
@@ -53,11 +65,15 @@
                         <div class="form-group">
                             <label>CNIC:</label>
                             <input type="text" class="form-control" formControlName="cnic" placeholder="Enter City">
-                            <div *ngIf="form.controls['cnic'].touched && !form.controls['cnic'].valid">
-                                <span class="text-danger" *ngIf="form.controls['cnic'].hasError('required')">
+                            @if (form.controls['cnic'].touched && !form.controls['cnic'].valid) {
+                              <div>
+                                @if (form.controls['cnic'].hasError('required')) {
+                                  <span class="text-danger">
                                     City is required.
                                 </span>
+                                }
                             </div>
+                            }
                         </div>
                     </div>
 
@@ -66,11 +82,15 @@
                             <label>Mobile Number:</label>
                             <input type="text" class="form-control" formControlName="mobileNumber"
                                 placeholder="Enter Mobile Number">
-                            <div *ngIf="form.controls['mobileNumber'].touched && !form.controls['mobileNumber'].valid">
-                                <span class="text-danger" *ngIf="form.controls['mobileNumber'].hasError('required')">
+                            @if (form.controls['mobileNumber'].touched && !form.controls['mobileNumber'].valid) {
+                              <div>
+                                @if (form.controls['mobileNumber'].hasError('required')) {
+                                  <span class="text-danger">
                                     Mobile Number is required.
                                 </span>
+                                }
                             </div>
+                            }
                         </div>
                     </div>
 
@@ -80,12 +100,15 @@
                             <input type="datetime-local" class="form-control" formControlName="appoitmentDate"
                                 [attr.max]="maxDate" placeholder="Select Date">
 
-                            <div
-                                *ngIf="form.controls['appoitmentDate'].touched && !form.controls['appoitmentDate'].valid">
-                                <span class="text-danger" *ngIf="form.controls['appoitmentDate'].hasError('required')">
+                            @if (form.controls['appoitmentDate'].touched && !form.controls['appoitmentDate'].valid) {
+                              <div>
+                                @if (form.controls['appoitmentDate'].hasError('required')) {
+                                  <span class="text-danger">
                                     Appointment Date is required.
                                 </span>
+                                }
                             </div>
+                            }
                         </div>
                     </div>
 
@@ -120,7 +143,9 @@
 </div>
 
 <div class="material striped table-container">
-    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+    @if (loading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
 
     <!-- Scrollable Table Wrapper -->
     <div class="table-wrapper">
@@ -136,7 +161,9 @@
                 <td mat-cell *matCellDef="let patient">
                     <mat-slide-toggle [disabled]="loading" [checked]="patient.status == 1"
                         (change)="updateStatus($event.checked, patient)">
-                        <i class="fa fa-spinner fa-pulse" *ngIf="loading"></i>
+                        @if (loading) {
+                          <i class="fa fa-spinner fa-pulse"></i>
+                        }
                     </mat-slide-toggle>
                 </td>
             </ng-container>
@@ -148,29 +175,29 @@
                         (click)="viewPatientAppointment(patient.patientId)" matTooltip="View">
                         <mat-icon>visibility</mat-icon>
                     </button>
-                    <button mat-icon-button color="primary" *ngIf="patient.status == 1"
-                        (click)="AddEdit(patient.patientId)" matTooltip="Edit">
+                    @if (patient.status == 1) {
+                      <button mat-icon-button color="primary" (click)="AddEdit(patient.patientId)" matTooltip="Edit">
                         <mat-icon>edit</mat-icon>
                     </button>
-                    <button mat-icon-button color="primary" *ngIf="patient.status == 1" (click)="applyDiscount(patient)"
-                        matTooltip="Disscount">
+                    }
+                    @if (patient.status == 1) {
+                      <button mat-icon-button color="primary" (click)="applyDiscount(patient)" matTooltip="Disscount">
                         <mat-icon>local_offer</mat-icon>
                     </button>
-                    <ng-container *ngIf="patient.checkUpStatus === 0; else checkedIcon">
+                    }
+                    @if (patient.checkUpStatus === 0) {
                         <button mat-icon-button color="primary" 
                             [disabled]="!(loginuserRole === ROLES.Doctor || loginuserRole === ROLES.DoctorAssistant)"
                             (click)="patientAppointmentCheckUpConfirmation(patient)" matTooltip="Patient In Queue">
                             <mat-icon>schedule</mat-icon>
                         </button>
-                    </ng-container>
-
-                    <ng-template #checkedIcon>
+                    } @else {
                         <button mat-icon-button color="primary" 
                             [disabled]="!(loginuserRole === ROLES.Doctor || loginuserRole === ROLES.DoctorAssistant)"
                             matTooltip="Patient Checked">
                             <mat-icon>done</mat-icon> <!--  Tick icon -->
                         </button>
-                    </ng-template>
+                    }
                 </td>
             </ng-container>
 
@@ -213,18 +240,17 @@
             <ng-container matColumnDef="CheckUpStatus">
                 <mat-header-cell *matHeaderCellDef class="status-icon">CheckUp Status</mat-header-cell>
                 <mat-cell *matCellDef="let patient">
-                    <ng-container *ngIf="patient.checkUpStatus === 0; else checkedIcon">
+                    @if (patient.checkUpStatus === 0) {
                         <button  mat-icon-button color="primary" [disabled]="loginuserRole !== ROLES.Doctor"
                             (click)="patientAppointmentForDescription(patient)" mat-icon-button class="status-icon"
                             matTooltip="Patient In Queue">
                             <mat-icon>schedule</mat-icon>
                         </button>
-                    </ng-container>
-                    <ng-template #checkedIcon>
+                    } @else {
                         <button mat-icon-button class="status-icon primary" matTooltip="Patient Checked">
                             <span class="material-icons">done</span>
                         </button>
-                    </ng-template>
+                    }
                 </mat-cell>
             </ng-container>
 

@@ -8,20 +8,22 @@ import {
 } from '@angular/core';
 import { AppSettings } from 'src/app/config';
 import { CoreService } from 'src/app/services/core.service';
-import { BrandingComponent } from '../../vertical/sidebar/branding.component';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
+import { TablerIconComponent } from 'angular-tabler-icons';
 import { FormsModule } from '@angular/forms';
-import { NgScrollbarModule } from 'ngx-scrollbar';
+import { NgScrollbar } from 'ngx-scrollbar';
 
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 @Component({
     selector: 'app-customizer',
     imports: [
-        BrandingComponent,
-        TablerIconsModule,
-        MaterialModule,
         FormsModule,
-        NgScrollbarModule,
+        MatButtonModule,
+        MatTooltipModule,
+        MatButtonToggleModule,
+        TablerIconComponent,
+        NgScrollbar
     ],
     templateUrl: './customizer.component.html',
     styleUrls: ['./customizer.component.scss'],

@@ -1,13 +1,13 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
 
+import { MatCardModule } from '@angular/material/card';
 @Component({
     selector: 'app-userManagement',
     templateUrl: './userManagement.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MaterialModule, RouterOutlet]
+    imports: [RouterOutlet, MatCardModule]
 })
 export class userManagementComponent {
   title = new BehaviorSubject<string>('UserManagement');

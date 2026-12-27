@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ProfileSettingService } from '../../Services/profile-setting.service';
 import { Messages } from '../../../shared/Validators/validation-messages';
 import { Patterns } from 'src/app/shared/Validators/patterns';
@@ -11,15 +11,36 @@ import { BrandService } from 'src/app/shared/services/brand.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { CommonModule } from '@angular/common';
-import { SharedModule } from 'src/app/shared/shared.module';
 
+
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TablerIconComponent } from 'angular-tabler-icons';
 @Component({
     selector: 'app-profile-setting',
     templateUrl: './profile-setting.component.html',
     styleUrl: './profile-setting.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, SharedModule]
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatButtonModule,
+        MatCardModule,
+        MatSlideToggleModule,
+        MatTabsModule,
+        MatProgressSpinnerModule,
+        ReactiveFormsModule,
+        TranslatePipe,
+        TablerIconComponent,
+    ]
 })
 export class ProfileSettingComponent implements OnInit {
   UserForm : FormGroup

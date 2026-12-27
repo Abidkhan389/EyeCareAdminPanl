@@ -1,17 +1,18 @@
 
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { UserManagementService } from '../../Services/user-management.service';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 import { ROLES } from 'src/app/shared/models/ROLES';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-view-user',
-    imports: [MaterialModule, SharedModule],
+    imports: [MatCardModule, MatSlideToggleModule, MatProgressSpinnerModule],
     templateUrl: './view-user.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './view-user.component.scss'

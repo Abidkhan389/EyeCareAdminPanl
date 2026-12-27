@@ -1,24 +1,37 @@
 import { Component, inject, Inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { MedicinetypeService } from '../../Services/medicinetype.service';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { MatChipInputEvent } from '@angular/material/chips';
+import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { finalize } from 'rxjs';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 import { ResultMessages } from 'src/app/_common/constant';
 
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'app-addeditmecinetype',
-    imports: [MaterialModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatButtonModule,
+        MatChipsModule,
+        MatProgressSpinnerModule,
+        ReactiveFormsModule,
+        TranslatePipe
+    ],
     templateUrl: './addeditmecinetype.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './addeditmecinetype.component.scss'

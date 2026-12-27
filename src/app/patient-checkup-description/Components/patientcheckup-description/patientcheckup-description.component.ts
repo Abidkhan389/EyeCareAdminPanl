@@ -1,14 +1,12 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { CommonModule } from '@angular/common';
+import { NgClass, DatePipe } from '@angular/common';
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import { MatSort, Sort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { MatPaginator, PageEvent, MatPaginatorModule } from '@angular/material/paginator';
+import { MatSort, Sort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { NgbModal, NgbModalOptions, NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { Table } from 'src/app/interfaces/ITable';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { PatientCheckUpDescriptionService } from '../../Services/patient-check-up-description.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -26,9 +24,33 @@ import { AddEditPatientCheckupDescriptionComponent } from './add-edit-patient-ch
 import jsPDF from 'jspdf';
 
 import html2canvas from 'html2canvas';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 @Component({
     selector: 'app-patientcheckup-description',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatButtonModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatSlideToggleModule,
+        MatDatepickerModule,
+        MatProgressBarModule,
+        ReactiveFormsModule,
+        NgbCollapse,
+        NgClass,
+        DatePipe,
+    ],
     templateUrl: './patientcheckup-description.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './patientcheckup-description.component.scss'

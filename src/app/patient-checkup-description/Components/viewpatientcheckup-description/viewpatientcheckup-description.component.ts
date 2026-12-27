@@ -1,17 +1,17 @@
 
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
 import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { PatientCheckUpDescriptionService } from '../../Services/patient-check-up-description.service';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-viewpatientcheckup-description',
-    imports: [MaterialModule, SharedModule],
+    imports: [MatCardModule, MatProgressSpinnerModule],
     templateUrl: './viewpatientcheckup-description.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './viewpatientcheckup-description.component.scss'

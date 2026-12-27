@@ -1,6 +1,6 @@
 
 import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -9,15 +9,27 @@ import { DayOfWeek, DoctorAvailabalTime } from 'src/app/_common/_helper/enum';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 import { DoctorAvailabilityService } from 'src/app/doctor-availability/Services/doctor-availability.service';
-import { MaterialModule } from 'src/app/material.module';
 import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { atLeastOneItemValidator, NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-add-edit-doctor-availability',
-    imports: [MaterialModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatIconModule,
+        MatButtonModule,
+        MatProgressSpinnerModule,
+        ReactiveFormsModule,
+    ],
     templateUrl: './add-edit-doctor-availability.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './add-edit-doctor-availability.component.scss'

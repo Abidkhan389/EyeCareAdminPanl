@@ -11,11 +11,11 @@ import { Router } from '@angular/router';
 import { NavService } from '../../../../services/nav.service';
 import { MediaMatcher } from '@angular/cdk/layout';
 import { AppHorizontalNavItemComponent } from './nav-item/nav-item.component';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 
 @Component({
     selector: 'app-horizontal-sidebar',
-    imports: [AppHorizontalNavItemComponent, CommonModule],
+    imports: [AppHorizontalNavItemComponent, NgClass],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './sidebar.component.html'
 })

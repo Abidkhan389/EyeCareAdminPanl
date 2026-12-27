@@ -1,19 +1,33 @@
 
 import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef,  MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
 import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { excelGeneratorService } from 'src/app/_common/_helper/excelGeneratorService';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { PatientCheckUpHistryReportsService } from 'src/services/Reports/patient-check-up-histry-reports.service';
 import { AuthService } from '../services/auth.service';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 @Component({
     selector: 'app-patient-reports-by-doctor',
-    imports: [MaterialModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatButtonModule,
+        MatDatepickerModule,
+        MatProgressSpinnerModule,
+        DragDropModule,
+        ReactiveFormsModule,
+    ],
     templateUrl: './patient-reports-by-doctor.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./patient-reports-by-doctor.component.scss']

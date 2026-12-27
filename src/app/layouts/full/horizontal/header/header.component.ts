@@ -1,15 +1,20 @@
 import { Component, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { navItems } from '../../vertical/sidebar/sidebar-data';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
+import { TranslateService } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
+import { TablerIconComponent } from 'angular-tabler-icons';
 import { BrandingComponent } from '../../vertical/sidebar/branding.component';
 import { FormsModule } from '@angular/forms';
 import { AppSettings } from 'src/app/config';
 
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatDividerModule } from '@angular/material/divider';
 interface notifications {
   id: number;
   icon: string;
@@ -36,7 +41,14 @@ interface apps {
 }
 @Component({
     selector: 'app-horizontal-header',
-    imports: [RouterModule, TablerIconsModule, MaterialModule, BrandingComponent, TranslateModule],
+    imports: [
+        BrandingComponent,
+        MatButtonModule,
+        MatMenuModule,
+        MatToolbarModule,
+        TablerIconComponent,
+        RouterLink,
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './header.component.html'
 })
@@ -86,7 +98,6 @@ export class AppHorizontalHeaderComponent {
     public dialog: MatDialog,
     private translate: TranslateService
   ) {
-    translate.setDefaultLang('en');
   }
 
   options = this.settings.getOptions();
@@ -250,7 +261,16 @@ export class AppHorizontalHeaderComponent {
 
 @Component({
     selector: 'app-search-dialog',
-    imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
+    imports: [
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatDialogModule,
+        MatDividerModule,
+        TablerIconComponent,
+        RouterLink,
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: 'search-dialog.component.html'
 })

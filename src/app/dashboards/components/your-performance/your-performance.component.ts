@@ -1,5 +1,4 @@
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
 
 import {
   ApexChart,
@@ -17,6 +16,7 @@ import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
+import { MatCardModule } from '@angular/material/card';
 export interface yourperformanceChart {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -37,7 +37,7 @@ interface performanceLists {
 
 @Component({
     selector: 'app-your-performance',
-    imports: [MaterialModule, NgApexchartsModule],
+    imports: [NgApexchartsModule, MatCardModule],
     templateUrl: './your-performance.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './your-performance.component.scss'

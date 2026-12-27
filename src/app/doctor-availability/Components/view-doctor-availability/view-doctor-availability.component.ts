@@ -1,16 +1,16 @@
 
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { DoctorAvailabilityService } from '../../Services/doctor-availability.service';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-view-doctor-availability',
-    imports: [MaterialModule, SharedModule],
+    imports: [MatCardModule, MatProgressSpinnerModule],
     templateUrl: './view-doctor-availability.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './view-doctor-availability.component.scss'

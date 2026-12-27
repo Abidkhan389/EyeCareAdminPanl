@@ -1,21 +1,19 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { CommonModule } from '@angular/common';
+import { NgClass, DatePipe } from '@angular/common';
 import { Component, model, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatSort, Sort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
+import { MatSort, Sort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
-import { NgbModalOptions, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModalOptions, NgbModal, NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showSuccessMessage, showErrorMessage, showConfirmationMessage } from 'src/app/_common/messages';
 import { Table } from 'src/app/interfaces/ITable';
-import { MaterialModule } from 'src/app/material.module';
 import { ConfirmationService } from 'src/app/shared/services/confirmation.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
@@ -29,9 +27,27 @@ import { ROLES } from 'src/app/shared/models/ROLES';
 import { PatientDiscountComponent } from './patient-discount/patient-discount.component';
 import { IcheckupStatus } from 'src/app/_common/_interfaces/doctor/IcheckupStatus';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 @Component({
     selector: 'app-patient-appointment-list',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatIconModule,
+        MatButtonModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatSlideToggleModule,
+        MatProgressBarModule,
+        ReactiveFormsModule,
+        NgbCollapse,
+        NgClass,
+        DatePipe,
+    ],
     templateUrl: './patient-appointment-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './patient-appointment-list.component.scss'

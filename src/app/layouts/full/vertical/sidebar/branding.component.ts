@@ -1,10 +1,10 @@
 import { Component, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { CoreService } from 'src/app/services/core.service';
 
 @Component({
     selector: 'app-branding',
-    imports: [RouterModule],
+    imports: [RouterLink],
     styles: `
   .d-flex{
     display: flex;

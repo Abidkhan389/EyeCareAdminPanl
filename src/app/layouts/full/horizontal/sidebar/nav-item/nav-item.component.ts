@@ -6,13 +6,17 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavService } from '../../../../../services/nav.service';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
+import { MatListModule } from '@angular/material/list';
 @Component({
     selector: 'app-horizontal-nav-item',
-    imports: [TablerIconsModule, CommonModule, MatIconModule],
+    imports: [
+        MatIconModule,
+        MatListModule,
+        NgClass
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './nav-item.component.html'
 })

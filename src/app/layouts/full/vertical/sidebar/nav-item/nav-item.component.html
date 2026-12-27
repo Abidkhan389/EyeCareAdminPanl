@@ -37,7 +37,7 @@
   @if(item.children && item.children.length) {
   <span class="arrow-icon" fxFlex>
     <span fxFlex></span>
-    <mat-icon [@indicatorRotate]="expanded ? 'expanded' : 'collapsed'">
+    <mat-icon class="indicator" [class.expanded]="expanded">
       expand_more
     </mat-icon>
   </span>

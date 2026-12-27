@@ -1,7 +1,7 @@
 
 
 import { Component, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -9,16 +9,32 @@ import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { DoctorHolidayService } from 'src/app/doctor-holiday-management/Services/doctor-holiday.service';
-import { MaterialModule } from 'src/app/material.module';
 import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { RoleBasedDisableDirective } from '../../../../shared/directives/role-based-disable.directive';
 @Component({
     selector: 'app-add-edit-doctor-holidays',
-    imports: [MaterialModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatIconModule,
+        MatButtonModule,
+        MatDatepickerModule,
+        MatProgressSpinnerModule,
+        ReactiveFormsModule,
+        RoleBasedDisableDirective,
+    ],
     templateUrl: './add-edit-doctor-holidays.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './add-edit-doctor-holidays.component.scss'

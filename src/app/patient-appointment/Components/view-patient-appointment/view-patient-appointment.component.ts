@@ -1,16 +1,16 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { PatientAppointmentService } from '../../Services/patient-appointment.service';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
     selector: 'app-view-patient-appointment',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [MatCardModule, MatProgressSpinnerModule, DatePipe],
     templateUrl: './view-patient-appointment.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './view-patient-appointment.component.scss'

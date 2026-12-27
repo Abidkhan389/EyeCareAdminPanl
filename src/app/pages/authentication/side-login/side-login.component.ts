@@ -7,30 +7,36 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { MaterialModule } from '../../../material.module';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { LoadingService } from 'src/app/shared/services/loading.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { finalize, first } from 'rxjs';
 import { ALERT_TYPE } from 'src/app/shared/models/alert';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { TokenHelper } from 'src/app/_common/tokenHelper';
 import { APIToken } from 'src/app/_common/constant';
 import { toDataURL } from 'qrcode';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 type LoginStep = 'credentials' | 'setup' | 'code' | 'recovery-codes';
 
 @Component({
     selector: 'app-side-login',
     imports: [
-        RouterModule,
-        MaterialModule,
         FormsModule,
         ReactiveFormsModule,
         MatButtonModule,
-        SharedModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatCheckboxModule,
+        RouterLink,
+        LoadingComponent,
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './side-login.component.html'

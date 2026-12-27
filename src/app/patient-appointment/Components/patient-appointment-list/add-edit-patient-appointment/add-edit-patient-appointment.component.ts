@@ -1,8 +1,6 @@
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, Inject, ElementRef, ViewChild, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -17,12 +15,28 @@ import { finalize } from 'rxjs';
 import { DoctorHolidayService } from 'src/app/doctor-holiday-management/Services/doctor-holiday.service';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 // import { IDoctorHoliday } from '../../../../interfaces/IDoctorHoliday';
 
 
 @Component({
     selector: 'app-add-edit-patient-appointment',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatIconModule,
+        MatButtonModule,
+        MatDatepickerModule,
+        MatProgressSpinnerModule,
+        ReactiveFormsModule,
+        NgClass,
+    ],
     templateUrl: './add-edit-patient-appointment.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './add-edit-patient-appointment.component.scss'

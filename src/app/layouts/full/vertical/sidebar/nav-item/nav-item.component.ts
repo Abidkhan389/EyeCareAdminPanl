@@ -11,31 +11,28 @@ import {
 import { NavItem } from './nav-item';
 import { Router } from '@angular/router';
 import { NavService } from '../../../../../services/nav.service';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
-import { TranslateModule } from '@ngx-translate/core';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
-import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgClass } from '@angular/common';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
 @Component({
     selector: 'app-nav-item',
-    imports: [TranslateModule, TablerIconsModule, MaterialModule, CommonModule],
+    imports: [
+        MatIconModule,
+        MatListModule,
+        TranslatePipe,
+        NgClass
+    ],
     templateUrl: './nav-item.component.html',
     styleUrls: [],
     changeDetection: ChangeDetectionStrategy.Eager,
-    animations: [
-        trigger('indicatorRotate', [
-            state('collapsed', style({ transform: 'rotate(0deg)' })),
-            state('expanded', style({ transform: 'rotate(180deg)' })),
-            transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4,0.0,0.2,1)')),
-        ]),
-    ]
+    // The arrow turns when the menu opens; a CSS transition does what the deprecated
+    // @angular/animations trigger did (same 225 ms curve).
+    styles: [`
+      .indicator { transition: transform 225ms cubic-bezier(0.4, 0, 0.2, 1); }
+      .indicator.expanded { transform: rotate(180deg); }
+    `]
 })
 export class AppNavItemComponent implements OnChanges {
   @Output() toggleMobileLink: any = new EventEmitter<void>();

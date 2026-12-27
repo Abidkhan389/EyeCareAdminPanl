@@ -1,10 +1,10 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { MaterialModule } from '../../../material.module';
+import { RouterLink } from '@angular/router';
 
+import { MatButtonModule } from '@angular/material/button';
 @Component({
     selector: 'app-error',
-    imports: [RouterModule, MaterialModule],
+    imports: [MatButtonModule, RouterLink],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './error.component.html'
 })

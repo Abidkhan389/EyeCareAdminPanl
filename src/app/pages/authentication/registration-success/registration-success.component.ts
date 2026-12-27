@@ -1,10 +1,10 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
+import { RouterLink } from '@angular/router';
 
+import { MatButtonModule } from '@angular/material/button';
 @Component({
     selector: 'app-registration-success',
-    imports: [RouterModule, MaterialModule],
+    imports: [MatButtonModule, RouterLink],
     templateUrl: './registration-success.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './registration-success.component.scss'

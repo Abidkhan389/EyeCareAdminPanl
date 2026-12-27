@@ -1,13 +1,13 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
 import { BehaviorSubject } from 'rxjs';
 
+import { MatCardModule } from '@angular/material/card';
 @Component({
     selector: 'app-patientcheckupdescriptin',
     templateUrl: './patientcheckupdescriptin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MaterialModule, RouterOutlet]
+    imports: [RouterOutlet, MatCardModule]
 })
 export class PatientcheckupdescriptinComponent {
 title = new BehaviorSubject<string>('PatientAppointment');

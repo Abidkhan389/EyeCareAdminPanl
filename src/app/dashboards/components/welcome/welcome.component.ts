@@ -1,16 +1,15 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
 import { WelcomeService } from '../../services/welcom/welcome.service';
 import { RepoResponse } from 'src/app/apiTypes/RepoResponse';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule } from '@ngx-translate/core';
 
 import { finalize } from 'rxjs';
 import { showErrorMessage } from 'src/app/_common/messages';
 import { ResultMessages } from 'src/app/_common/constant';
+import { MatCardModule } from '@angular/material/card';
 @Component({
     selector: 'app-welcome',
-    imports: [MaterialModule, TranslateModule],
+    imports: [MatCardModule],
     templateUrl: './welcome.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './welcome.component.scss'

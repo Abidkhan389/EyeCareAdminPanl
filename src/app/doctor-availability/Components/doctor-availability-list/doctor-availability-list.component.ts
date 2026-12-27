@@ -1,21 +1,19 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatSort, Sort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
+import { MatSort, Sort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
-import { NgbModalOptions, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModalOptions, NgbModal, NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showSuccessMessage, showErrorMessage, showConfirmationMessage, showDeletedSuccessfully } from 'src/app/_common/messages';
 import { Table } from 'src/app/interfaces/ITable';
-import { MaterialModule } from 'src/app/material.module';
 import { ConfirmationService } from 'src/app/shared/services/confirmation.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { DoctorAvailabilityService } from '../../Services/doctor-availability.service';
 import { AddEditDoctorAvailabilityComponent } from './add-edit-doctor-availability/add-edit-doctor-availability.component';
@@ -23,9 +21,32 @@ import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { DayOfWeek } from 'src/app/_common/_helper/enum';
 import Swal from 'sweetalert2';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 @Component({
     selector: 'app-doctor-availability-list',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatSelectModule,
+        MatIconModule,
+        MatButtonModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatCheckboxModule,
+        MatSlideToggleModule,
+        MatProgressBarModule,
+        ReactiveFormsModule,
+        NgbCollapse,
+        NgClass,
+    ],
     templateUrl: './doctor-availability-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './doctor-availability-list.component.scss'

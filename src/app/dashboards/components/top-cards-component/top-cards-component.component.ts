@@ -1,10 +1,10 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { WelcomeService } from '../../services/welcom/welcome.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 interface topcards {
   id: number;
   icon: string;
@@ -15,7 +15,7 @@ interface topcards {
 
 @Component({
     selector: 'app-top-cards-component',
-    imports: [MaterialModule, TablerIconsModule, TranslateModule],
+    imports: [MatButtonModule, MatCardModule, TranslatePipe],
     templateUrl: './top-cards-component.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './top-cards-component.component.scss'

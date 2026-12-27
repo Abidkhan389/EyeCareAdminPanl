@@ -1,13 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Router, NavigationEnd, ActivatedRoute, Data } from '@angular/router';
 import { filter, map, mergeMap } from 'rxjs/operators';
-import { TablerIconsModule } from 'angular-tabler-icons';
+import { TablerIconComponent } from 'angular-tabler-icons';
 
 @Component({
     selector: 'app-breadcrumb',
-    imports: [RouterModule, TablerIconsModule],
+    imports: [TablerIconComponent, RouterLink],
     templateUrl: './breadcrumb.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: []

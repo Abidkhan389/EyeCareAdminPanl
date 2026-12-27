@@ -1,6 +1,5 @@
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
-import { TablerIconsModule } from 'angular-tabler-icons';
+import { TablerIconComponent } from 'angular-tabler-icons';
 import {
   ApexChart,
   ChartComponent,
@@ -18,6 +17,7 @@ import { finalize } from 'rxjs';
 import { showErrorMessage } from 'src/app/_common/messages';
 import { ResultMessages } from 'src/app/_common/constant';
 
+import { MatCardModule } from '@angular/material/card';
 export interface revenueForecastChart {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -31,7 +31,7 @@ export interface revenueForecastChart {
 
 @Component({
     selector: 'app-revenue-forecast',
-    imports: [MaterialModule, TablerIconsModule, NgApexchartsModule],
+    imports: [NgApexchartsModule, MatCardModule, TablerIconComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './app-revenue-forecast.component.html'
 })

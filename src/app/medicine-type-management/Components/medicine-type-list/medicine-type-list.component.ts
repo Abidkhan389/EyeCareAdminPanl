@@ -1,30 +1,45 @@
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { MedicinetypeService } from '../../Services/medicinetype.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Table } from 'src/app/interfaces/ITable';
 import { SelectionModel } from '@angular/cdk/collections';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator, PageEvent, MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { MatSort, Sort } from '@angular/material/sort';
+import { MatSort, Sort, MatSortModule } from '@angular/material/sort';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ConfirmationService } from 'src/app/shared/services/confirmation.service';
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalOptions, NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showSuccessMessage, showErrorMessage } from 'src/app/_common/messages';
 import { AddeditmecinetypeComponent } from '../addeditmecinetype/addeditmecinetype.component';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 @Component({
     selector: 'app-medicine-type-list',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatIconModule,
+        MatButtonModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatSlideToggleModule,
+        MatProgressBarModule,
+        ReactiveFormsModule,
+        NgbCollapse,
+        NgClass,
+    ],
     templateUrl: './medicine-type-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './medicine-type-list.component.scss'

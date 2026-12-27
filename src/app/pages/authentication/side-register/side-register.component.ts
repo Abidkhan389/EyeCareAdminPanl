@@ -7,8 +7,7 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { MaterialModule } from '../../../material.module';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { passwordValidator } from 'src/app/shared/customValidators/passwordValidator';
 import { confirmPasswordValidator } from 'src/app/shared/customValidators/confirmPasswordValidator';
@@ -16,9 +15,21 @@ import { confirmEmailOrPhoneNumber } from 'src/app/shared/customValidators/confi
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ALERT_TYPE } from 'src/app/shared/models/alert';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 @Component({
     selector: 'app-side-register',
-    imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
+    imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatButtonModule,
+        RouterLink,
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './side-register.component.html'
 })

@@ -1,19 +1,17 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { CommonModule } from '@angular/common';
+import { NgClass, DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatSort, Sort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
+import { MatSort, Sort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
-import { NgbModalOptions, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModalOptions, NgbModal, NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { Table } from 'src/app/interfaces/ITable';
-import { MaterialModule } from 'src/app/material.module';
 import { MedicinetypeService } from 'src/app/medicine-type-management/Services/medicinetype.service';
 import { ConfirmationService } from 'src/app/shared/services/confirmation.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { DoctorHolidayService } from '../../Services/doctor-holiday.service';
 import { finalize } from 'rxjs';
@@ -27,9 +25,33 @@ import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { DayOfWeek } from 'src/app/_common/_helper/enum';
 import { DayNamePopupComponent } from './day-name-popup/day-name-popup.component';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 @Component({
     selector: 'app-doctor-holidays-list',
-    imports: [MaterialModule, CommonModule, SharedModule],
+    imports: [
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatButtonModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatSlideToggleModule,
+        MatDatepickerModule,
+        MatProgressBarModule,
+        ReactiveFormsModule,
+        NgbCollapse,
+        NgClass,
+        DatePipe,
+    ],
     templateUrl: './doctor-holidays-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './doctor-holidays-list.component.scss'

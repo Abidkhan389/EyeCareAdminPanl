@@ -1,12 +1,11 @@
 
 import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
+import { MatButtonModule } from '@angular/material/button';
 @Component({
     selector: 'app-day-name-popup',
-    imports: [MaterialModule, SharedModule],
+    imports: [MatButtonModule, MatDialogModule],
     templateUrl: './day-name-popup.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './day-name-popup.component.scss'

@@ -8,12 +8,11 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { BrandingComponent } from './branding.component';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
+import { TablerIconComponent } from 'angular-tabler-icons';
 
 @Component({
     selector: 'app-sidebar',
-    imports: [BrandingComponent, TablerIconsModule, MaterialModule],
+    imports: [BrandingComponent, TablerIconComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './sidebar.component.html'
 })

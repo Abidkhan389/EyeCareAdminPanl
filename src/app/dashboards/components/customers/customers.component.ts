@@ -1,5 +1,4 @@
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
 import {
   ApexChart,
   ChartComponent,
@@ -14,11 +13,11 @@ import {
 } from 'ng-apexcharts';
 import {StudentService} from '../../services/studens/student.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule } from '@ngx-translate/core';
 import { WelcomeService } from '../../services/welcom/welcome.service';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 import { finalize } from 'rxjs';
+import { MatCardModule } from '@angular/material/card';
 export interface customerChart {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -31,7 +30,7 @@ export interface customerChart {
 }
 @Component({
     selector: 'app-customers',
-    imports: [MaterialModule, NgApexchartsModule, TranslateModule],
+    imports: [NgApexchartsModule, MatCardModule],
     templateUrl: './customers.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './customers.component.scss'

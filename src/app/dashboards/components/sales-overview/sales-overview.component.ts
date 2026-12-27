@@ -1,5 +1,4 @@
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
 
 import {
   ApexChart,
@@ -17,6 +16,7 @@ import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
+import { MatCardModule } from '@angular/material/card';
 export interface salesoverviewChart {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -29,7 +29,7 @@ export interface salesoverviewChart {
 
 @Component({
     selector: 'app-sales-overview',
-    imports: [MaterialModule, NgApexchartsModule],
+    imports: [NgApexchartsModule, MatCardModule],
     templateUrl: './sales-overview.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './sales-overview.component.scss'

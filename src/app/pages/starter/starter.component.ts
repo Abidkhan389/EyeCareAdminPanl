@@ -1,5 +1,4 @@
 import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../material.module';
 import { AppWelcomeComponent } from 'src/app/dashboards/components/welcome/welcome.component';
 import { AppCustomersComponent } from 'src/app/dashboards/components/customers/customers.component';
 import { AppProjectsComponent } from 'src/app/dashboards/components/projects/projects.component';
@@ -9,9 +8,10 @@ import { AppYourPerformanceComponent } from 'src/app/dashboards/components/your-
 import { AppCustomersWeekComponent } from 'src/app/dashboards/components/customers-week/customers-week.component';
 import { AppSalesOverviewComponent } from 'src/app/dashboards/components/sales-overview/sales-overview.component';
 
+import { MatCardModule } from '@angular/material/card';
 @Component({
     selector: 'app-starter',
-    imports: [MaterialModule,
+    imports: [
         AppWelcomeComponent,
         AppCustomersComponent,
         AppProjectsComponent,
@@ -19,7 +19,8 @@ import { AppSalesOverviewComponent } from 'src/app/dashboards/components/sales-o
         AppTopCardsComponentComponent,
         AppYourPerformanceComponent,
         AppCustomersWeekComponent,
-        AppSalesOverviewComponent
+        AppSalesOverviewComponent,
+        MatCardModule,
     ],
     templateUrl: './starter.component.html',
     styleUrls: ['./starter.component.scss'],

@@ -1,5 +1,4 @@
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
 import {
   ApexChart,
   ChartComponent,
@@ -11,13 +10,14 @@ import {
   ApexPlotOptions,
   NgApexchartsModule,
 } from 'ng-apexcharts';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TablerIconComponent } from 'angular-tabler-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 import { WelcomeService } from '../../services/welcom/welcome.service';
 import { finalize } from 'rxjs';
 import { showErrorMessage } from 'src/app/_common/messages';
 import { ResultMessages } from 'src/app/_common/constant';
 
+import { MatCardModule } from '@angular/material/card';
 export interface customersweekChart {
   series: ApexAxisChartSeries;
   chart: ApexChart;
@@ -30,7 +30,12 @@ export interface customersweekChart {
 
 @Component({
     selector: 'app-customers-week',
-    imports: [MaterialModule, NgApexchartsModule, TablerIconsModule, TranslateModule],
+    imports: [
+        NgApexchartsModule,
+        MatCardModule,
+        TranslatePipe,
+        TablerIconComponent,
+    ],
     templateUrl: './customers-week.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './customers-week.component.scss'

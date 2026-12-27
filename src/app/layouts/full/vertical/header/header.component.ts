@@ -7,18 +7,24 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { navItems } from '../sidebar/sidebar-data';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
-import { Route, Router, RouterModule } from '@angular/router';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
+import { TablerIconComponent } from 'angular-tabler-icons';
+import { Route, Router, RouterLink } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { NgScrollbarModule } from 'ngx-scrollbar';
 import { PatientReportsByDoctorComponent } from 'src/app/auth/patient-reports-by-doctor/patient-reports-by-doctor.component';
 import { ROLES } from 'src/app/shared/models/ROLES';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatDividerModule } from '@angular/material/divider';
 interface notifications {
   id: number;
   icon: string;
@@ -54,12 +60,16 @@ interface loginUserDetail {
 @Component({
     selector: 'app-header',
     imports: [
-    RouterModule,
-    NgScrollbarModule,
-    TablerIconsModule,
-    MaterialModule,
-    TranslateModule
-],
+        MatIconModule,
+        MatButtonModule,
+        MatTooltipModule,
+        MatMenuModule,
+        MatToolbarModule,
+        FormsModule,
+        TranslatePipe,
+        TablerIconComponent,
+        RouterLink,
+    ],
     templateUrl: './header.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None
@@ -123,7 +133,6 @@ export class HeaderComponent {
     private translate: TranslateService,
     private router: Router
   ) {
-    translate.setDefaultLang('en');
   }
   trackByTitle(index: number, profile: profiledd): string {
     return profile.title;
@@ -330,7 +339,16 @@ export class HeaderComponent {
 
 @Component({
     selector: 'search-dialog',
-    imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
+    imports: [
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatDialogModule,
+        MatDividerModule,
+        TablerIconComponent,
+        RouterLink,
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: 'search-dialog.component.html'
 })
