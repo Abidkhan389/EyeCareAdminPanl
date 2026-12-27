@@ -1,6 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { Component, Inject, inject, OnInit } from '@angular/core';
+import { Component, Inject, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatChipInputEvent } from '@angular/material/chips';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -12,16 +12,16 @@ import { MedicinesService } from 'src/app/medicine-management/Services/medicines
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { CommonModule } from '@angular/common';
+
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
-  selector: 'app-add-edit-medicine',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './add-edit-medicine.component.html',
-  styleUrl: './add-edit-medicine.component.scss'
+    selector: 'app-add-edit-medicine',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './add-edit-medicine.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './add-edit-medicine.component.scss'
 })
 export class AddEditMedicineComponent implements OnInit{
   MedicinesForm: FormGroup;

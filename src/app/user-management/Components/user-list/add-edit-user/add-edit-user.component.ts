@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, signal } from '@angular/core';
+import { Component, Inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -19,11 +19,11 @@ import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
 import { R } from '@angular/cdk/keycodes';
 import { AuthService } from 'src/app/auth/services/auth.service';
 @Component({
-  selector: 'app-add-edit-user',
-  standalone: true,
-  imports: [MaterialModule, CommonModule, SharedModule],
-  templateUrl: './add-edit-user.component.html',
-  styleUrl: './add-edit-user.component.scss'
+    selector: 'app-add-edit-user',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './add-edit-user.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './add-edit-user.component.scss'
 })
 export class AddEditUserComponent extends DropDownUtils {
   // Role-based config

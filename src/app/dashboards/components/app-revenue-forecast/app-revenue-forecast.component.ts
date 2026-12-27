@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import {
@@ -30,10 +30,10 @@ export interface revenueForecastChart {
 }
 
 @Component({
-  selector: 'app-revenue-forecast',
-  standalone: true,
-  imports: [MaterialModule, TablerIconsModule, NgApexchartsModule],
-  templateUrl: './app-revenue-forecast.component.html',
+    selector: 'app-revenue-forecast',
+    imports: [MaterialModule, TablerIconsModule, NgApexchartsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './app-revenue-forecast.component.html'
 })
 export class AppRevenueForecastComponent {
   loginuserName:any;

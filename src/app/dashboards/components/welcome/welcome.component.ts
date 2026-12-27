@@ -1,19 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 import { WelcomeService } from '../../services/welcom/welcome.service';
 import { RepoResponse } from 'src/app/apiTypes/RepoResponse';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
+
 import { finalize } from 'rxjs';
 import { showErrorMessage } from 'src/app/_common/messages';
 import { ResultMessages } from 'src/app/_common/constant';
 @Component({
-  selector: 'app-welcome',
-  standalone: true,
-  imports: [MaterialModule,TranslateModule,CommonModule],
-  templateUrl: './welcome.component.html',
-  styleUrl: './welcome.component.scss'
+    selector: 'app-welcome',
+    imports: [MaterialModule, TranslateModule],
+    templateUrl: './welcome.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './welcome.component.scss'
 })
 export class AppWelcomeComponent implements OnInit{
   loginuserName:any;

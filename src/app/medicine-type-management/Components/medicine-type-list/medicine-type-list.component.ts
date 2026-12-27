@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -23,11 +23,11 @@ import { showSuccessMessage, showErrorMessage } from 'src/app/_common/messages';
 import { AddeditmecinetypeComponent } from '../addeditmecinetype/addeditmecinetype.component';
 
 @Component({
-  selector: 'app-medicine-type-list',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './medicine-type-list.component.html',
-  styleUrl: './medicine-type-list.component.scss'
+    selector: 'app-medicine-type-list',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './medicine-type-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './medicine-type-list.component.scss'
 })
 export class MedicineTypeListComponent implements OnInit{
   form: FormGroup;

@@ -27,6 +27,7 @@
         </div>
         <div class="col-sm-6 text-center">
           <div style="height: 105px">
+            @if (yourperformanceChart) {
             <apx-chart
               [series]="yourperformanceChart.series"
               [labels]="yourperformanceChart.labels"
@@ -39,8 +40,9 @@
               [tooltip]="yourperformanceChart.tooltip"
               [responsive]="yourperformanceChart.responsive"
             ></apx-chart>
+            }
           </div>
-          <h2 class="f-s-30 f-w-600 mat-subtitle-1">{{performanceData.previousDayPatientTotal}}</h2>
+          <h2 class="f-s-30 f-w-600 mat-subtitle-1">{{performanceData?.previousDayPatientTotal}}</h2>
           <p class="m-b-0 mat-body-1 f-s-14 m-t-4">
             Total Patient
           </p>

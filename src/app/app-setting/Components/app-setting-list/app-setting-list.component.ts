@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AppSettingService } from '../../Service/app-setting.service';
 import { SelectionModel } from '@angular/cdk/collections';
 import { MatTableDataSource } from '@angular/material/table';
@@ -7,9 +7,11 @@ import { ConfirmationService } from '../../../shared/services/confirmation.servi
 import { RepoResponse } from '../../../apiTypes/RepoResponse';
 
 @Component({
-  selector: 'app-app-setting-list',
-  templateUrl: './app-setting-list.component.html',
-  styleUrl: './app-setting-list.component.scss'
+    selector: 'app-app-setting-list',
+    templateUrl: './app-setting-list.component.html',
+    styleUrl: './app-setting-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AppSettingListComponent {
   

@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClassroomService } from '../services/classroom.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'app-create-classroom',
-  templateUrl: './create-classroom.component.html',
-  styleUrl: './create-classroom.component.scss'
+    selector: 'app-create-classroom',
+    templateUrl: './create-classroom.component.html',
+    styleUrl: './create-classroom.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class CreateClassroomComponent implements OnInit {
   classRoomForm: FormGroup;

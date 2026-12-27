@@ -1,11 +1,13 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { StudentAccount } from '../../../apiTypes/studentaccount';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
-  selector: 'app-studentaccountinformation',
-  templateUrl: './studentaccountinformation.component.html',
-  styleUrl: './studentaccountinformation.component.css'
+    selector: 'app-studentaccountinformation',
+    templateUrl: './studentaccountinformation.component.html',
+    styleUrl: './studentaccountinformation.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class StudentaccountinformationComponent implements OnInit {
   studentAccountForm: FormGroup;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,11 +14,11 @@ interface topcards {
 }
 
 @Component({
-  selector: 'app-top-cards-component',
-  standalone: true,
-  imports: [MaterialModule, TablerIconsModule,TranslateModule],
-  templateUrl: './top-cards-component.component.html',
-  styleUrl: './top-cards-component.component.scss'
+    selector: 'app-top-cards-component',
+    imports: [MaterialModule, TablerIconsModule, TranslateModule],
+    templateUrl: './top-cards-component.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './top-cards-component.component.scss'
 })
 export class AppTopCardsComponentComponent {
   topcards: topcards[];

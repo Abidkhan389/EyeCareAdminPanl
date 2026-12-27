@@ -1,6 +1,6 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { CommonModule } from '@angular/common';
-import { Component, model, ViewChild } from '@angular/core';
+import { Component, model, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -30,11 +30,11 @@ import { PatientDiscountComponent } from './patient-discount/patient-discount.co
 import { IcheckupStatus } from 'src/app/_common/_interfaces/doctor/IcheckupStatus';
 
 @Component({
-  selector: 'app-patient-appointment-list',
-  standalone: true,
-  imports: [MaterialModule, CommonModule, SharedModule],
-  templateUrl: './patient-appointment-list.component.html',
-  styleUrl: './patient-appointment-list.component.scss'
+    selector: 'app-patient-appointment-list',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './patient-appointment-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './patient-appointment-list.component.scss'
 })
 export class PatientAppointmentListComponent {
   form: FormGroup;

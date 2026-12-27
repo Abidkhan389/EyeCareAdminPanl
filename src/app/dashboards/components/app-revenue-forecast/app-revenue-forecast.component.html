@@ -39,6 +39,7 @@
 
     <!-- chart -->
     <div class="m-t-16" style="height: 300px">
+      @if (revenueForecastChart) {
       <apx-chart
         [series]="revenueForecastChart.series"
         [dataLabels]="revenueForecastChart.dataLabels"
@@ -53,6 +54,7 @@
         [xaxis]="revenueForecastChart.xaxis"
         [responsive]="revenueForecastChart.responsive"
       ></apx-chart>
+      }
     </div>
   </mat-card-content>
 </mat-card>

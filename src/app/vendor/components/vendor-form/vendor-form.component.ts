@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CountryCode } from '../../../apiTypes/countrycode';
@@ -13,6 +13,7 @@ import { Messages } from '../../../shared/Validators/validation-messages';
   selector: 'app-vendor-form',
   standalone: false,
   templateUrl: './vendor-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './vendor-form.component.scss',
 })
 export class VendorFormComponent implements OnInit {

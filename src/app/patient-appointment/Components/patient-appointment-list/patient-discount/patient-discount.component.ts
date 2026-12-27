@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -10,11 +10,11 @@ import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { showErrorMessage, showInfoMessage, showSuccessMessage } from 'src/app/_common/messages';
 
 @Component({
-  selector: 'app-patient-discount',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './patient-discount.component.html',
-  styleUrl: './patient-discount.component.scss'
+    selector: 'app-patient-discount',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './patient-discount.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './patient-discount.component.scss'
 })
 export class PatientDiscountComponent {
   PatientForm: FormGroup;

@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 import {
   ApexChart,
@@ -29,11 +29,11 @@ export interface customersweekChart {
 }
 
 @Component({
-  selector: 'app-customers-week',
-  standalone: true,
-  imports: [MaterialModule, NgApexchartsModule, TablerIconsModule,TranslateModule],
-  templateUrl: './customers-week.component.html',
-  styleUrl: './customers-week.component.scss'
+    selector: 'app-customers-week',
+    imports: [MaterialModule, NgApexchartsModule, TablerIconsModule, TranslateModule],
+    templateUrl: './customers-week.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './customers-week.component.scss'
 })
 export class AppCustomersWeekComponent {
   currentWeekRange: string = '';

@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -9,11 +9,11 @@ import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
 
 @Component({
-  selector: 'app-view-doctor-availability',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './view-doctor-availability.component.html',
-  styleUrl: './view-doctor-availability.component.scss'
+    selector: 'app-view-doctor-availability',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './view-doctor-availability.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './view-doctor-availability.component.scss'
 })
 export class ViewDoctorAvailabilityComponent {
   loading:boolean= true;

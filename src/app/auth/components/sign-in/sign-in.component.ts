@@ -1,6 +1,6 @@
 import { AuthService } from './../../services/auth.service';
 import { IBrand } from './../../../shared/models/brand';
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { finalize, first, Observable } from 'rxjs';
 import { BrandService } from '../../../shared/services/brand.service';
@@ -10,9 +10,11 @@ import { AlertService } from '../../../shared/services/alert.service';
 import { ALERT_TYPE } from '../../../shared/models/alert';
 
 @Component({
-  selector: 'app-sign-in',
-  templateUrl: './sign-in.component.html',
-  styleUrl: './sign-in.component.scss',
+    selector: 'app-sign-in',
+    templateUrl: './sign-in.component.html',
+    styleUrl: './sign-in.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class SignInComponent implements OnInit {
   signInForm!: FormGroup;

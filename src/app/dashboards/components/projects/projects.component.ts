@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 import {
   ApexChart,
@@ -31,11 +31,11 @@ export interface projectsChart {
 }
 
 @Component({
-  selector: 'app-projects',
-  standalone: true,
-  imports: [MaterialModule, NgApexchartsModule,TranslateModule],
-  templateUrl: './projects.component.html',
-  styleUrl: './projects.component.scss'
+    selector: 'app-projects',
+    imports: [MaterialModule, NgApexchartsModule, TranslateModule],
+    templateUrl: './projects.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './projects.component.scss'
 })
 export class AppProjectsComponent {
   loginuserName:any;

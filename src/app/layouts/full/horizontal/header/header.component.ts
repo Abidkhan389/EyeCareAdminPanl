@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
 import { MatDialog } from '@angular/material/dialog';
 import { navItems } from '../../vertical/sidebar/sidebar-data';
@@ -35,10 +35,10 @@ interface apps {
   link: string;
 }
 @Component({
-  selector: 'app-horizontal-header',
-  standalone: true,
-  imports: [RouterModule, TablerIconsModule, MaterialModule, BrandingComponent,TranslateModule],
-  templateUrl: './header.component.html',
+    selector: 'app-horizontal-header',
+    imports: [RouterModule, TablerIconsModule, MaterialModule, BrandingComponent, TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './header.component.html'
 })
 export class AppHorizontalHeaderComponent {
   @Input() showToggle = true;
@@ -249,10 +249,10 @@ export class AppHorizontalHeaderComponent {
 }
 
 @Component({
-  selector: 'app-search-dialog',
-  standalone: true,
-  imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
-  templateUrl: 'search-dialog.component.html',
+    selector: 'app-search-dialog',
+    imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: 'search-dialog.component.html'
 })
 export class AppHorizontalSearchDialogComponent {
   searchText: string = '';

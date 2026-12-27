@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
-  selector: 'app-patientcheckupdescriptin',
-  templateUrl: './patientcheckupdescriptin.component.html',
+    selector: 'app-patientcheckupdescriptin',
+    templateUrl: './patientcheckupdescriptin.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class PatientcheckupdescriptinComponent {
 title = new BehaviorSubject<string>('PatientAppointment');

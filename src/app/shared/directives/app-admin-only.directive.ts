@@ -11,7 +11,8 @@ import Swal from 'sweetalert2';
 import { fromEvent } from 'rxjs';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 @Directive({
-  selector: '[appAdminOnly]',
+    selector: '[appAdminOnly]',
+    standalone: false
 })
 export class AdminOnlyDirective {
   element!: ElementRef;

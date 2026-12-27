@@ -1,6 +1,6 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -24,11 +24,11 @@ import { AddEditMedicineComponent } from './add-edit-medicine/add-edit-medicine.
 import { MedicineDoctorManagementComponent } from './medicine-doctor-management/medicine-doctor-management.component';
 
 @Component({
-  selector: 'app-medicine-list',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './medicine-list.component.html',
-  styleUrl: './medicine-list.component.scss'
+    selector: 'app-medicine-list',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './medicine-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './medicine-list.component.scss'
 })
 export class MedicineListComponent {
   form: FormGroup;

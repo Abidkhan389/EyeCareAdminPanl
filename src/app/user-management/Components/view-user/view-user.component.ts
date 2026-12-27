@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -10,11 +10,11 @@ import { showErrorMessage } from 'src/app/_common/messages';
 import { ROLES } from 'src/app/shared/models/ROLES';
 
 @Component({
-  selector: 'app-view-user',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './view-user.component.html',
-  styleUrl: './view-user.component.scss'
+    selector: 'app-view-user',
+    imports: [MaterialModule, SharedModule],
+    templateUrl: './view-user.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './view-user.component.scss'
 })
 export class ViewUserComponent {
   isDoctor=false;

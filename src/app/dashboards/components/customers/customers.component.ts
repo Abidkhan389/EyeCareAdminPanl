@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
 import {
   ApexChart,
@@ -30,11 +30,11 @@ export interface customerChart {
   responsive: ApexResponsive;
 }
 @Component({
-  selector: 'app-customers',
-  standalone: true,
-  imports: [MaterialModule, NgApexchartsModule,TranslateModule],
-  templateUrl: './customers.component.html',
-  styleUrl: './customers.component.scss'
+    selector: 'app-customers',
+    imports: [MaterialModule, NgApexchartsModule, TranslateModule],
+    templateUrl: './customers.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './customers.component.scss'
 })
 export class AppCustomersComponent {
   loginuserName:any;
