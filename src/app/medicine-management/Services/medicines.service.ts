@@ -1,294 +1,91 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable, catchError, finalize, map, tap, throwError } from 'rxjs';
-import { ApiService } from 'src/app/_common/_services/api.service';
-import { APIPaths } from 'src/app/_common/constant';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { Table } from 'src/app/interfaces/ITable';
-import { environment } from 'src/environments/environment';
+﻿import { HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class MedicinesService extends ApiService {
+import { APIPaths } from '../../_common/constant';
+import { IdoctorDto } from '../../_common/_interfaces/doctor/IdoctorDto';
+import { ApiClient } from '../../core/api/api-client';
+import { notifyFailure, notifyOutcome } from '../../core/api/api-operators';
+import { ApiResponse } from '../../core/api/api-response';
+import {
+  DoctorMedicineMapping,
+  DoctorMedicineOption,
+  DoctorMedicinePotency,
+  DoctorMedicinePotencyRequest,
+  DoctorMedicineRequest,
+  SaveDoctorMedicineRequest,
+} from '../models/doctor-medicine.models';
+import {
+  MedicineDetail,
+  MedicineListData,
+  MedicineListRequest,
+  MedicinePotencyOption,
+  MedicineStatusRequest,
+  MedicineTypeOption,
+  SaveMedicineRequest,
+} from '../models/medicine.models';
 
+/**
+ * Medicine API. A `success: false` answer is shown in an error popup by the methods that always
+ * did so; callers read `response.success` / `response.data` for everything else.
+ */
+@Injectable({ providedIn: 'root' })
+export class MedicinesService {
+  private readonly api = inject(ApiClient);
 
-  private apiUrl = environment.baseUrl + 'Medicine';
-  private identityUrl = environment.baseUrl + 'Account';
-  constructor(private http: HttpClient) {
-    super(http);
+  getAllMedicines(model: MedicineListRequest): Observable<ApiResponse<MedicineListData>> {
+    return this.api.post<MedicineListData>(APIPaths.getAllMedicines, model).pipe(notifyFailure());
   }
 
-  // getAllMedicines(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetAllByProc`;
-  //   return this.http.post<any>(endpoint, modal);
-  // }
-
-  getAllMedicines(model: Table) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      if (data.totalCount != 0) {
-        return data;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.post(APIPaths.getAllMedicines, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+  /** No popup here: the list component shows its own success/error message. */
+  updateMedicinesStatus(model: MedicineStatusRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.updateMedicinesStatus, model);
   }
 
-  // updateMedicinesStatus(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/ActiveInActive`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-
-  updateMedicinesStatus(model: any) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      return data
-    };
-    return this.service(this.post(APIPaths.updateMedicinesStatus, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
-  }
-  // getMedicineById(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetMedicineById`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-   getMedicineById(model: any) {
-      const guid = model?.Id || model?.id || model; // extract the string value
-    let params = new HttpParams().set('Id', guid.toString());
-      let onSuccess = (value:any) => {
-        let data = value;
-        if (data.success) {
-  
-          return data;
-        } else {
-          showErrorMessage(data.message)
-          return false;
-        }
-      };
-      return this.service(this.get(APIPaths.GetMedicineById, params)).pipe(
-        map(value => this.processPayload(value)),
-        map(onSuccess)
-      );
-    }
-  // addEditMedicines(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/AddEditmedicine`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-   addEditMedicines(model: any) {
-          let onSuccess = (value:any) => {
-            let data = value;
-            if (data.success) {
-              showSuccessMessage(data.message)
-              return true;
-            } else {
-              showErrorMessage(data.message)
-              return false;
-            }
-          };
-          return this.service(this.post(APIPaths.AddEditmedicine, model)).pipe(
-            map(value => this.processPayload(value)),
-            map(onSuccess)
-          );
-        }
-
-  deleteUsers(ids: any): Observable<boolean> {
-    return this.http.post<boolean>(this.apiUrl + '/Delete', Array.isArray(ids) ? ids : [ids]);
+  getMedicineById(id: string): Observable<ApiResponse<MedicineDetail>> {
+    const params = new HttpParams().set('Id', id);
+    return this.api.get<MedicineDetail>(APIPaths.GetMedicineById, params).pipe(notifyFailure());
   }
 
-  GetUserByIdAsync(userId: string): Observable<any> {
-    const endpoint = `${this.apiUrl}/GetUserById?UserId=${userId}`;
-    return this.http.get<any>(endpoint);
+  /** Success and failure are both shown in a popup. */
+  addEditMedicines(model: SaveMedicineRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.AddEditmedicine, model).pipe(notifyOutcome());
   }
 
-  // getAllDoctors(): Observable<any> {
-  //   const endpoint = `${this.identityUrl}/GetAllDoctors`;
-  //   return this.http.get<any>(endpoint).pipe(
-  //     tap(() => console.log("API call started")),
-  //     catchError(error => {
-  //       console.error("Error fetching doctors:", error);
-  //       return throwError(() => error);
-  //     })
-  //   );
-  // }
-   getAllDoctors() {
-      let onSuccess = (value:any) => {
-        let data = value;
-        if (data.success) {
-  
-          return data;
-        } else {
-          showErrorMessage(data.message)
-          return false;
-        }
-      };
-      return this.service(this.get(APIPaths.getAllDoctors)).pipe(
-        map(value => this.processPayload(value)),
-        map(onSuccess)
-      );
-    }
+  getAllDoctors(): Observable<ApiResponse<IdoctorDto[]>> {
+    return this.api.get<IdoctorDto[]>(APIPaths.getAllDoctors).pipe(notifyFailure());
+  }
 
-  // getAllMedicineTypes(): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetMedicineTypesList`;
-  //   return this.http.get<any>(endpoint).pipe(
-  //     tap(() => console.log("API call started")),
-  //     catchError(error => {
-  //       console.error("Error fetching doctors:", error);
-  //       return throwError(() => error);
-  //     })
-  //   );
-  // }
-getAllMedicineTypes() {
-      let onSuccess = (value:any) => {
-        let data = value;
-        if (data.success) {
-          
-          return data;
-        } else {
-          showErrorMessage(data.message)
-          return false;
-        }
-      };
-      return this.service(this.get(APIPaths.getMedicineTypesList)).pipe(
-        map(value => this.processPayload(value)),
-        map(onSuccess)
-      );
-    }
+  getAllMedicineTypes(): Observable<ApiResponse<MedicineTypeOption[]>> {
+    return this.api.get<MedicineTypeOption[]>(APIPaths.getMedicineTypesList).pipe(notifyFailure());
+  }
 
-  // getAllDoctorMedicine(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetAllDoctorMedicine`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-    getAllDoctorMedicine(model: any) {
-          let onSuccess = (value:any) => {
-            let data = value;
-            if (data.success) {
-              
-             return data;
-            } else {
-              showErrorMessage(data.message)
-              return false;
-            }
-          };
-          return this.service(this.post(APIPaths.getAllDoctorMedicine, model)).pipe(
-            map(value => this.processPayload(value)),
-            map(onSuccess)
-          );
-        }
-  // getPotencyListByType(medicineTypeId: any): Observable<any> {
-  //   const params = new HttpParams().set('id', medicineTypeId.toString());
-  //   return this.http.get<any>(`${this.apiUrl}/GetMedicinePotencyByMedicineTypeId`, { params });
-  // }
-   getPotencyListByType(medicineTypeId: any) {
-    
-      //const guid = medicineTypeId?.Id || medicineTypeId?.id || medicineTypeId; // extract the string value
-    let params = new HttpParams().set('Id', medicineTypeId.toString());
-      let onSuccess = (value:any) => {
-        let data = value;
-        if (data.success) {
-  
-          return data;
-        } else {
-          showErrorMessage(data.message)
-          return false;
-        }
-      };
-      return this.service(this.get(APIPaths.getMedicinePotencyByMedicineTypeId, params)).pipe(
-        map(value => this.processPayload(value)),
-        map(onSuccess)
-      );
-    }
-  // GetDoctorMedicinePotencyById(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetDoctorMedicinePotencyById`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-    GetDoctorMedicinePotencyById(model: any) {
-          let onSuccess = (value:any) => {
-            let data = value;
-            if (data.success) {
-              
-             return data;
-            } else {
-              showErrorMessage(data.message)
-              return false;
-            }
-          };
-          return this.service(this.post(APIPaths.getDoctorMedicinePotencyById, model)).pipe(
-            map(value => this.processPayload(value)),
-            map(onSuccess)
-          );
-        }
-  // addEditDoctorMedicines(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/CreateDoctorMedicineMapping`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-   addEditDoctorMedicines(model: any) {
-          let onSuccess = (value:any) => {
-            let data = value;
-            if (data.success) {
-              showSuccessMessage(data.message)
-              return true;
-            } else {
-              showErrorMessage(data.message)
-              return false;
-            }
-          };
-          return this.service(this.post(APIPaths.createDoctorMedicineMapping, model)).pipe(
-            map(value => this.processPayload(value)),
-            map(onSuccess)
-          );
-        }
+  getAllDoctorMedicine(model: DoctorMedicineRequest): Observable<ApiResponse<DoctorMedicineOption[]>> {
+    return this.api.post<DoctorMedicineOption[]>(APIPaths.getAllDoctorMedicine, model).pipe(notifyFailure());
+  }
 
-  // GetDoctorMedicineMapping(medicineId: string): Observable<any> {
-  //   const params = new HttpParams().set('medicineId', medicineId);
-  //   return this.http.get<any>(`${this.apiUrl}/GetDoctorMedicineMappingList`, { params });
-  // }
-   GetDoctorMedicineMapping(medicineId: any) {
-    
-      //const guid = medicineTypeId?.Id || medicineTypeId?.id || medicineTypeId; // extract the string value
-    let params = new HttpParams().set('medicineId', medicineId.toString());
-      let onSuccess = (value:any) => {
-        let data = value;
-        if (data.success) {
-          return data;
-        } else {
-          showErrorMessage(data.message)
-          return false;
-        }
-      };
-      return this.service(this.get(APIPaths.getDoctorMedicineMappingList, params)).pipe(
-        map(value => this.processPayload(value)),
-        map(onSuccess)
-      );
-    }
+  getPotencyListByType(medicineTypeId: string): Observable<ApiResponse<MedicinePotencyOption[]>> {
+    const params = new HttpParams().set('Id', medicineTypeId);
+    return this.api
+      .get<MedicinePotencyOption[]>(APIPaths.getMedicinePotencyByMedicineTypeId, params)
+      .pipe(notifyFailure());
+  }
+
+  GetDoctorMedicinePotencyById(model: DoctorMedicinePotencyRequest): Observable<ApiResponse<DoctorMedicinePotency[]>> {
+    return this.api
+      .post<DoctorMedicinePotency[]>(APIPaths.getDoctorMedicinePotencyById, model)
+      .pipe(notifyFailure());
+  }
+
+  /** Success and failure are both shown in a popup. */
+  addEditDoctorMedicines(model: SaveDoctorMedicineRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.createDoctorMedicineMapping, model).pipe(notifyOutcome());
+  }
+
+  getDoctorMedicineMapping(medicineId: string): Observable<ApiResponse<DoctorMedicineMapping>> {
+    const params = new HttpParams().set('medicineId', medicineId);
+    return this.api
+      .get<DoctorMedicineMapping>(APIPaths.getDoctorMedicineMappingList, params)
+      .pipe(notifyFailure());
+  }
 }
