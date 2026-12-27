@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TopCardsComponentComponent } from './top-cards-component.component';
+import { AppTopCardsComponentComponent } from './top-cards-component.component';
 
-describe('TopCardsComponentComponent', () => {
-  let component: TopCardsComponentComponent;
-  let fixture: ComponentFixture<TopCardsComponentComponent>;
+describe('AppTopCardsComponentComponent', () => {
+  let component: AppTopCardsComponentComponent;
+  let fixture: ComponentFixture<AppTopCardsComponentComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopCardsComponentComponent]
+      imports: [AppTopCardsComponentComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(TopCardsComponentComponent);
+    fixture = TestBed.createComponent(AppTopCardsComponentComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

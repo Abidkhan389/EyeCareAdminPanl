@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CustomersWeekComponent } from './customers-week.component';
+import { AppCustomersWeekComponent } from './customers-week.component';
 
-describe('CustomersWeekComponent', () => {
-  let component: CustomersWeekComponent;
-  let fixture: ComponentFixture<CustomersWeekComponent>;
+describe('AppCustomersWeekComponent', () => {
+  let component: AppCustomersWeekComponent;
+  let fixture: ComponentFixture<AppCustomersWeekComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CustomersWeekComponent]
+      imports: [AppCustomersWeekComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(CustomersWeekComponent);
+    fixture = TestBed.createComponent(AppCustomersWeekComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

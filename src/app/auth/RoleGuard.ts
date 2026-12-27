@@ -10,19 +10,18 @@ export class RoleGuard implements CanActivate ,CanLoad {
   constructor(public router: Router,private authService: AuthService) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    const requiredRoles = route.data['allowedRoles'] as string[];
+    const requiredRoles = (route.data['allowedRoles'] as string[] | undefined) ?? [];
     const currentUser = this.authService.getCurrentUser();
-  
-    const userRoles = currentUser?.roles || [];
-  
-    const hasAccess = userRoles.some((role: string) => requiredRoles.includes(role));
-  
-    if (hasAccess) {
-      return true;
-    } else {
-      this.router.navigate(['/authentication/error']);
-      return false;
+
+    // Not signed in: go to login (AuthGuard normally handles this first).
+    if (!currentUser?.id || !currentUser?.userName) {
+      return this.router.createUrlTree(['/authentication/login']);
     }
+
+    const userRoles = currentUser.roles || [];
+    const hasAccess = userRoles.some((role: string) => requiredRoles.includes(role));
+
+    return hasAccess ? true : this.router.createUrlTree(['/authentication/error']);
   }
   canLoad(route: Route): boolean {
     const requiredRoles = route.data?.['allowedRoles'] as string[];
@@ -38,5 +37,5 @@ export class RoleGuard implements CanActivate ,CanLoad {
     return hasAccess;
   }
 
-  
+
 }

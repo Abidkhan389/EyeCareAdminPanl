@@ -1,16 +1,66 @@
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 
-import { HttpInterceptorService } from './http-interceptor.service';
+import { AuthService } from 'src/app/auth/services/auth.service';
+import { APIToken } from 'src/app/_common/constant';
+import { AlertService } from './alert.service';
+import { appHttpInterceptor } from './http-interceptor.service';
 
-describe('HttpInterceptorService', () => {
-  let service: HttpInterceptorService;
+describe('appHttpInterceptor', () => {
+  let http: HttpClient;
+  let httpMock: HttpTestingController;
+  let alertService: jasmine.SpyObj<AlertService>;
+  let router: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(HttpInterceptorService);
+    localStorage.removeItem(APIToken.accessTokenKey);
+    alertService = jasmine.createSpyObj('AlertService', ['alert']);
+    router = jasmine.createSpyObj('Router', ['navigate']);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([appHttpInterceptor])),
+        provideHttpClientTesting(),
+        { provide: AlertService, useValue: alertService },
+        { provide: Router, useValue: router },
+        { provide: AuthService, useValue: jasmine.createSpyObj('AuthService', ['refreshToken', 'logout']) },
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.removeItem(APIToken.accessTokenKey);
+  });
+
+  it('adds the bearer token to outgoing requests', () => {
+    localStorage.setItem(APIToken.accessTokenKey, 'abc123');
+    http.get('/api/test').subscribe();
+    const req = httpMock.expectOne('/api/test');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer abc123');
+    req.flush({});
+  });
+
+  it('does not add an Authorization header when there is no token', () => {
+    http.get('/api/test').subscribe();
+    const req = httpMock.expectOne('/api/test');
+    expect(req.request.headers.has('Authorization')).toBeFalse();
+    req.flush({});
+  });
+
+  it('alerts and redirects on 403', () => {
+    http.get('/api/test').subscribe({ error: () => {} });
+    httpMock.expectOne('/api/test').flush({}, { status: 403, statusText: 'Forbidden' });
+    expect(alertService.alert).toHaveBeenCalledWith('You are not authorized.', jasmine.anything());
+    expect(router.navigate).toHaveBeenCalledWith(['/welcome']);
+  });
+
+  it('shows the error details for other failures (e.g. 400 validation errors)', () => {
+    http.get('/api/test').subscribe({ error: () => {} });
+    httpMock.expectOne('/api/test').flush({}, { status: 400, statusText: 'Bad Request' });
+    expect(alertService.alert).toHaveBeenCalledWith(jasmine.stringMatching(/^Error Details: /), jasmine.anything());
   });
 });
