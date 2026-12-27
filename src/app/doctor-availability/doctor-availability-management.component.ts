@@ -1,12 +1,13 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { MaterialModule } from 'src/app/material.module';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
     selector: 'app-doctor-availability-management',
     templateUrl: './doctor-availability-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MaterialModule, RouterOutlet]
 })
 export class DoctorAvailabilityManagementComponent {
 title = new BehaviorSubject<string>('DoctorAvailability');

@@ -1,9 +1,8 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { DoctorHolidaysListComponent } from './Components/doctor-holidays-list/doctor-holidays-list.component';
 import { doctorHolidayManagementComponents } from './doctorHolidayManagement.components';
 
-const DoctorHolidaysManagementRoutes: Routes = [
+export const DoctorHolidayManagementRoutes: Routes = [
   {
     path: '',
     component: doctorHolidayManagementComponents,
@@ -15,10 +14,3 @@ const DoctorHolidaysManagementRoutes: Routes = [
     ],
   },
 ];
-
-
-@NgModule({
-  imports: [RouterModule.forChild(DoctorHolidaysManagementRoutes)],
-  exports: [RouterModule]
-})
-export class DoctorHolidayManagementRoutingModule { }

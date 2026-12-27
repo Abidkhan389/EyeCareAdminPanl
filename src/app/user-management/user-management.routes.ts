@@ -1,9 +1,8 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { userManagementComponent } from './userManagement.component';
 import { UserListComponent } from './Components/user-list/user-list.component';
 import { ViewUserComponent } from './Components/view-user/view-user.component';
-const UserManagementRoutes: Routes = [
+export const UserManagementRoutes: Routes = [
   {
     path: '',
     component: userManagementComponent,
@@ -28,9 +27,3 @@ const UserManagementRoutes: Routes = [
     ],
   },
 ];
-
-@NgModule({
-  imports: [RouterModule.forChild(UserManagementRoutes)],
-  exports: [RouterModule],
-})
-export class UserManagementRoutingModule {}
