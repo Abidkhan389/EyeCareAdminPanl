@@ -5,7 +5,6 @@ import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dial
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ResultMessages } from 'src/app/_common/constant';
-import { DropDownUtils } from 'src/app/_common/DropDownUtils';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
 import { ROLES } from 'src/app/shared/models/ROLES';
 import { Patterns } from 'src/app/shared/Validators/patterns';
@@ -44,7 +43,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './add-edit-user.component.scss'
 })
-export class AddEditUserComponent extends DropDownUtils {
+export class AddEditUserComponent {
   // Role-based config
   roleConfig: Record<string, { 
     isDoctor?: boolean; 
@@ -79,8 +78,7 @@ export class AddEditUserComponent extends DropDownUtils {
   isSuperAdmin = false;
   constructor(private userManagementService: UserManagementService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditUserComponent>,
     private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, protected lookupService: LookUpService, private session: SessionService) {
-    super(lookupService);
-    this.getAllDoctorDDL().subscribe(data => (this.doctorList = data));
+    this.lookupService.getAllDoctors().subscribe(data => (this.doctorList = data));
     this.isSuperAdmin = this.session.read().roles.includes(ROLES.SuperAdmin);
   }
   ngOnInit(): void {

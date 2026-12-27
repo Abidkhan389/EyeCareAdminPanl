@@ -1,6 +1,6 @@
 /**
  * What every backend endpoint answers with: `{ success, message, data }`, plus `totalCount`
- * on the paged list endpoints. Business failures come back as HTTP 200 with `success: false`;
+ * on some paged list endpoints. Business failures come back as HTTP 200 with `success: false`;
  * validation and auth failures are real 4xx responses (handled by the HTTP interceptor).
  */
 export interface ApiResponse<T = unknown> {
@@ -10,8 +10,8 @@ export interface ApiResponse<T = unknown> {
   totalCount?: number;
 }
 
-/** A page of rows as the list endpoints return it. */
-export interface PagedResult<T> {
-  rows: T[];
+/** `data` of the paged list endpoints: one page of rows and the total number of matches. */
+export interface ListData<T> {
   totalCount: number;
+  dataList: T[];
 }
