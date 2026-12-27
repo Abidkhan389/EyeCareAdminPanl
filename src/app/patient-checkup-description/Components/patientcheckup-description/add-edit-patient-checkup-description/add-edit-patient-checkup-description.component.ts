@@ -125,8 +125,8 @@ export class AddEditPatientCheckupDescriptionComponent implements OnInit {
       .getAllDoctorMedicine({ doctorId })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (result: { data: DoctorMedicineOption[] } | false) => {
-          if (result) {
+        next: (result) => {
+          if (result.success) {
             this.medicineList.set(result.data);
           }
         },
@@ -140,8 +140,8 @@ export class AddEditPatientCheckupDescriptionComponent implements OnInit {
       .GetDoctorMedicinePotencyById({ medicineId })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (result: { data: MedicinePotencyOption[] } | false) => {
-          if (result) {
+        next: (result) => {
+          if (result.success) {
             this.setPotencies(index, result.data);
           }
         },
@@ -250,8 +250,8 @@ export class AddEditPatientCheckupDescriptionComponent implements OnInit {
 
   /** The row's potency options must exist before the saved potency can be selected, so patch after they load. */
   private loadSavedMedicine(medicineForm: MedicineForm, item: PrescriptionMedicine, index: number) {
-    this.medicineService.GetDoctorMedicinePotencyById({ medicineId: item.medicineId }).subscribe((result: { data: MedicinePotencyOption[] } | false) => {
-      if (result) {
+    this.medicineService.GetDoctorMedicinePotencyById({ medicineId: item.medicineId }).subscribe((result) => {
+      if (result.success) {
         this.setPotencies(index, result.data);
         medicineForm.patchValue({
           ...item,

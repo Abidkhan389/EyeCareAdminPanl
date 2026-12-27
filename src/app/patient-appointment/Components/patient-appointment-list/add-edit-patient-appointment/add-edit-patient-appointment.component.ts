@@ -165,8 +165,8 @@ export class AddEditPatientAppointmentComponent implements OnInit {
       .getDoctorHolidayByDoctorIdForPatientAppointment({ DoctorId: String(doctorId) })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (result: { data: HolidayRange[] } | false) => {
-          if (result) {
+        next: (result) => {
+          if (result.success) {
             this.doctorHolidaysDates.set(
               result.data.map((holiday) => ({ from: new Date(holiday.fromDate), to: new Date(holiday.toDate) })),
             );

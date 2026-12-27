@@ -3,9 +3,12 @@ import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 type Row = Record<string, unknown>;
 
+/** Passwords are sent exactly as typed: leading/trailing spaces are part of a password. */
+const PASSWORD_KEYS = ['currentPassword', 'newPassword', 'password', 'confirmPassword'];
+
 export class Helpers {
   /**
-   * Trims every string field of `item` in place (except `currentPassword`), and the string fields
+   * Trims every string field of `item` in place (except the password fields), and the string fields
    * of the objects inside its array fields. Returns the same object.
    */
   public static trimObject<T>(item: T): T {
@@ -13,7 +16,7 @@ export class Helpers {
       const record = item as Row;
       for (const key in record) {
         const value = record[key];
-        if (typeof value === 'string' && value && key !== 'currentPassword') {
+        if (typeof value === 'string' && value && !PASSWORD_KEYS.includes(key)) {
           record[key] = value.trim();
         } else if (value instanceof Array) {
           for (const element of value) {
@@ -21,7 +24,7 @@ export class Helpers {
               const nested = element as Row;
               for (const nestedKey in nested) {
                 const nestedValue = nested[nestedKey];
-                if (typeof nestedValue === 'string' && nestedValue && key !== 'currentPassword') {
+                if (typeof nestedValue === 'string' && nestedValue && !PASSWORD_KEYS.includes(key)) {
                   nested[nestedKey] = nestedValue.trim();
                 }
               }

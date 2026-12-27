@@ -14,6 +14,11 @@ describe('Helpers', () => {
       expect(Helpers.trimObject({ currentPassword: ' pw ', name: ' a ' })).toEqual({ currentPassword: ' pw ', name: 'a' });
     });
 
+    it('leaves every password field exactly as typed (spaces are part of a password)', () => {
+      const body = { password: ' pw ', newPassword: ' n ', confirmPassword: ' c ', email: ' a@b.co ' };
+      expect(Helpers.trimObject(body)).toEqual({ password: ' pw ', newPassword: ' n ', confirmPassword: ' c ', email: 'a@b.co' });
+    });
+
     it('trims string fields of the objects inside arrays', () => {
       const model = { items: [{ title: ' x ', n: 1 }, 'text'] };
       expect(Helpers.trimObject(model)).toEqual({ items: [{ title: 'x', n: 1 }, 'text'] });
