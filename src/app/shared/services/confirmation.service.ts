@@ -22,4 +22,24 @@ export class ConfirmationService {
       cancelButtonText: cancelText,
     });
   }
+
+  /**
+   * A neutral yes/no question (question icon, no "cannot be reverted" warning), e.g. before
+   * switching a record active/inactive. Resolves with `isConfirmed`.
+   */
+  confirm(
+    title: string,
+    text: string = '',
+    confirmText: string = 'Yes',
+    cancelText: string = 'Cancel'
+  ) {
+    return Swal.fire({
+      title,
+      text,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: confirmText,
+      cancelButtonText: cancelText,
+    });
+  }
 }

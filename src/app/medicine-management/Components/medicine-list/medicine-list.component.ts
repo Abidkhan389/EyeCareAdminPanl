@@ -4,6 +4,7 @@ import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort, Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -67,14 +68,29 @@ export class MedicineListComponent {
       medicineName: ['', Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(50)])],
     })
   }
-  updateStatus(event: any, medicine: any) {
+  /**
+   * The slide toggle has already flipped on screen when this runs, so nothing is saved until the
+   * user confirms; cancelling (or a failed request) puts the toggle back.
+   */
+  async updateStatus(toggle: MatSlideToggleChange, medicine: any) {
+    const activate = toggle.checked;
+    const name = medicine.medicineName ? `"${medicine.medicineName}"` : 'this medicine';
+    const answer = await this.confirmationService.confirm(
+      activate ? `Activate ${name}?` : `Deactivate ${name}?`,
+      activate
+        ? 'It will be available again.'
+        : 'It will no longer be available. You can activate it again later.',
+      activate ? 'Yes, activate' : 'Yes, deactivate',
+      'Cancel'
+    );
+    if (!answer.isConfirmed) {
+      toggle.source.checked = !activate;
+      return;
+    }
+
     this.loading = true;
-    
-    let model = {
-      id: medicine.id,
-      status: event ? 1 : 0
-    };
-  
+    const model = { id: medicine.id, status: activate ? 1 : 0 };
+
     this.medicinesService.updateMedicinesStatus(model)
       .pipe(
         finalize(() => {
@@ -85,14 +101,14 @@ export class MedicineListComponent {
         data => {
           if (data.success) {
             showSuccessMessage(data.message);
-            medicine.status = event;
+            medicine.status = model.status;
           } else {
             showErrorMessage(data.message);
-            medicine.status = !event;
+            toggle.source.checked = !activate;
           }
         },
         error => {
-          medicine.status = event ? 0 : 1;
+          toggle.source.checked = !activate;
           showErrorMessage(ResultMessages.serverError);
         }
       );
