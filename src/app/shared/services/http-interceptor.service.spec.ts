@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { APIToken } from 'src/app/_common/constant';
 import { AlertService } from './alert.service';
-import { appHttpInterceptor } from './http-interceptor.service';
+import { apiErrorMessage, appHttpInterceptor } from './http-interceptor.service';
 
 describe('appHttpInterceptor', () => {
   let http: HttpClient;
@@ -62,5 +62,43 @@ describe('appHttpInterceptor', () => {
     http.get('/api/test').subscribe({ error: () => {} });
     httpMock.expectOne('/api/test').flush({}, { status: 400, statusText: 'Bad Request' });
     expect(alertService.alert).toHaveBeenCalledWith(jasmine.stringMatching(/^Error Details: /), jasmine.anything());
+  });
+
+  describe('backend validation messages (400)', () => {
+    const fail = (body: object) => {
+      http.post('/api/test', {}).subscribe({ error: () => undefined });
+      httpMock.expectOne('/api/test').flush(body, { status: 400, statusText: 'Bad Request' });
+    };
+
+    it('shows the validation pipeline messages instead of the generic HTTP text', () => {
+      fail({
+        title: 'Validation Error',
+        detail: 'One or more validation errors occurred.',
+        errors: [
+          { propertyName: 'Email', errorMessage: 'Email must be at least 10 characters.' },
+          { propertyName: 'Password', errorMessage: 'Password is required.' },
+        ],
+      });
+      expect(alertService.alert).toHaveBeenCalledWith(
+        'Email must be at least 10 characters. Password is required.',
+        jasmine.anything()
+      );
+    });
+
+    it('understands model-binding errors ({ field: [messages] })', () => {
+      fail({ errors: { Id: ['The Id field is required.'] } });
+      expect(alertService.alert).toHaveBeenCalledWith('The Id field is required.', jasmine.anything());
+    });
+
+    it('falls back to detail, then to the generic text', () => {
+      fail({ detail: 'Only detail here.' });
+      expect(alertService.alert).toHaveBeenCalledWith('Only detail here.', jasmine.anything());
+    });
+
+    it('does not leak 5xx bodies: other statuses keep the generic text', () => {
+      const err = new HttpErrorResponse({ status: 500, statusText: 'Server Error', error: { detail: 'secret stack' }, url: '/x' });
+      expect(apiErrorMessage(err)).toContain('Error Details: ');
+      expect(apiErrorMessage(err)).not.toContain('secret');
+    });
   });
 });

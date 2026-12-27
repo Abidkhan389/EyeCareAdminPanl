@@ -26,6 +26,11 @@
                 Medicine Name is required
               </mat-error>
             }
+            @if (MedicinesForm.get('medicineName')?.hasError('maxlength')) {
+              <mat-error>
+                Medicine Name must not exceed 30 characters
+              </mat-error>
+            }
           </mat-form-field>
         </div>
       </div>

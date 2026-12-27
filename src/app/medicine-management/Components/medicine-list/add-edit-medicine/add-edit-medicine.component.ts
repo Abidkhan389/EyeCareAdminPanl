@@ -55,7 +55,7 @@ export class AddEditMedicineComponent implements OnInit{
   }
   validateform() {
     this.MedicinesForm= this.fb.group({
-      medicineName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(200)])],
+      medicineName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(30)])],
       expiryDate: [new Date(), Validators.required],
       medicineTypeId : [null, Validators.required],
       medicineTypePotencyId : [null, Validators.required]

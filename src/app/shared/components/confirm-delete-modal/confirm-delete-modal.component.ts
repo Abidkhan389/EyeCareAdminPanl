@@ -1,6 +1,8 @@
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ConfirmDeleteResponseType } from '../../models/confirmDeleteResponseType';
+import { MaterialModule } from 'src/app/material.module';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-confirm-delete-modal',
@@ -34,7 +36,7 @@ import { ConfirmDeleteResponseType } from '../../models/confirmDeleteResponseTyp
     </mat-dialog-actions>
   `,
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MaterialModule, TranslateModule]
 })
 export class ConfirmDeleteModalComponent {
   constructor(

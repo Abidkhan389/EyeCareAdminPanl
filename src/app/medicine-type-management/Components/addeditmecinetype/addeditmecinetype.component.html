@@ -27,6 +27,11 @@
                 Type Name is required
               </mat-error>
             }
+            @if (MedicineTypeForm.get('typeName')?.hasError('maxlength')) {
+              <mat-error>
+                Type Name must not exceed 50 characters
+              </mat-error>
+            }
           </mat-form-field>
         </div>
       </div>
