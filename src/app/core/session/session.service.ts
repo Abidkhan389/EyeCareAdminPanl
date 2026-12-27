@@ -26,7 +26,7 @@ const KEYS = ['id', 'email', 'roles', 'firstName', 'lastName', 'profilePicture',
 
 /**
  * The one place that reads and writes the signed-in user's details in localStorage.
- * (Access/refresh tokens stay with TokenHelper / AuthService.)
+ * (The API tokens live in TokenStore.)
  *
  * - `user` is a signal for templates and components.
  * - `read()` re-reads storage, so route guards see a sign-out done in another tab.

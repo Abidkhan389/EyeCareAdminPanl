@@ -9,7 +9,7 @@ import { RouterLink } from '@angular/router';
 import { toDataURL } from 'qrcode';
 import { finalize, first } from 'rxjs';
 
-import { APIToken } from '../../../_common/constant';
+import { TokenStore } from '../../../core/session/token-store.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { LoginData, LoginRequest } from '../../../auth/models/auth.models';
 import { ApiResponse } from '../../../core/api/api-response';
@@ -22,12 +22,6 @@ type LoginStep = 'credentials' | 'setup' | 'code' | 'recovery-codes';
 
 const LOGIN_FAILED = 'Login failed. Username or password maybe incorrect!';
 const CODE_PATTERN = /^\d{6}$/;
-
-/** The token that lets a browser skip the second step on later sign-ins (kept across sign-outs). */
-const trustedDevice = {
-  get: (): string | null => localStorage.getItem(APIToken.trustedDeviceTokenKey),
-  set: (token: string): void => localStorage.setItem(APIToken.trustedDeviceTokenKey, token),
-};
 
 @Component({
   selector: 'app-side-login',
@@ -45,6 +39,7 @@ const trustedDevice = {
 })
 export class AppSideLoginComponent {
   private readonly authService = inject(AuthService);
+  private readonly tokens = inject(TokenStore);
   private readonly loadingService = inject(LoadingService);
   private readonly alertService = inject(AlertService);
 
@@ -108,7 +103,7 @@ export class AppSideLoginComponent {
       twoFactorCode,
       twoFactorRecoveryCode,
       rememberDevice: this.pendingCredentials.rememberDevice,
-      trustedDeviceToken: trustedDevice.get(),
+      trustedDeviceToken: this.tokens.trustedDeviceToken(),
     };
 
     this.authService
@@ -180,7 +175,7 @@ export class AppSideLoginComponent {
 
   private completeLogin(data: LoginData): void {
     if (data.trustedDeviceToken) {
-      trustedDevice.set(data.trustedDeviceToken);
+      this.tokens.saveTrustedDeviceToken(data.trustedDeviceToken);
     }
     this.authService.startSession(data);
   }

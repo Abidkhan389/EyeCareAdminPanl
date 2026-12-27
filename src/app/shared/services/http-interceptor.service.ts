@@ -16,7 +16,8 @@ import {
 import { AlertService } from './alert.service';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { ALERT_TYPE } from 'src/app/shared/models/alert';
-import { TokenHelper } from 'src/app/_common/tokenHelper';
+import { SessionService } from 'src/app/core/session/session.service';
+import { TokenStore } from 'src/app/core/session/token-store.service';
 
 /**
  * Readable text for a failed API call. A 400 from the backend carries its own validation
@@ -55,7 +56,9 @@ export const appHttpInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const auth = inject(AuthService);
 
-  const token = TokenHelper.getAccessToken();
+  const tokens = inject(TokenStore);
+  const session = inject(SessionService);
+  const token = tokens.accessToken();
 
   // ✅ Attach access token
   if (token && !req.url.includes('/refreshToken')) {
@@ -80,7 +83,10 @@ export const appHttpInterceptor: HttpInterceptorFn = (req, next) => {
               isRefreshing = false;
 
               // ✅ save BOTH tokens
-              TokenHelper.setToken(res.data);
+              tokens.save(res.data);
+              if (res.data.profilePicture !== undefined) {
+                session.updateProfilePicture(res.data.profilePicture);
+              }
 
               // 🔔 notify waiting requests
               refreshSubject.next(res.data.token);

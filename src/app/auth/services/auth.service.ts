@@ -4,11 +4,11 @@ import { Router } from '@angular/router';
 import { OAuthService } from 'angular-oauth2-oidc';
 import { Observable, catchError, from, switchMap, throwError } from 'rxjs';
 
-import { TokenHelper } from '../../_common/tokenHelper';
-import { APIPaths, APIToken } from '../../_common/constant';
+import { APIPaths } from '../../_common/constant';
 import { ApiClient } from '../../core/api/api-client';
 import { ApiResponse } from '../../core/api/api-response';
 import { SessionService } from '../../core/session/session.service';
+import { TokenStore } from '../../core/session/token-store.service';
 import { AlertService } from '../../shared/services/alert.service';
 import { environment } from '../../../environments/environment';
 import { googleAuthConfig } from '../configration/googleAuthConfig';
@@ -22,6 +22,7 @@ export class AuthService {
   private readonly oAuth = inject(OAuthService);
   private readonly alertService = inject(AlertService);
   private readonly session = inject(SessionService);
+  private readonly tokens = inject(TokenStore);
 
   constructor() {
     this.oAuth.configure(googleAuthConfig);
@@ -41,15 +42,13 @@ export class AuthService {
 
   /** Stores the tokens and the user's details, then opens the app's home page. */
   startSession(data: LoginData): void {
-    TokenHelper.setToken(data);
+    this.tokens.save(data);
     this.session.save(data);
     this.router.navigate(['']);
   }
 
   logout(): void {
-    localStorage.removeItem(APIToken.accessTokenKey);
-    localStorage.removeItem(APIToken.refreshTokenKey);
-    TokenHelper.removeAccessToken();
+    this.tokens.clear();
     this.session.clear();
     // Redirects through Google's end-session endpoint so the Google account is signed out too.
     this.oAuth.logoutUrl = 'https://accounts.google.com/logout';
@@ -59,13 +58,8 @@ export class AuthService {
 
   refreshToken(): Observable<ApiResponse<RefreshTokenData>> {
     return this.api.post<RefreshTokenData>(APIPaths.refreshToken, {
-      refreshToken: localStorage.getItem(APIToken.refreshTokenKey),
+      refreshToken: this.tokens.refreshToken(),
     });
-  }
-
-  saveTokens(token: string, refreshToken?: string): void {
-    localStorage.setItem(APIToken.accessTokenKey, token);
-    localStorage.setItem(APIToken.refreshTokenKey, refreshToken ?? '');
   }
 
   /** Opens Google's sign-in screen. */

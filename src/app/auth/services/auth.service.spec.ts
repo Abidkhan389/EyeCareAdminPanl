@@ -92,9 +92,4 @@ describe('AuthService', () => {
     expect(token).toBe('T2');
   });
 
-  it('saveTokens writes both tokens', () => {
-    service.saveTokens('A', 'B');
-    expect(localStorage.getItem(APIToken.accessTokenKey)).toBe('A');
-    expect(localStorage.getItem(APIToken.refreshTokenKey)).toBe('B');
-  });
 });
