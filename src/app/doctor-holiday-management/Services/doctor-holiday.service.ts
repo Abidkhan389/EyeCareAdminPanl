@@ -1,130 +1,53 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable, finalize, map } from 'rxjs';
-import { ApiService } from 'src/app/_common/_services/api.service';
+﻿import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
 import { APIPaths } from 'src/app/_common/constant';
-import { showErrorMessage } from 'src/app/_common/messages';
-import { Table } from 'src/app/interfaces/ITable';
-import { environment } from 'src/environments/environment';
+import { ApiClient } from 'src/app/core/api/api-client';
+import { notifyFailure, notifyOutcome } from 'src/app/core/api/api-operators';
+import { ApiResponse, ListData } from 'src/app/core/api/api-response';
+import {
+  AddEditDoctorHolidayRequest,
+  DoctorHoliday,
+  DoctorHolidayByIdRequest,
+  DoctorHolidayDetail,
+  DoctorHolidayListRequest,
+  DoctorHolidayRange,
+  DoctorHolidayStatusRequest,
+  DoctorHolidaysByDoctorRequest,
+} from '../models/doctor-holiday.model';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class DoctorHolidayService extends ApiService {
+@Injectable({ providedIn: 'root' })
+export class DoctorHolidayService {
+  private readonly api = inject(ApiClient);
 
-
-  //private apiUrl = environment.baseUrl + 'DoctorHoliday';
-  constructor(private http: HttpClient) {
-    super(http);
+  /** One page of holidays; a failure answer is shown in an error popup. */
+  getAllByProcDoctorHolidays(request: DoctorHolidayListRequest): Observable<ApiResponse<ListData<DoctorHoliday>>> {
+    return this.api
+      .post<ListData<DoctorHoliday>>(APIPaths.getAllByProcDoctorHolidays, request)
+      .pipe(notifyFailure());
   }
 
-  // getAllByProcDoctorHolidays(modal: any): Observable<any> {
-  //     const endpoint = `${this.apiUrl}/GetAllByProc`;
-  //     return this.http.post<any>(endpoint, modal);
-  //   }
-
-  getAllByProcDoctorHolidays(model: Table) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      if (data.totalCount != 0) {
-        return data;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.post(APIPaths.getAllByProcDoctorHolidays, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+  /** Switches a holiday on or off. The caller shows the popups (it also reverts the toggle). */
+  activeInActive(request: DoctorHolidayStatusRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.activeInActive, request);
   }
 
-  // activeInActive(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/ActiveInActive`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-  activeInActive(model: any) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      return data
-    };
-    return this.service(this.post(APIPaths.activeInActive, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+  /** One holiday for editing; a failure answer is shown in an error popup. */
+  getByIdDoctorHoliday(request: DoctorHolidayByIdRequest): Observable<ApiResponse<DoctorHolidayDetail>> {
+    return this.api.post<DoctorHolidayDetail>(APIPaths.getByIdDoctorHoliday, request).pipe(notifyFailure());
   }
-  // getByIdDoctorHoliday(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetByIdDoctorHoliday`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-  getByIdDoctorHoliday(model: Table) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      if (data.success) {
-        return data;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.post(APIPaths.getByIdDoctorHoliday, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+
+  /** The active holiday ranges of one doctor (used by the patient appointment form). */
+  getDoctorHolidayByDoctorIdForPatientAppointment(
+    request: DoctorHolidaysByDoctorRequest,
+  ): Observable<ApiResponse<DoctorHolidayRange[]>> {
+    return this.api
+      .post<DoctorHolidayRange[]>(APIPaths.getDoctorHolidayByDoctorIdForPatientAppointment, request)
+      .pipe(notifyFailure());
   }
-  
-  // getDoctorHolidayByDoctorIdForPatientAppointment(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetDoctorHolidayByDoctorIdForPatientAppointment`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-  getDoctorHolidayByDoctorIdForPatientAppointment(model: any) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      if (data.success) {
-        return data;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.post(APIPaths.getDoctorHolidayByDoctorIdForPatientAppointment, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
-  }
-  // addEditDoctorHoliday(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/addEditDoctorHoliday`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-  addEditDoctorHoliday(model: any) {
-    let onSuccess = (value: any) => {
-      let data = value;
-      if (data.success) {
-        return data;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.post(APIPaths.addEditDoctorHoliday, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+
+  /** Creates or updates; the server's message is shown in a success or an error popup. */
+  addEditDoctorHoliday(request: AddEditDoctorHolidayRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.addEditDoctorHoliday, request).pipe(notifyOutcome());
   }
 }
