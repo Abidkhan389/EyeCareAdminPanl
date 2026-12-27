@@ -57,10 +57,16 @@ export class PatientReportsByDoctorComponent implements OnInit {
         const fileName =
           `PatientReport_${userName}_${Helpers.formatDate(new Date())}`;
 
-        excelGeneratorService.exportDoctorPatientReport(res.data, fileName);
-
-        showSuccessMessage('Excel downloaded successfully');
-         this.dialogref.close(true);
+        excelGeneratorService
+          .exportDoctorPatientReport(res.data, fileName)
+          .then(() => {
+            showSuccessMessage('Excel downloaded successfully');
+            this.dialogref.close(true);
+          })
+          .catch((err) => {
+            console.error(err);
+            showErrorMessage('The Excel file could not be created.');
+          });
           } else {
             showErrorMessage(res.message);
           }

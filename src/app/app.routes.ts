@@ -30,9 +30,7 @@ export const routes: Routes = [
       {
         path: 'Profile',
         loadChildren: () =>
-          import('./Profile/profile-setting.module').then(
-            (_) => _.ProfileSettingModule
-          ),
+          import('./Profile/profile-setting.routes').then((m) => m.ProfileSettingRoutes),
         data: {
           title: 'Profile',
           urls: [{ title: 'Profile', url: '/Profile' }, { title: 'Profile' }],
@@ -48,9 +46,7 @@ export const routes: Routes = [
       {
         path: 'user',
         loadChildren: () =>
-          import('././user-management/user-management.module').then(
-            (_) => _.UserManagementModule
-          ),
+          import('././user-management/user-management.routes').then((m) => m.UserManagementRoutes),
         data: {
           title: 'User',
           urls: [{ title: 'User', url: '/user' }, { title: 'User' }],
@@ -62,9 +58,7 @@ export const routes: Routes = [
       {
         path: 'medicineType',
         loadChildren: () =>
-            import('./medicine-type-management/medicine-type-management.module').then(
-                (_) => _.MedicineTypeManagementModule
-              ),
+            import('./medicine-type-management/medicine-type-management.routes').then((m) => m.MedicineTypeManagementRoutes),
         data: {
           title: 'MedicineType',
           urls: [{ title: 'MedicineType', url: '/medicineType' }, { title: 'MedicineType' }],
@@ -76,9 +70,7 @@ export const routes: Routes = [
       {
         path: 'medicine',
         loadChildren: () =>
-            import('./medicine-management/medicine-management.module').then(
-                (_) => _.MedicineManagementModule
-              ),
+            import('./medicine-management/medicine-management.routes').then((m) => m.MedicineManagementRoutes),
         data: {
           title: 'Medicine',
           urls: [{ title: 'Medicine', url: '/medicine' }, { title: 'Medicine' }],
@@ -90,9 +82,7 @@ export const routes: Routes = [
       {
         path: 'patientAppointment',
         loadChildren: () =>
-            import('./patient-appointment/patient-appointment.module').then(
-                (_) => _.PatientAppointmentModule
-              ),
+            import('./patient-appointment/patient-appointment.routes').then((m) => m.PatientAppointmentRoutes),
         data: {
           title: 'PatientAppointment',
           urls: [{ title: 'PatientAppointment', url: '/patientAppointment' }, { title: 'PatientAppointment' }],
@@ -104,9 +94,7 @@ export const routes: Routes = [
       {
         path: 'doctorAvailability',
         loadChildren: () =>
-            import('./doctor-availability/doctor-availability.module').then(
-                (_) => _.DoctorAvailabilityModule
-              ),
+            import('./doctor-availability/doctor-availability.routes').then((m) => m.DoctorAvailabilityRoutes),
         data: {
           title: 'DoctorAvailability',
           urls: [{ title: 'DoctorAvailability'}, { title: 'DoctorAvailability' }],
@@ -118,9 +106,7 @@ export const routes: Routes = [
       {
         path: 'PatientHistory',
         loadChildren: () =>
-            import('./patient-checkup-description/patient-checkup-description.module').then(
-                (_) => _.PatientCheckupDescriptionModule
-              ),
+            import('./patient-checkup-description/patient-checkup-description.routes').then((m) => m.PatientCheckupDescriptionRoutes),
         data: {
           title: 'PatientCheckupDescription',
           urls: [{ title: 'PatientCheckupDescription'}, { title: 'PatientCheckupDescription' }],
@@ -132,9 +118,7 @@ export const routes: Routes = [
       {
         path: 'doctorHoliDay',
         loadChildren: () =>
-            import('./doctor-holiday-management/doctor-holiday-management.module').then(
-                (_) => _.DoctorHolidayManagementModule
-              ),
+            import('./doctor-holiday-management/doctor-holiday-management.routes').then((m) => m.DoctorHolidayManagementRoutes),
         data: {
           title: 'DoctorHoliDay',
           urls: [{ title: 'DoctorHoliDay'}, { title: 'doctorHoliDay' }],
