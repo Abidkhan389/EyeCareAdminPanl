@@ -31,8 +31,8 @@
       <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Expiry Date: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          <span [ngStyle]="{ color: isExpiringSoon(medicineDetail.expiryDate) ? 'red' : 'black' }">
-            {{ medicineDetail.expiryDate | date: 'yyyy-MM-dd' }}
+          <span [ngStyle]="{ color: isExpiringSoon(medicineDetail?.expiryDate) ? 'red' : 'black' }">
+            {{ medicineDetail?.expiryDate | date: 'yyyy-MM-dd' }}
           </span>
         </h6>
       </div>

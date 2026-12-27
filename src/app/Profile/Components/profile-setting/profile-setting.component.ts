@@ -11,13 +11,15 @@ import { BrandService } from 'src/app/shared/services/brand.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
+import { CommonModule } from '@angular/common';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
     selector: 'app-profile-setting',
     templateUrl: './profile-setting.component.html',
     styleUrl: './profile-setting.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [CommonModule, SharedModule]
 })
 export class ProfileSettingComponent implements OnInit {
   UserForm : FormGroup

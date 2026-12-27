@@ -10,6 +10,7 @@ import { APIPaths, APIToken } from 'src/app/_common/constant';
 import { OAuthService } from 'angular-oauth2-oidc';
 import { googleAuthConfig } from '../configration/googleAuthConfig';
 import { ROLES } from 'src/app/shared/models/ROLES';
+import { environment } from 'src/environments/environment';
 @Injectable({
   providedIn: 'root',
 })
@@ -42,7 +43,7 @@ export class AuthService extends ApiService {
 
   login(model:any) {
     return this.http
-    .post<any>('https://localhost:7254/api/Account/Login', model)
+    .post<any>(`${environment.baseUrl}Account/Login`, model)
       .pipe(
         catchError((error: HttpErrorResponse) =>
           this.alertService.catchError(error)
@@ -52,7 +53,7 @@ export class AuthService extends ApiService {
   registerUser(model: any): Observable<any> {
     //return this.http.post<any>(this.apiUrl, model);
     return this.http
-      .post<any>('https://localhost:7254/api/Administrator/UserRegister',model)
+      .post<any>(`${environment.baseUrl}Administrator/UserRegister`, model)
       .pipe(
         catchError((error: HttpErrorResponse) =>
           this.alertService.catchError(error)
@@ -68,6 +69,8 @@ export class AuthService extends ApiService {
     localStorage.removeItem('lastName');
     localStorage.removeItem('profilePicture');
     localStorage.removeItem('email');
+    localStorage.removeItem('id');
+    localStorage.removeItem('FullName');
     TokenHelper.removeAccessToken();
      // This method redirects the user to Google's End Session Endpoint,
     // which gives them a chance to log out of Google completely.

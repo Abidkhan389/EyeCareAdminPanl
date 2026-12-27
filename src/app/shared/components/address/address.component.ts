@@ -5,13 +5,17 @@ import {
   Validators,
 } from '@angular/forms';
 import { AddressServiceService as AddressService } from '../../services/address-service.service';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MaterialModule } from 'src/app/material.module';
 
 @Component({
     selector: 'app-address',
     templateUrl: './address.component.html',
     styleUrl: './address.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [CommonModule, ReactiveFormsModule, MaterialModule, TranslateModule]
 })
 export class AddressComponent implements OnInit {
   @Input() form!: UntypedFormGroup;

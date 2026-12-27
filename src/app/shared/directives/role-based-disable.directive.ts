@@ -8,8 +8,7 @@ import {
 import { NgControl } from '@angular/forms';
 
 @Directive({
-    selector: '[appRoleBasedDisable]',
-    standalone: false
+    selector: '[appRoleBasedDisable]'
 })
 export class RoleBasedDisableDirective implements OnInit {
   @Input('appRoleBasedDisable') allowedRoles: string[] = []; // e.g. ['admin', 'super admin']

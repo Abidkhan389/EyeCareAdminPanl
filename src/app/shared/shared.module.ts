@@ -27,15 +27,15 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { RoleBasedDisableDirective } from './directives/role-based-disable.directive';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 @NgModule({
-  declarations: [
+  imports: [
+    // standalone declarables: imported here and re-exported below so existing
+    // `imports: [SharedModule]` consumers keep working.
     LoadingComponent,
     PhoneNumberPipe,
     AddressComponent,
     ConfirmDeleteModalComponent,
     AdminOnlyDirective,
-    RoleBasedDisableDirective
-  ],
-  imports: [
+    RoleBasedDisableDirective,
     CommonModule,
     MatFormFieldModule,
     MatInputModule,
