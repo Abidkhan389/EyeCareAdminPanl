@@ -1,4 +1,4 @@
-@if (loading) {
+@if (loading()) {
   <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
   </div>
@@ -340,7 +340,7 @@
                 <div class="col-6 text-bold-400">Medicine Option</div>
                 <div class="col-6 float-right">
                   <button [disabled]="data.IsReadOnly" class="btn btn-primary float-end mb-1"
-                    title="Add New" type="button" (click)="addMedicine(null,false)"><span><i
+                    title="Add New" type="button" (click)="addMedicine()"><span><i
                   class="fa fa-plus"></i></span></button>
                 </div>
               </div>
@@ -371,26 +371,26 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (key of MedicineOption.controls; track key; let i = $index) {
+                    @for (key of medicineRows(); track key; let i = $index) {
                       <tr
                         [formGroupName]="i" class="align-middle">
                         <!-- Medicine -->
                         <td>
                           <mat-form-field appearance="outline" class="w-100">
                             <mat-select formControlName="medicineId" (selectionChange)="OnMedicineChangeFetchPotency($event.value,i)">
-                              @for (medicine of medicineList; track medicine) {
+                              @for (medicine of medicineList(); track medicine) {
                                 <mat-option [value]="medicine.medicineId">{{ medicine.medicineName
                                 }}</mat-option>
                               }
                             </mat-select>
                           </mat-form-field>
-                          @if (MedicineOption.controls[i].controls.medicineId.touched && !MedicineOption.controls[i].controls.medicineId.valid) {
+                          @if (key.controls.medicineId.touched && !key.controls.medicineId.valid) {
                             <div
                               >
                               @for (validation of validationMessages.value; track validation) {
                                 <div
                                   class="text-danger">
-                                  @if (MedicineOption.controls[i].controls.medicineId.hasError(validation.type)) {
+                                  @if (key.controls.medicineId.hasError(validation.type)) {
                                     <span
                                       >
                                       {{ validation.message }}
@@ -405,20 +405,20 @@
                         <td>
                           <mat-form-field appearance="outline" class="w-100">
                             <mat-select formControlName="potencyId">
-                              @for (medicinePotency of medicinePotencyListArray[i] || []; track medicinePotency) {
+                              @for (medicinePotency of medicinePotencyListArray()[i] || []; track medicinePotency) {
                                 <mat-option [value]="medicinePotency.potencyId">
                                   {{ medicinePotency.potency }}
                                 </mat-option>
                               }
                             </mat-select>
                           </mat-form-field>
-                          @if (MedicineOption.controls[i].controls.potencyId.touched && !MedicineOption.controls[i].controls.potencyId.valid) {
+                          @if (key.controls.potencyId.touched && !key.controls.potencyId.valid) {
                             <div
                               >
                               @for (validation of validationMessages.value; track validation) {
                                 <div
                                   class="text-danger">
-                                  @if (MedicineOption.controls[i].controls.potencyId.hasError(validation.type)) {
+                                  @if (key.controls.potencyId.hasError(validation.type)) {
                                     <span
                                       >
                                       {{ validation.message }}
@@ -439,13 +439,13 @@
                               }
                             </mat-select>
                           </mat-form-field>
-                          @if (MedicineOption.controls[i].controls.durationInDays.touched && !MedicineOption.controls[i].controls.durationInDays.valid) {
+                          @if (key.controls.durationInDays.touched && !key.controls.durationInDays.valid) {
                             <div
                               >
                               @for (validation of validationMessages.value; track validation) {
                                 <div
                                   class="text-danger">
-                                  @if (MedicineOption.controls[i].controls.durationInDays.hasError(validation.type)) {
+                                  @if (key.controls.durationInDays.hasError(validation.type)) {
                                     <span
                                       >
                                       {{ validation.message }}
@@ -492,8 +492,8 @@
           </button>
 
           <button mat-raised-button color="primary" type="submit" class="saveButton"
-            [disabled]="PatientDescriptionForm.invalid">
-            {{ editCase ? "Update Prescription" : "Create Prescription" }}
+            [disabled]="formStatus() === 'INVALID'">
+            {{ editCase() ? "Update Prescription" : "Create Prescription" }}
           </button>
         </div>
       </form>

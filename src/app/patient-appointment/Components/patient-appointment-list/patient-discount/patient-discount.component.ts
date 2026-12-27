@@ -1,84 +1,72 @@
-
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { Messages } from 'src/app/shared/Validators/validation-messages';
-import { showErrorMessage, showInfoMessage, showSuccessMessage } from 'src/app/_common/messages';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
+
+import { Messages } from 'src/app/shared/Validators/validation-messages';
+import { PatientDiscountDialogData, PatientDiscountRequest } from '../../../models/patient-appointment.models';
+import { PatientAppointmentService } from '../../../Services/patient-appointment.service';
+
 @Component({
-    selector: 'app-patient-discount',
-    imports: [
-        MatFormFieldModule,
-        MatInputModule,
-        MatIconModule,
-        MatButtonModule,
-        MatProgressSpinnerModule,
-        ReactiveFormsModule,
-        TranslatePipe
-    ],
-    templateUrl: './patient-discount.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './patient-discount.component.scss'
+  selector: 'app-patient-discount',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
+  templateUrl: './patient-discount.component.html',
+  styleUrl: './patient-discount.component.scss',
 })
 export class PatientDiscountComponent {
-  PatientForm: FormGroup;
-  loading:boolean= true;
-  patientFullName:string;
-  isEdit:boolean=false;
-  validationMessages = Messages.validation_messages;
-  patientCheckUpDayId: any;
-  constructor(public patientAppointmentService: PatientAppointmentService,private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<PatientDiscountComponent>,
-      private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any){
+  private readonly patientAppointmentService = inject(PatientAppointmentService);
+  private readonly dialogRef = inject(MatDialogRef<PatientDiscountComponent>);
+  private readonly fb = inject(NonNullableFormBuilder);
+  readonly data = inject<PatientDiscountDialogData>(MAT_DIALOG_DATA);
 
-  }
-  ngOnInit(): void {
-    this.validateform();
-    if(this.data.patientId)
-    {
-      this.isEdit=true;
-    }
-    this.patientFullName= this.data.firstName + '' + this.data.lastName;
-    this.loading=false
-  }
-    validateform() {
-        this.PatientForm = this.fb.group({
-          discountFee : [null, Validators.required],
-        });
-    }
-    AddEdit(){
-      let model = Object.assign({}, this.PatientForm.getRawValue());
+  readonly validationMessages = Messages.validation_messages;
+  readonly loading = signal(false);
+  readonly isEdit = !!this.data.patientId;
+  readonly patientFullName = this.data.firstName + '' + this.data.lastName;
 
-      // If patientId is in the form of a string with `{}` around it, remove them
-      if (this.data.patientId) {
-        // Assuming this.data.patientId is a string, clean it up
-        model.patientId = this.data.patientId.replace(/[{}]/g, ""); // Removes curly braces
-        model.doctorId = this.data.doctorId;
-      }
-          this.patientAppointmentService.addEditPatientDiscount(model).subscribe((data: any) => {
-            if(data.success)
-            {
-              showSuccessMessage(data.message);
-              this.dialogref.close(true);
-            }
-            else{
-              showErrorMessage(data.message);
-              this.loading = false;
-            }
-            
-          });
+  readonly PatientForm = this.fb.group({
+    discountFee: this.fb.control<number | null>(null, Validators.required),
+  });
+
+  /** Saves the discount (the server's message is shown by the service) and closes the dialog on success. */
+  AddEdit() {
+    if (this.PatientForm.invalid) {
+      this.PatientForm.markAllAsTouched();
+      return;
     }
-   //Its Close The DialogRef Modal
-   closeClick() {
-    this.dialogref.close();
+    const model: PatientDiscountRequest = { ...this.PatientForm.getRawValue() };
+    if (this.data.patientId) {
+      model.patientId = this.data.patientId.replace(/[{}]/g, ''); // removes curly braces around the id
+      model.doctorId = this.data.doctorId;
+    }
+    this.loading.set(true);
+    this.patientAppointmentService.addEditPatientDiscount(model).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
+        } else {
+          this.loading.set(false);
+        }
+      },
+      error: () => this.loading.set(false),
+    });
   }
 
+  /** Close the dialog */
+  closeClick() {
+    this.dialogRef.close();
+  }
 }
-

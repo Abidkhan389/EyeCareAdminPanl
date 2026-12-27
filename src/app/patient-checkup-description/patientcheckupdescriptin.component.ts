@@ -1,24 +1,11 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-
+import { Component } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import { RouterOutlet } from '@angular/router';
+
+/** Card that hosts the prescription list and the view page. */
 @Component({
-    selector: 'app-patientcheckupdescriptin',
-    templateUrl: './patientcheckupdescriptin.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterOutlet, MatCardModule]
+  selector: 'app-patientcheckupdescriptin',
+  templateUrl: './patientcheckupdescriptin.component.html',
+  imports: [RouterOutlet, MatCardModule],
 })
-export class PatientcheckupdescriptinComponent {
-title = new BehaviorSubject<string>('PatientAppointment');
-
-  constructor(private route: ActivatedRoute) {}
-
-  ngOnInit(): void {
-    this.route.data.subscribe((data) => {
-      // if (data['title']) {
-      //   this.title.next(data['title']); // Dynamically update title from route data
-      // }
-    });
-  }
-}
+export class PatientcheckupdescriptinComponent {}

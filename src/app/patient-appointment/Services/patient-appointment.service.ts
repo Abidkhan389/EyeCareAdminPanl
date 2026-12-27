@@ -1,115 +1,81 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable, catchError, finalize, map, tap, throwError } from 'rxjs';
+import { HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
 import { IcheckupStatus } from 'src/app/_common/_interfaces/doctor/IcheckupStatus';
-import { ApiService } from 'src/app/_common/_services/api.service';
+import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
 import { APIPaths } from 'src/app/_common/constant';
-import { showErrorMessage } from 'src/app/_common/messages';
+import { notifyFailure, notifyOutcome } from 'src/app/core/api/api-operators';
+import { ApiClient } from 'src/app/core/api/api-client';
+import { ApiResponse, ListData } from 'src/app/core/api/api-response';
 import { environment } from 'src/environments/environment';
-@Injectable({
-  providedIn: 'root'
-})
-export class PatientAppointmentService extends ApiService {
+import {
+  DoctorSlotsRequest,
+  DoctorTimeSlotsPerDay,
+  PatientAppointmentDetail,
+  PatientAppointmentListRequest,
+  PatientAppointmentRow,
+  PatientDiscountRequest,
+  PatientStatusRequest,
+  SavePatientAppointmentRequest,
+} from '../models/patient-appointment.models';
 
-  private apiUrl = environment.baseUrl + 'Patient';
-  private identityUrl = environment.baseUrl + 'Account';
-  constructor(private http: HttpClient) {
-    super(http);
+const PATIENT_URL = `${environment.baseUrl}Patient/`;
+
+/** Endpoints of the `Patient` controller used by the appointment screens. */
+export const PatientAppointmentPaths = {
+  getAll: `${PATIENT_URL}GetAllByProc`,
+  activeInActive: `${PATIENT_URL}ActiveInActive`,
+  getById: `${PATIENT_URL}GetPatientById`,
+  addEdit: `${PATIENT_URL}AddEditPatient`,
+  discount: `${PATIENT_URL}PatientDiscount`,
+  doctorSlots: `${PATIENT_URL}GetDoctorAppointmentsSlotsOfDay`,
+} as const;
+
+@Injectable({ providedIn: 'root' })
+export class PatientAppointmentService {
+  private readonly api = inject(ApiClient);
+
+  /** One page of appointments (server paging and sorting). */
+  getAllPatientAppointment(
+    request: PatientAppointmentListRequest,
+  ): Observable<ApiResponse<ListData<PatientAppointmentRow>>> {
+    return this.api.post<ListData<PatientAppointmentRow>>(PatientAppointmentPaths.getAll, request);
   }
 
-  getAllpatientAppointment(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/GetAllByProc`;
-    return this.http.post<any>(endpoint, modal);
+  /** Every doctor (also used by the doctor availability and holiday dialogs). No popup of its own. */
+  getAllDoctors(): Observable<ApiResponse<IdoctorDto[]>> {
+    return this.api.get<IdoctorDto[]>(APIPaths.getAllDoctors);
   }
 
-  getAllDoctors(): Observable<any> {
-    const endpoint = `${this.identityUrl}/GetAllDoctors`;
-    return this.http.get<any>(endpoint).pipe(
-      tap(() => console.log("API call started")),
-      catchError(error => {
-        console.error("Error fetching doctors:", error);
-        return throwError(() => error);
-      })
-    );
+  /** Switches an appointment on or off; the server's message is shown as a success or error popup. */
+  patientAppointmentStatus(request: PatientStatusRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(PatientAppointmentPaths.activeInActive, request).pipe(notifyOutcome());
   }
 
-
-  patientAppointmentStatus(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/ActiveInActive`;
-    return this.http.post<any>(endpoint, modal).pipe(
-      finalize(() => {
-        console.log("API call completed");
-      })
-    );
-  }
-  getPatientAppointmentById(modal: any): Observable<any> {
-    const params = new HttpParams().set('PatientId', modal.id);
-
-    const endpoint = `${this.apiUrl}/GetPatientById`;
-    return this.http.get<any>(endpoint, { params }).pipe(
-      finalize(() => {
-        console.log("API call completed");
-      })
-    );
-  }
-  getDoctorFeeByDocotorId(doctorId: any): Observable<any> {
-    const params = new HttpParams().set('DoctorId', doctorId);
-    const endpoint = `${this.identityUrl}/GetDoctorFeeByDocotorId`;
-    return this.http.get<any>(endpoint, { params }).pipe(
-      finalize(() => {
-        console.log("API call completed");
-      })
-    );
+  /** One appointment with the doctor's slots for its day. No popup on failure (callers decide). */
+  getPatientAppointmentById(patientId: string): Observable<ApiResponse<PatientAppointmentDetail>> {
+    const params = new HttpParams().set('PatientId', patientId);
+    return this.api.get<PatientAppointmentDetail>(PatientAppointmentPaths.getById, params);
   }
 
-  addEditpatientAppointment(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/AddEditPatient`;
-    return this.http.post<any>(endpoint, modal).pipe(
-      finalize(() => {
-        console.log("API call completed");
-      })
-    );
-  }
-  addEditPatientDiscount(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/PatientDiscount`;
-    return this.http.post<any>(endpoint, modal).pipe(
-      finalize(() => {
-        console.log("API call completed");
-      })
-    );
+  /** Creates or updates an appointment; the server's message is shown as a success or error popup. */
+  addEditPatientAppointment(request: SavePatientAppointmentRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(PatientAppointmentPaths.addEdit, request).pipe(notifyOutcome());
   }
 
-  deleteUsers(ids: any): Observable<boolean> {
-    return this.http.post<boolean>(this.apiUrl + '/Delete', Array.isArray(ids) ? ids : [ids]);
-  }
-  getDoctorAppointmentsSlotsOfDay(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/GetDoctorAppointmentsSlotsOfDay`;
-    return this.http.post<any>(endpoint, modal).pipe(
-      finalize(() => {
-        console.log("API call completed");
-      })
-    );
+  /** Saves a fee discount; the server's message is shown as a success or error popup. */
+  addEditPatientDiscount(request: PatientDiscountRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(PatientAppointmentPaths.discount, request).pipe(notifyOutcome());
   }
 
-  updatePatientAppointmentStatus(model: IcheckupStatus): Observable<boolean> {
+  /** Free slots of a doctor on a day. No popup on failure (the dialog shows an info popup). */
+  getDoctorAppointmentsSlotsOfDay(request: DoctorSlotsRequest): Observable<ApiResponse<DoctorTimeSlotsPerDay>> {
+    return this.api.post<DoctorTimeSlotsPerDay>(PatientAppointmentPaths.doctorSlots, request);
+  }
 
-  let onSuccess = (value: any) => {
-    let data = value;
-
-    if (data) {   // agar API true/false return kar rahi hai
-      return data;
-    } else {
-      showErrorMessage("Something went wrong");
-      return false;
-    }
-  };
-
-  return this.service<boolean>(
-    this.post(APIPaths.updatePatientAppointmentStatus, model)
-  ).pipe(
-    map(value => this.processPayload(value)),
-    map(onSuccess)
-  );
-}
-
+  /** Marks the patient as checked up; a failure is shown in an error popup. */
+  updatePatientAppointmentStatus(request: IcheckupStatus): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.updatePatientAppointmentStatus, request).pipe(notifyFailure());
+  }
 }
