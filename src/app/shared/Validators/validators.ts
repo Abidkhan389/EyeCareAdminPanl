@@ -1,4 +1,4 @@
-import { FormGroup, FormControl, AbstractControl, ValidationErrors, ValidatorFn } from "@angular/forms";
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors } from "@angular/forms";
 
 export function MatchPassword(password: string, confirmPassword: string) {
     return (group: FormGroup) => {
@@ -71,7 +71,7 @@ export function SelectRequiredValidator(control: FormControl) {
 }
 
 export function atLeastOneItemValidator(control: AbstractControl): ValidationErrors | null {
-  const formArray = control as any;
+  const formArray = control as FormArray;
   return formArray && formArray.length > 0 ? null : { required: true };
 }
 

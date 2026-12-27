@@ -1,42 +1,41 @@
-<span [dir]="options.dir!">
+<span [dir]="options().dir">
   <mat-sidenav-container
     class="mainWrapper"
     autosize
     autoFocus
     [ngClass]="{
       'sidebarNav-mini':
-        options.sidenavCollapsed && options.navPos !== 'top' && !resView,
-      'sidebarNav-horizontal': options.horizontal,
-      cardBorder: options.cardBorder,
-      orange_theme: options.activeTheme == 'orange_theme',
-      blue_theme: options.activeTheme == 'blue_theme',
-      aqua_theme: options.activeTheme == 'aqua_theme',
-      purple_theme: options.activeTheme == 'purple_theme',
-      green_theme: options.activeTheme == 'green_theme',
-      cyan_theme: options.activeTheme == 'cyan_theme'
+        options().sidenavCollapsed && options().navPos !== 'top' && !resView(),
+      'sidebarNav-horizontal': options().horizontal,
+      cardBorder: options().cardBorder,
+      orange_theme: options().activeTheme == 'orange_theme',
+      blue_theme: options().activeTheme == 'blue_theme',
+      aqua_theme: options().activeTheme == 'aqua_theme',
+      purple_theme: options().activeTheme == 'purple_theme',
+      green_theme: options().activeTheme == 'green_theme',
+      cyan_theme: options().activeTheme == 'cyan_theme'
     }"
     >
     <!-- ============================================================== -->
     <!-- Vertical Sidebar -->
     <!-- ============================================================== -->
-    @if (!options.horizontal) {
+    @if (!options().horizontal) {
       <mat-sidenav
         #leftsidenav
-        [mode]="isOver ? 'over' : 'side'"
+        [mode]="isOver() ? 'over' : 'side'"
       [opened]="
-        options.navPos === 'side' &&
-        options.sidenavOpened &&
-        !isOver &&
-        !resView
+        options().navPos === 'side' &&
+        options().sidenavOpened &&
+        !isOver() &&
+        !resView()
       "
         (openedChange)="onSidenavOpenedChange($event)"
-        (closedStart)="onSidenavClosedStart()"
         class="sidebarNav"
         >
         <div class="flex-layout">
           <app-sidebar
-            (toggleMobileNav)="sidenav.toggle()"
-            [showToggle]="isOver"
+            (toggleMobileNav)="sidenav()?.toggle()"
+            [showToggle]="isOver()"
           ></app-sidebar>
           <ng-scrollbar class="position-relative" style="height: 100%">
             <mat-nav-list class="sidebar-list">
@@ -44,7 +43,7 @@
                 @if (canView(item)) {
                   <app-nav-item
                     [item]="item"
-                    (notify)="sidenav.toggle()"
+                    (notify)="sidenav()?.toggle()"
                   ></app-nav-item>
                 }
               }
@@ -57,21 +56,22 @@
     <!-- ============================================================== -->
     <!-- horizontal Sidebar -->
     <!-- ============================================================== -->
-    @if (resView) {
+    @if (resView()) {
       <mat-sidenav
         #leftsidenav
         [mode]="'over'"
-        [opened]="options.sidenavOpened && !isTablet"
+        [opened]="options().sidenavOpened && !isTablet()"
         (openedChange)="onSidenavOpenedChange($event)"
-        (closedStart)="onSidenavClosedStart()"
         class="sidebarNav"
         >
         <app-sidebar> </app-sidebar>
         <ng-scrollbar class="position-relative" style="height: 100%">
           <mat-nav-list class="sidebar-list">
             @for(item of navItems; track item) {
-              <app-nav-item [item]="item" (notify)="sidenav.toggle()">
-              </app-nav-item>
+              @if (canView(item)) {
+                <app-nav-item [item]="item" (notify)="sidenav()?.toggle()">
+                </app-nav-item>
+              }
             }
           </mat-nav-list>
         </ng-scrollbar>
@@ -110,48 +110,48 @@
         <!-- ============================================================== -->
         <!-- VerticalHeader -->
         <!-- ============================================================== -->
-        @if (!options.horizontal) {
+        @if (!options().horizontal) {
           <app-header
-            [showToggle]="!isOver"
+            [showToggle]="!isOver()"
             (toggleCollapsed)="toggleCollapsed()"
-            (toggleMobileNav)="sidenav.toggle()"
+            (toggleMobileNav)="sidenav()?.toggle()"
             (toggleMobileFilterNav)="filterNavRight.toggle()"
           ></app-header>
         } @else {
           <!-- horizontal header -->
           <app-horizontal-header
-            (toggleMobileNav)="sidenav.toggle()"
+            (toggleMobileNav)="sidenav()?.toggle()"
             (toggleMobileFilterNav)="filterNavRight.toggle()"
           ></app-horizontal-header>
-          } @if(options.horizontal) {
+          } @if(options().horizontal) {
           <app-horizontal-sidebar></app-horizontal-sidebar>
         }
         <div class="body-wrapper">
           <main
             class="pageWrapper"
           [ngClass]="{
-            maxWidth: options.boxed
+            maxWidth: options().boxed
           }"
             >
             <app-breadcrumb></app-breadcrumb>
             <!-- ============================================================== -->
             <!-- Outlet -->
             <!-- ============================================================== -->
-            @if (currentRoute != 'parent' && currentRoute != 'starter') {
+            @if (currentRoute() != 'parent' && currentRoute() != 'starter') {
               <mat-card
                 class="cardWithShadow"
-                [class.ml-150]="currentRoute === 'learning'"
+                [class.ml-150]="currentRoute() === 'learning'"
                 >
                 <mat-card-content>
                   <mat-card-title
-                    >{{ pageTitle }} </mat-card-title
+                    >{{ pageTitle() }} </mat-card-title
                     >
                     <router-outlet></router-outlet>
                   </mat-card-content>
                 </mat-card>
               }
 
-              @if (currentRoute == 'parent' || currentRoute == 'starter') {
+              @if (currentRoute() == 'parent' || currentRoute() == 'starter') {
                 <router-outlet
                 ></router-outlet>
               }
@@ -175,7 +175,7 @@
           </div>
           <mat-divider></mat-divider>
 
-          <app-customizer (optionsChange)="receiveOptions($event)"></app-customizer>
+          <app-customizer ></app-customizer>
         </mat-sidenav>
       </mat-sidenav-container>
 

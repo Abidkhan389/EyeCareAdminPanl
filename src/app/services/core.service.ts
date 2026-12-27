@@ -1,52 +1,50 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject, signal } from '@angular/core';
+
 import { AppSettings, defaults } from '../config';
 
+/**
+ * The layout settings (theme, direction, sidebar mode ...) as one signal, so every component
+ * that shows them re-renders when a setting changes. Also keeps the `dark-theme` / `light-theme`
+ * class on `<html>` in step with the theme.
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class CoreService {
-  get notify(): Observable<Record<string, any>> {
-    return this.notify$.asObservable();
-  }
+  private readonly html = inject(DOCUMENT).documentElement;
+  private readonly state = signal<AppSettings>({ ...defaults });
 
-  private htmlElement!: HTMLHtmlElement;
-
-  private notify$ = new BehaviorSubject<Record<string, any>>({});
+  readonly options = this.state.asReadonly();
 
   constructor() {
-    this.htmlElement = document.querySelector('html')!;
+    this.applyTheme(this.state().theme);
   }
 
-  getOptions() {
-    return this.options;
-  }
-
-  setOptions(options: AppSettings) {
-    this.options = Object.assign(defaults, options);
-    this.notify$.next(this.options);
-  }
-
-  toggleTheme(): void { 
-    this.options.theme = this.options.theme === 'dark' ? 'light' : 'dark';
-    if (this.options.theme === 'dark') {
-      this.htmlElement.classList.add('dark-theme');
-      this.htmlElement.classList.remove('light-theme');
-    } else {
-      this.htmlElement.classList.remove('dark-theme');
-      this.htmlElement.classList.add('light-theme');
+  /** Changes the given settings and leaves the others as they are. */
+  update(changes: Partial<AppSettings>): void {
+    const next = { ...this.state(), ...changes };
+    this.state.set(next);
+    if (changes.theme !== undefined) {
+      this.applyTheme(next.theme);
     }
-    this.notify$.next(this.options);
   }
 
-  private options = defaults;
-
-  getLanguage() {
-    return this.options.language;
+  toggleTheme(): void {
+    this.update({ theme: this.state().theme === 'dark' ? 'light' : 'dark' });
   }
 
-  setLanguage(lang: string) {
-    this.options.language = lang;
-    this.notify$.next({ lang });
+  getLanguage(): string {
+    return this.state().language;
+  }
+
+  setLanguage(language: string): void {
+    this.update({ language });
+  }
+
+  private applyTheme(theme: string): void {
+    const dark = theme === 'dark';
+    this.html.classList.toggle('dark-theme', dark);
+    this.html.classList.toggle('light-theme', !dark);
   }
 }

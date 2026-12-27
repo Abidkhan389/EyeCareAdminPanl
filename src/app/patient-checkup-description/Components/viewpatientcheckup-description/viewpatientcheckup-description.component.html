@@ -1,5 +1,5 @@
 
-@if (loading) {
+@if (loading()) {
   <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
   </div>
@@ -12,19 +12,19 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Patient First Name: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.firstName  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.firstName  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12  middleColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Patient Last Name: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.lastName  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.lastName  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle ">
         <span class="f-w-600 f-s-15 mat-body-1">Cnic:</span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.cnic || 'N/A' }}
+          {{ patientAppointmentCheckUpDescription()?.cnic || 'N/A' }}
         </h6>
       </div>
 
@@ -33,19 +33,19 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Phone Number: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.phoneNumber  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.phoneNumber  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">City: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.city  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.city  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle ">
         <span class="f-w-600 f-s-15 mat-body-1">Age: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.age  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.age  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -54,7 +54,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Left Vision: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftVision  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftVision  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -66,7 +66,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right Vision: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightVision  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightVision  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -74,7 +74,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 ">
         <span class="f-w-600 f-s-15 mat-body-1">Left MG: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftMG  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftMG  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -85,7 +85,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right MG: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightMG  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightMG  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -93,7 +93,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Left EOM: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftEOM  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftEOM  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -104,7 +104,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right EOM: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightEOM  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightEOM  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -112,7 +112,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Left Ortho: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftOrtho  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftOrtho  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -123,7 +123,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right Ortho: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightOrtho  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightOrtho  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -131,7 +131,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 ">
         <span class="f-w-600 f-s-15 mat-body-1">Left Tension: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftTension  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftTension  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -142,7 +142,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right Tension: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightTension  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightTension  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -150,7 +150,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Left AntSegment: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftAntSegment  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftAntSegment  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -161,7 +161,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right AntSegment: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightAntSegment  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightAntSegment  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -169,7 +169,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
         <span class="f-w-600 f-s-15 mat-body-1">Left Disc: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftDisc  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftDisc  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -180,7 +180,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right Disc: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightDisc  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightDisc  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -188,7 +188,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 ">
         <span class="f-w-600 f-s-15 mat-body-1">Left Macula: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftMacula  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftMacula  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -199,7 +199,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right Macula: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightMacula  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightMacula  || 'N/A'}}
         </h6>
       </div>
     </div>
@@ -207,7 +207,7 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 ">
         <span class="f-w-600 f-s-15 mat-body-1">Left Periphery: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.leftPeriphery  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.leftPeriphery  || 'N/A'}}
         </h6>
       </div>
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 middleColoumStyle">
@@ -218,33 +218,33 @@
       <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 lastColoumStyle">
         <span class="f-w-600 f-s-15 mat-body-1">Right Periphery: </span>
         <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-          {{ patientAppointmentCheckUpDescription?.rightPeriphery  || 'N/A'}}
+          {{ patientAppointmentCheckUpDescription()?.rightPeriphery  || 'N/A'}}
         </h6>
       </div>
     </div>
     <div class="row p-y-15">
       <span class="f-w-600 f-s-15 mat-body-1">Complaint: </span>
       <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-        {{ patientAppointmentCheckUpDescription?.complaint  || 'N/A'}}
+        {{ patientAppointmentCheckUpDescription()?.complaint  || 'N/A'}}
       </h6>
     </div>
     <div class="row">
       <span class="f-w-600 f-s-15 mat-body-1">Diagnosis: </span>
       <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-        {{ patientAppointmentCheckUpDescription?.diagnosis  || 'N/A'}}
+        {{ patientAppointmentCheckUpDescription()?.diagnosis  || 'N/A'}}
       </h6>
     </div>
     <div class="row p-y-15">
       <span class="f-w-600 f-s-15 mat-body-1">Plan: </span>
       <h6 class="m-t-5 m-b-0 f-w-500 f-s-14 mat-body-2">
-        {{ patientAppointmentCheckUpDescription?.plan  || 'N/A'}}
+        {{ patientAppointmentCheckUpDescription()?.plan  || 'N/A'}}
       </h6>
     </div>
 
     <div class="medicine-history-section">
       <h4 class="mb-2">Prescribed Medicines</h4>
 
-      @if (patientAppointmentCheckUpDescription?.medicine?.length > 0) {
+      @if (medicines().length > 0) {
         <table class="table table-bordered table-striped">
           <thead class="table-secondary">
             <tr>
@@ -260,7 +260,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (med of patientAppointmentCheckUpDescription.medicine; track med; let i = $index) {
+            @for (med of medicines(); track med; let i = $index) {
               <tr>
                 <td>{{ i + 1 }}</td>
                 <td>{{ med.medicineName }}</td>

@@ -1,4 +1,4 @@
-<form [formGroup]="form">
+<form [formGroup]="form()">
   <!-- Address -->
   <mat-form-field appearance="outline" class="me-3 rormFieldMArginRight">
     <mat-label>{{ "Address" | translate }}</mat-label>
@@ -7,7 +7,7 @@
       formControlName="address"
       placeholder="{{ 'Enter Address' | translate }}"
       />
-      @if (form.get('address')?.invalid) {
+      @if (isInvalid('address')) {
         <mat-error>
           {{ "Address is required." | translate }}
         </mat-error>
@@ -22,7 +22,7 @@
         formControlName="city"
         placeholder="{{ 'Enter City' | translate }}"
         />
-        @if (form.get('city')?.invalid) {
+        @if (isInvalid('city')) {
           <mat-error>
             {{ "City is required." | translate }}
           </mat-error>
@@ -36,13 +36,13 @@
           formControlName="country"
           placeholder="{{ 'Select Country' | translate }}"
           >
-          @for (country of countries; track country) {
+          @for (country of countries(); track country) {
             <mat-option [value]="country.code">
               {{ country.name }}
             </mat-option>
           }
         </mat-select>
-        @if (form.get('country')?.invalid) {
+        @if (isInvalid('country')) {
           <mat-error>
             {{ "Country is required." | translate }}
           </mat-error>
@@ -50,7 +50,7 @@
       </mat-form-field>
 
       <!-- State -->
-      @if (useStateDropdown) {
+      @if (useStateDropdown()) {
         <mat-form-field
           appearance="outline"
           class="me-3 rormFieldMArginRight"
@@ -60,13 +60,13 @@
             formControlName="state"
             placeholder="{{ 'Select State/Province' | translate }}"
             >
-            @for (state of states; track state) {
+            @for (state of states(); track state) {
               <mat-option [value]="state.code">
                 {{ state.name }}
               </mat-option>
             }
           </mat-select>
-          @if (form.get('state')?.invalid) {
+          @if (isInvalid('state')) {
             <mat-error>
               {{ "State is required." | translate }}
             </mat-error>
@@ -75,7 +75,7 @@
       }
 
       <!-- State as input (when not USA/Canada) -->
-      @if (!useStateDropdown) {
+      @if (!useStateDropdown()) {
         <mat-form-field
           appearance="outline"
           class="me-3 rormFieldMArginRight"
@@ -86,7 +86,7 @@
             formControlName="state"
             placeholder="{{ 'Enter State/Region' | translate }}"
             />
-            @if (form.get('state')?.invalid) {
+            @if (isInvalid('state')) {
               <mat-error>
                 {{ "State/Region is required." | translate }}
               </mat-error>
@@ -102,7 +102,7 @@
             formControlName="postalCode"
             placeholder="{{ 'Enter Postal Code' | translate }}"
             />
-            @if (form.get('postalCode')?.invalid) {
+            @if (isInvalid('postalCode')) {
               <mat-error>
                 {{ "Postal code is required." | translate }}
               </mat-error>

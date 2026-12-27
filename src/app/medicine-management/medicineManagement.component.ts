@@ -1,24 +1,11 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
+﻿import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
 
+/** Frame around the medicine pages: a card holding the routed child. */
 @Component({
-    selector: 'app-medicineManagement',
-    templateUrl: './medicineManagement.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MaterialModule, RouterOutlet]
+  selector: 'app-medicineManagement',
+  templateUrl: './medicineManagement.component.html',
+  imports: [RouterOutlet, MatCardModule],
 })
-export class medicineManagementComponent {
-  title = new BehaviorSubject<string>('Medicine');
-
-  constructor(private route: ActivatedRoute) {}
-
-  ngOnInit(): void {
-    this.route.data.subscribe((data) => {
-      if (data['title']) {
-        this.title.next(data['title']); // Dynamically update title from route data
-      }
-    });
-  }
-}
+export class medicineManagementComponent {}

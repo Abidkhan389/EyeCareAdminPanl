@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } fr
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
 
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { APIToken } from 'src/app/_common/constant';
@@ -51,11 +52,57 @@ describe('appHttpInterceptor', () => {
     req.flush({});
   });
 
+  describe('401 token refresh', () => {
+    let auth: jasmine.SpyObj<AuthService>;
+    beforeEach(() => {
+      auth = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
+      localStorage.setItem(APIToken.accessTokenKey, 'old');
+      localStorage.setItem(APIToken.refreshTokenKey, 'r-old');
+    });
+    afterEach(() => {
+      localStorage.removeItem(APIToken.refreshTokenKey);
+      localStorage.removeItem('profilePicture');
+    });
+
+    it('refreshes the tokens, stores them and retries the request with the new token', () => {
+      auth.refreshToken.and.returnValue(of({ success: true, message: '', data: { token: 'new', refreshToken: 'r-new', profilePicture: 'me.png' } }));
+      let body: unknown;
+      http.get('/api/test').subscribe((b) => (body = b));
+      httpMock.expectOne('/api/test').flush({}, { status: 401, statusText: 'Unauthorized' });
+
+      const retry = httpMock.expectOne('/api/test');
+      expect(retry.request.headers.get('Authorization')).toBe('Bearer new');
+      retry.flush({ ok: true });
+      expect(body).toEqual({ ok: true });
+      expect(localStorage.getItem(APIToken.accessTokenKey)).toBe('new');
+      expect(localStorage.getItem(APIToken.refreshTokenKey)).toBe('r-new');
+      expect(localStorage.getItem('profilePicture')).toBe('me.png');
+    });
+
+    it('keeps the stored refresh token when the refresh answer does not carry one', () => {
+      auth.refreshToken.and.returnValue(of({ success: true, message: '', data: { token: 'new' } }));
+      http.get('/api/test').subscribe();
+      httpMock.expectOne('/api/test').flush({}, { status: 401, statusText: 'Unauthorized' });
+      httpMock.expectOne('/api/test').flush({});
+      expect(localStorage.getItem(APIToken.refreshTokenKey)).toBe('r-old');
+    });
+
+    it('signs the user out when the refresh itself fails', () => {
+      auth.refreshToken.and.returnValue(throwError(() => new Error('refresh failed')));
+      let failed = false;
+      http.get('/api/test').subscribe({ error: () => (failed = true) });
+      httpMock.expectOne('/api/test').flush({}, { status: 401, statusText: 'Unauthorized' });
+      expect(auth.logout).toHaveBeenCalled();
+      expect(alertService.alert).toHaveBeenCalledWith('Your session expired, please login again!', jasmine.anything());
+      expect(failed).toBeTrue();
+    });
+  });
+
   it('alerts and redirects on 403', () => {
     http.get('/api/test').subscribe({ error: () => {} });
     httpMock.expectOne('/api/test').flush({}, { status: 403, statusText: 'Forbidden' });
     expect(alertService.alert).toHaveBeenCalledWith('You are not authorized.', jasmine.anything());
-    expect(router.navigate).toHaveBeenCalledWith(['/welcome']);
+    expect(router.navigate).toHaveBeenCalledWith(['/authentication/error']);
   });
 
   it('shows the error details for other failures (e.g. 400 validation errors)', () => {

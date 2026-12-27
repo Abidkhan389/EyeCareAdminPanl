@@ -1,30 +1,26 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, catchError, Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+﻿import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+import { environment } from '../../../environments/environment';
+import { ApiClient } from '../../core/api/api-client';
+import { notifyOutcome } from '../../core/api/api-operators';
+import { ApiResponse } from '../../core/api/api-response';
+import { UserProfile, UserProfileRequest } from '../models/user-profile.models';
+
+const administratorUrl = environment.baseUrl + 'Administrator';
+
+/** The `Administrator` endpoints behind the profile settings page. */
+@Injectable({ providedIn: 'root' })
 export class ProfileSettingService {
+  private readonly api = inject(ApiClient);
 
-   private apiUrl = environment.baseUrl + 'Administrator';
-  private fileUrl= 'api/File';
+  /** The profile of one user; a failure answer is left to the caller (the page just stays empty). */
+  GetUserProfileByEmailAndId(model: UserProfileRequest): Observable<ApiResponse<UserProfile>> {
+    return this.api.post<UserProfile>(`${administratorUrl}/GetUserProfileByEmailAndId`, model);
+  }
 
-  constructor(private http: HttpClient) {}
- 
-  GetUserProfileByEmailAndId(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/GetUserProfileByEmailAndId`;
-    return this.http.post<any>(endpoint, modal);
+  /** Saves the profile (multipart form: fields, optional `File`); shows the server's message as a success or an error popup. */
+  UpdateUserProfile(model: FormData): Observable<ApiResponse<UserProfile | null>> {
+    return this.api.post<UserProfile | null>(`${administratorUrl}/UpdateUserProfile`, model).pipe(notifyOutcome());
   }
-  UpdateUserProfile(modal: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/UpdateUserProfile`;
-    return this.http.post<any>(endpoint, modal);
-    
-  }
-  fileUpload(modal: FormData): Observable<any> {
-    const endpoint = `${this.fileUrl}/FileUpload`;
-    return this.http.post<any>(endpoint, modal);
-  }
- 
 }

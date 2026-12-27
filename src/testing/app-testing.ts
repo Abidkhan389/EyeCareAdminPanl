@@ -1,29 +1,14 @@
-import { EnvironmentProviders, Provider, importProvidersFrom } from '@angular/core';
+import { EnvironmentProviders, Provider } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
-import { TablerIconsModule } from 'angular-tabler-icons';
+import { provideTablerIcons } from 'angular-tabler-icons';
 import * as TablerIcons from 'angular-tabler-icons/icons';
 import { EMPTY, of } from 'rxjs';
-
-import { MaterialModule } from '../app/material.module';
-
-/**
- * NgModules a non-standalone component's template needs (mirrors what app.config.ts
- * registers globally). Use as `imports` next to `declarations: [Component]`.
- */
-export const APP_TESTING_IMPORTS = [
-  FormsModule,
-  ReactiveFormsModule,
-  MaterialModule,
-  TablerIconsModule.pick(TablerIcons),
-  TranslateModule.forRoot(),
-];
 
 /** A MatDialogRef that does nothing, so dialog components can be created without a real dialog. */
 export const matDialogRefStub = {
@@ -39,9 +24,10 @@ export const matDialogRefStub = {
 };
 
 /**
- * The app's runtime providers with the network and routing replaced by test doubles:
- * HttpClient never leaves the process (HttpTestingController catches requests), the router
- * has no routes, and dialog data/ref are empty stand-ins.
+ * The app's runtime providers (see app.config.ts) with the network and routing replaced by
+ * test doubles: HttpClient never leaves the process (HttpTestingController catches requests),
+ * the router has no routes, and dialog data/ref are empty stand-ins. Components are standalone,
+ * so each one brings its own template imports; only these app-wide providers are needed.
  *
  * Pass `dialogData` for components that read MAT_DIALOG_DATA in ngOnInit.
  */
@@ -50,9 +36,11 @@ export function provideAppTesting(dialogData: unknown = {}): (Provider | Environ
     provideHttpClient(),
     provideHttpClientTesting(),
     provideRouter([]),
-    provideNoopAnimations(),
     provideOAuthClient(),
-    importProvidersFrom(...APP_TESTING_IMPORTS),
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
+    provideTablerIcons(TablerIcons),
+    provideTranslateService({ fallbackLang: 'en', lang: 'en' }),
     { provide: MAT_DIALOG_DATA, useValue: dialogData },
     { provide: MatDialogRef, useValue: matDialogRefStub },
   ];

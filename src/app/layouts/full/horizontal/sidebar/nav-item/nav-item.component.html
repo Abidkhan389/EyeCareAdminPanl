@@ -1,35 +1,36 @@
-@if(!item.navCap) {
+@let navItem = item();
+@if(!navItem.navCap) {
 <a
   class="cursor-pointer menuLink"
-  (click)="onItemSelected(item)"
+  (click)="onItemSelected(navItem)"
   [ngClass]="{
-    activeMenu: item.route ? router.isActive(item.route, true) : false
+    activeMenu: isActive()
   }"
 >
-  @if(item.subItemIcon){
+  @if(navItem.subItemIcon){
   <span
     class="iconify routeIcon sub-item-icon"
     matListItemIcon
-    [attr.data-icon]="item.iconName"
+    [attr.data-icon]="navItem.iconName"
   ></span>
   } @else {
   <span
     class="iconify routeIcon"
     matListItemIcon
-    [attr.data-icon]="item.iconName"
+    [attr.data-icon]="navItem.iconName"
   ></span>
   }
   <!-- <i-tabler class="routeIcon " name="{{ item.iconName }}"></i-tabler> -->
-  {{ item.displayName }}
-  @if(item.children && item.children.length) {
+  {{ navItem.displayName }}
+  @if(navItem.children && navItem.children.length) {
   <span class="down-icon d-flex m-l-auto">
     <mat-icon> expand_more </mat-icon>
   </span>
   }
 </a>
-} @if(item.children){
+} @if(navItem.children){
 <div class="childBox">
-  @for(child of item.children; track child) {
+  @for(child of navItem.children; track child) {
   <app-horizontal-nav-item [item]="child" class="ddmenu">
   </app-horizontal-nav-item>
   }

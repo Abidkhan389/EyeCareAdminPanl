@@ -1,152 +1,173 @@
-
-
-import { Component, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+﻿import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { finalize } from 'rxjs';
+
 import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { AuthService } from 'src/app/auth/services/auth.service';
-import { DoctorHolidayService } from 'src/app/doctor-holiday-management/Services/doctor-holiday.service';
-import { MaterialModule } from 'src/app/material.module';
-import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { SharedModule } from 'src/app/shared/shared.module';
+import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
+import { LookUpService } from 'src/app/_common/_services/look-up.service';
+import { showErrorMessage } from 'src/app/_common/messages';
+import { SessionService } from 'src/app/core/session/session.service';
+import { RoleBasedDisableDirective } from 'src/app/shared/directives/role-based-disable.directive';
+import { ROLES } from 'src/app/shared/models/ROLES';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
+import { DoctorHolidayService } from '../../../Services/doctor-holiday.service';
+
+/** What the list passes when opening the dialog: the holiday to edit, none to create. */
+export interface AddEditDoctorHolidayData {
+  doctorHolidayId?: string;
+}
 
 @Component({
-    selector: 'app-add-edit-doctor-holidays',
-    imports: [MaterialModule, SharedModule],
-    templateUrl: './add-edit-doctor-holidays.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './add-edit-doctor-holidays.component.scss'
+  selector: 'app-add-edit-doctor-holidays',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    RoleBasedDisableDirective,
+  ],
+  templateUrl: './add-edit-doctor-holidays.component.html',
+  styleUrl: './add-edit-doctor-holidays.component.scss',
 })
-export class AddEditDoctorHolidaysComponent {
-  DoctorHolidayForm: FormGroup;
-  loading: any;
-  validationMessages = Messages.validation_messages;
-  hide = true;
-  doctorList: any;
-  minDate: Date = new Date(); // Today's date
-  maxDate: Date = new Date(new Date().setFullYear(new Date().getFullYear() + 1)); // Next 1 month limit
-  lodgedInUserRole:any;
-  lodgedInDoctorId:any;
-   constructor(private doctorHolidayService: DoctorHolidayService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditDoctorHolidaysComponent>,
-      private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any,public patientAppointmentService: PatientAppointmentService
-    ,private authService: AuthService) {
-  
-    }
-    ngOnInit(): void {
-      const currentUser = this.authService.getCurrentUser();
-      this.lodgedInUserRole = currentUser?.roles || [];
-      this.lodgedInDoctorId=currentUser.id
-      this.validateform();
-      this.GetAllDoctors();
-      if (this.data.doctorHolidayId) {
-        this.GetDoctorHoliday()
-      }
-    }
-    GetAllDoctors(){
-      this.loading = true;
-      this.patientAppointmentService.getAllDoctors().pipe(
-        finalize(() => {
-          this.loading = false;
-        }))
-        .subscribe(result => {
-          if (result) {
-            this.doctorList = result.data;
-          }
-        },
-          error => {
-            showErrorMessage(ResultMessages.serverError);
-          });
-    }
-    validateform(){
- this.DoctorHolidayForm = this.fb.group({
-        doctorId : [null, Validators.required],
-        fromDate:  ['', Validators.compose([NoWhitespaceValidator, Validators.required])],
-        toDate:  ['', Validators.compose([NoWhitespaceValidator, Validators.required])],
-        reason: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.minLength(4), Validators.maxLength(150)])],
-      });
-    }
-    GetDoctorHoliday() {
-        this.loading = true;
-        let model = Object.assign({});
-        model.doctorHolidayId = this.data.doctorHolidayId;
-      
-        this.doctorHolidayService.getByIdDoctorHoliday(model).pipe(
-          finalize(() => {
-            this.loading = false; // ✅ Ensures `loading` is reset when the API call completes
-          })
-        )
-        .subscribe(
-          (result: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-            if (result) {
-              this.DoctorHolidayForm.patchValue(result.data);
-                
-            }
-          },
-          (error: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-            showErrorMessage(ResultMessages.serverError);
-          }
-        );
-      }
-      AddEdit(){
-        this.loading = true;
-        this.handleDateSelection('fromDate');
-        this.handleDateSelection('toDate');
-        let model = Object.assign({}, this.DoctorHolidayForm.getRawValue());
-        // }
-        if (this.data.doctorHolidayId)
-          model.doctorHolidayId = this.data.doctorHolidayId
-          this.doctorHolidayService.addEditDoctorHoliday(model).subscribe((data: any) => {
-          if(data.success)
-                     {
-                       showSuccessMessage(data.message);
-                       this.dialogref.close(true);
-                     }
-                     else{
-                       showErrorMessage(data.message);
-                       this.loading = true;
-                     }
-        });
-      }
+export class AddEditDoctorHolidaysComponent implements OnInit {
+  private readonly service = inject(DoctorHolidayService);
+  private readonly lookUp = inject(LookUpService);
+  private readonly session = inject(SessionService);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly dialogRef = inject(MatDialogRef<AddEditDoctorHolidaysComponent>);
+  protected readonly data = inject<AddEditDoctorHolidayData>(MAT_DIALOG_DATA);
 
-      handleDateSelection(fieldName: 'fromDate' | 'toDate') {
-        const control = this.DoctorHolidayForm.get(fieldName);
-        if (!control) return;
-      
-        const value = control.value;
-      
-        if (!value) {
-          this.DoctorHolidayForm.patchValue({ [fieldName]: null });
-          return;
-        }
-      
-        const selectedDate = new Date(value);
-        if (isNaN(selectedDate.getTime())) {
-          this.DoctorHolidayForm.patchValue({ [fieldName]: null });
-          return;
-        }
-      
-        const maxDate = new Date(this.maxDate);
-        
-        // Restrict date to not exceed maxDate
-        if (selectedDate > maxDate) {
-          this.DoctorHolidayForm.patchValue({ [fieldName]: this.maxDate });
-          return;
-        }
-      
-        selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
-        const iso = selectedDate.toISOString();
-      
-        this.DoctorHolidayForm.patchValue({ [fieldName]: iso });
-      }
-     //Its Close The DialogRef Modal
-   closeClick() {
-    this.dialogref.close();
+  readonly validationMessages = Messages.validation_messages;
+  readonly minDate = new Date();
+  readonly maxDate = new Date(new Date().setFullYear(new Date().getFullYear() + 1));
+
+  /** Only these roles may pick any doctor; everybody else gets the doctor field locked to their own id. */
+  readonly doctorPickerRoles: string[] = [ROLES.Admin, ROLES.SuperAdmin];
+  readonly currentUserRoles: string[] = this.session.read().roles;
+  readonly loggedInDoctorId: string = this.session.read().id;
+
+  readonly DoctorHolidayForm = this.fb.group({
+    doctorId: this.fb.control<string | null>(null, Validators.required),
+    fromDate: this.fb.control<Date | string>('', [NoWhitespaceValidator, Validators.required]),
+    toDate: this.fb.control<Date | string>('', [NoWhitespaceValidator, Validators.required]),
+    reason: [
+      '',
+      [NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.minLength(4), Validators.maxLength(150)],
+    ],
+  });
+
+  readonly doctorList = signal<IdoctorDto[]>([]);
+  private readonly status = toSignal(this.DoctorHolidayForm.statusChanges, { initialValue: this.DoctorHolidayForm.status });
+  readonly formInvalid = computed(() => this.status() === 'INVALID');
+
+  private readonly pending = signal(0);
+  readonly loading = computed(() => this.pending() > 0);
+
+  ngOnInit(): void {
+    this.getAllDoctors();
+    if (this.data.doctorHolidayId) {
+      this.getDoctorHoliday(this.data.doctorHolidayId);
+    }
   }
 
+  getAllDoctors(): void {
+    this.begin();
+    this.lookUp
+      .getAllDoctors()
+      .pipe(finalize(() => this.end()))
+      .subscribe((doctors) => this.doctorList.set(doctors));
+  }
+
+  private getDoctorHoliday(doctorHolidayId: string): void {
+    this.begin();
+    this.service
+      .getByIdDoctorHoliday({ doctorHolidayId })
+      .pipe(finalize(() => this.end()))
+      .subscribe({
+        next: (result) => {
+          if (result.success && result.data) {
+            const { doctorId, fromDate, toDate, reason } = result.data;
+            this.DoctorHolidayForm.patchValue({ doctorId, fromDate, toDate, reason });
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
+
+  AddEdit(): void {
+    if (this.DoctorHolidayForm.invalid) return;
+    this.handleDateSelection('fromDate');
+    this.handleDateSelection('toDate');
+    const raw = this.DoctorHolidayForm.getRawValue();
+    this.begin();
+    this.service
+      .addEditDoctorHoliday({
+        ...(this.data.doctorHolidayId ? { doctorHolidayId: this.data.doctorHolidayId } : {}),
+        doctorId: raw.doctorId ?? '',
+        fromDate: this.asIso(raw.fromDate),
+        toDate: this.asIso(raw.toDate),
+        reason: raw.reason,
+      })
+      .pipe(finalize(() => this.end()))
+      .subscribe((response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
+        }
+      });
+  }
+
+  /** Turns a picked date into a UTC ISO string that keeps the local calendar day, clamped to `maxDate`. */
+  handleDateSelection(fieldName: 'fromDate' | 'toDate'): void {
+    const control = this.DoctorHolidayForm.controls[fieldName];
+    const value = control.value;
+    if (!value) {
+      control.setValue('');
+      return;
+    }
+
+    const selectedDate = new Date(value);
+    if (isNaN(selectedDate.getTime())) {
+      control.setValue('');
+      return;
+    }
+    if (selectedDate > this.maxDate) {
+      control.setValue(this.maxDate);
+      return;
+    }
+
+    selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
+    control.setValue(selectedDate.toISOString());
+  }
+
+  closeClick(): void {
+    this.dialogRef.close();
+  }
+
+  private asIso(value: Date | string): string {
+    return value instanceof Date ? value.toISOString() : value;
+  }
+
+  private begin(): void {
+    this.pending.update((n) => n + 1);
+  }
+
+  private end(): void {
+    this.pending.update((n) => n - 1);
+  }
 }
+

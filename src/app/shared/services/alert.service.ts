@@ -1,51 +1,55 @@
-import { Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { ALERT_TYPE } from '../models/alert';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, throwError } from 'rxjs';
+
+import { ALERT_TYPE } from '../models/alert';
+
+/** The error `AlertService.catchError` re-throws. */
+export interface AlertError {
+  code: number;
+  message: string;
+  timestamp: string;
+  originalError: HttpErrorResponse;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class AlertService {
-  constructor(public notification: MatSnackBar) {}
+  readonly notification = inject(MatSnackBar);
 
-  alert(message: string, AlerType: ALERT_TYPE, action?: string) {
+  alert(message: string, alertType: ALERT_TYPE, action?: string): void {
     let style = 'alert-primary';
-    let duration = 3000;
 
-    if (AlerType === ALERT_TYPE.SUCCESS) {
+    if (alertType === ALERT_TYPE.SUCCESS) {
       style = 'alert-success';
-    } else if (AlerType === ALERT_TYPE.ERROR) {
+    } else if (alertType === ALERT_TYPE.ERROR) {
       style = 'alert-danger';
-    } else if (AlerType === ALERT_TYPE.WARNING) {
+    } else if (alertType === ALERT_TYPE.WARNING) {
       style = 'alert-warning';
     }
 
-    const snackBarRef = this.notification.open(message, action ?? 'Close', {
-      duration: duration,
+    this.notification.open(message, action ?? 'Close', {
+      duration: 3000,
       panelClass: ['alert', style],
       verticalPosition: 'top',
     });
   }
 
   catchError(error: HttpErrorResponse, msg?: string): Observable<never> {
-    let errorMessage = {
-      code: 100,
-      message: 'An unknown error occurred!',
-    };
+    const details =
+      error.error instanceof ErrorEvent
+        ? { code: 100, message: error.error.message }
+        : { code: error.status, message: error.message };
 
-    if (error.error instanceof ErrorEvent) {
-      errorMessage = { code: 100, message: error.error.message };
-    } else {
-      errorMessage = { code: error.status, message: error.message };
-    }
-
-    return throwError(() => ({
-      code: errorMessage.code,
-      message: msg ?? errorMessage.message,
-      timestamp: new Date().toISOString(),
-      originalError: error,
-    }));
+    return throwError(
+      (): AlertError => ({
+        code: details.code,
+        message: msg ?? details.message,
+        timestamp: new Date().toISOString(),
+        originalError: error,
+      }),
+    );
   }
 }
