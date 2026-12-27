@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Input,
   ViewEncapsulation,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,7 +13,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from 'src/app/material.module';
 import { Route, Router, RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { PatientReportsByDoctorComponent } from 'src/app/auth/patient-reports-by-doctor/patient-reports-by-doctor.component';
@@ -51,18 +52,17 @@ interface loginUserDetail {
 }
 
 @Component({
-  selector: 'app-header',
-  standalone: true,
-  imports: [
+    selector: 'app-header',
+    imports: [
     RouterModule,
-    CommonModule,
     NgScrollbarModule,
     TablerIconsModule,
     MaterialModule,
     TranslateModule
-  ],
-  templateUrl: './header.component.html',
-  encapsulation: ViewEncapsulation.None,
+],
+    templateUrl: './header.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    encapsulation: ViewEncapsulation.None
 })
 export class HeaderComponent {
   @Input() showToggle = true;
@@ -329,10 +329,10 @@ export class HeaderComponent {
 }
 
 @Component({
-  selector: 'search-dialog',
-  standalone: true,
-  imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
-  templateUrl: 'search-dialog.component.html',
+    selector: 'search-dialog',
+    imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: 'search-dialog.component.html'
 })
 export class AppSearchDialogComponent {
   searchText: string = '';

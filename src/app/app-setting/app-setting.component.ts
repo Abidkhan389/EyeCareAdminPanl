@@ -1,11 +1,13 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
-  selector: 'app-app-setting',
-  templateUrl: './app-setting.component.html',
-  styleUrl: './app-setting.component.scss'
+    selector: 'app-app-setting',
+    templateUrl: './app-setting.component.html',
+    styleUrl: './app-setting.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AppSettingComponent {
   title = new BehaviorSubject<string>('AppSetting');

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ClassRoomStudentManagementService } from '../services/class-room-student-management.service';
 import {
   FormArray,
@@ -14,9 +14,11 @@ import { RepoResponse } from '../../apiTypes/RepoResponse';
 import { studentList } from '../../apiTypes/IStudentList';
 
 @Component({
-  selector: 'app-class-room-student-management',
-  templateUrl: './class-room-student-management.component.html',
-  styleUrl: './class-room-student-management.component.scss',
+    selector: 'app-class-room-student-management',
+    templateUrl: './class-room-student-management.component.html',
+    styleUrl: './class-room-student-management.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ClassRoomStudentManagementComponent {
   ClassRoomStudentManagementForm!: FormGroup;

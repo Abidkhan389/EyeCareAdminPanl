@@ -1,6 +1,6 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort, Sort } from '@angular/material/sort';
@@ -27,11 +27,11 @@ import jsPDF from 'jspdf';
 
 import html2canvas from 'html2canvas';
 @Component({
-  selector: 'app-patientcheckup-description',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './patientcheckup-description.component.html',
-  styleUrl: './patientcheckup-description.component.scss'
+    selector: 'app-patientcheckup-description',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './patientcheckup-description.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './patientcheckup-description.component.scss'
 })
 export class PatientcheckupDescriptionComponent {
  form: FormGroup;

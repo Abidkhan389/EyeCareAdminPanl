@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject,ElementRef,ViewChild, CUSTOM_ELEMENTS_SCHEMA  } from '@angular/core';
+import { Component, Inject, ElementRef, ViewChild, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -21,11 +21,11 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 
 
 @Component({
-  selector: 'app-add-edit-patient-appointment',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './add-edit-patient-appointment.component.html',
-  styleUrl: './add-edit-patient-appointment.component.scss'
+    selector: 'app-add-edit-patient-appointment',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './add-edit-patient-appointment.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './add-edit-patient-appointment.component.scss'
 })
 export class AddEditPatientAppointmentComponent {
   @ViewChild('scrollContainer', { static: false }) scrollContainer!: ElementRef;

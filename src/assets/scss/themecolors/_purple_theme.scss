@@ -68,12 +68,12 @@ $darkpurpletheme: mat.m2-define-dark-theme(
 );
 
 .mdc-list-item:hover::before {
-  --mdc-list-list-item-hover-state-layer-color: #763ebd;
-  --mdc-list-list-item-focus-state-layer-color:#763ebd;
+  --mat-list-list-item-hover-state-layer-color: #763ebd;
+  --mat-list-list-item-focus-state-layer-color:#763ebd;
 }
 
 .mat-mdc-tooltip {
-  --mdc-plain-tooltip-container-color: #763ebd;
+  --mat-tooltip-container-color: #763ebd;
 }
 
 .bg-primary,

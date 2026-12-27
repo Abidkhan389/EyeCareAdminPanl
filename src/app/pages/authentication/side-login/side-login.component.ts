@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CoreService } from 'src/app/services/core.service';
 import {
   FormGroup,
@@ -23,17 +23,17 @@ import { toDataURL } from 'qrcode';
 type LoginStep = 'credentials' | 'setup' | 'code' | 'recovery-codes';
 
 @Component({
-  selector: 'app-side-login',
-  standalone: true,
-  imports: [
-    RouterModule,
-    MaterialModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatButtonModule,
-    SharedModule,
-  ],
-  templateUrl: './side-login.component.html',
+    selector: 'app-side-login',
+    imports: [
+        RouterModule,
+        MaterialModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MatButtonModule,
+        SharedModule,
+    ],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './side-login.component.html'
 })
 export class AppSideLoginComponent {
   options = this.settings.getOptions();

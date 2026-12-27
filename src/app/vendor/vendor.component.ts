@@ -1,11 +1,13 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
 @Component({
-  selector: 'app-vendor',
-  templateUrl: './vendor.component.html',
-  styleUrl: './vendor.component.scss',
+    selector: 'app-vendor',
+    templateUrl: './vendor.component.html',
+    styleUrl: './vendor.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class VendorComponent {
   title = new BehaviorSubject<string>('Vendors');

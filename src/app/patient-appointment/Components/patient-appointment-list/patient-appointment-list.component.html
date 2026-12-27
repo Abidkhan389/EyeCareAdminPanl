@@ -235,7 +235,7 @@
 
             <ng-container matColumnDef="AppointmentTime">
                 <th mat-header-cell *matHeaderCellDef> Appointment Time </th>
-                <td mat-cell *matCellDef="let patient"> {{ patient?.appointmentTime | date: 'yyyy-MM-dd' }} </td>
+                <td mat-cell *matCellDef="let patient"> {{ $safeNavigationMigration(patient?.appointmentTime) | date: 'yyyy-MM-dd' }} </td>
             </ng-container>
 
             <!-- Header Row -->

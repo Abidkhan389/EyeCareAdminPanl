@@ -1,5 +1,5 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Vendor } from '../../../apiTypes/vendor';
 import { MatTableDataSource } from '@angular/material/table';
@@ -10,9 +10,11 @@ import Swal from 'sweetalert2';
 import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
-  selector: 'app-vendor-list',
-  templateUrl: './vendor-list.component.html',
-  styleUrl: './vendor-list.component.scss',
+    selector: 'app-vendor-list',
+    templateUrl: './vendor-list.component.html',
+    styleUrl: './vendor-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class VendorListComponent implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;

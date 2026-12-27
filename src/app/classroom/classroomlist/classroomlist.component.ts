@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 //import { ConfirmationService } from '../shared/services/confirmation.service';
 import { SelectionModel } from '@angular/cdk/collections';
@@ -15,9 +15,11 @@ import { ClassRoomManagementService } from '../services/class-room-management.se
 import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
-  selector: 'app-classroomlist',
-  templateUrl: './classroomlist.component.html',
-  styleUrl: './classroomlist.component.scss',
+    selector: 'app-classroomlist',
+    templateUrl: './classroomlist.component.html',
+    styleUrl: './classroomlist.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ClassroomlistComponent implements OnInit {
   //classrooms: ClassRoom[] = [];

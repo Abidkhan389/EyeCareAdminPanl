@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Messages } from '../../shared/Validators/validation-messages';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,9 +10,11 @@ import { ClassroomService } from '../services/classroom.service';
 import { ClassRoomManagement, FacultySubjectList } from '../../apiTypes/FacultySubjectList';
 
 @Component({
-  selector: 'app-class-room-managegement',
-  templateUrl: './class-room-managegement.component.html',
-  styleUrl: './class-room-managegement.component.scss'
+    selector: 'app-class-room-managegement',
+    templateUrl: './class-room-managegement.component.html',
+    styleUrl: './class-room-managegement.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ClassRoomManagegementComponent {
   ClassRoomManagementForm!: FormGroup;

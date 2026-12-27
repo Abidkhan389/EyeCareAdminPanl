@@ -1,5 +1,5 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { map, Observable, of, Subscription, switchMap, tap } from 'rxjs';
 import { BrandService } from '../shared/services/brand.service';
@@ -11,6 +11,7 @@ import { APP_NAVIGATION } from './models/navigation';
   selector: 'app-main',
   standalone: false,
   templateUrl: './main.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './main.component.scss',
 })
 export class MainComponent implements OnInit, OnDestroy {

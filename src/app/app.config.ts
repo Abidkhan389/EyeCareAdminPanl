@@ -9,6 +9,7 @@ import {
   provideHttpClient,
   withInterceptors,
   withInterceptorsFromDi,
+  withXhr
 } from '@angular/common/http';
 import { routes } from './app.routes';
 import {
@@ -17,7 +18,7 @@ import {
   withInMemoryScrolling,
 } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
@@ -49,8 +50,8 @@ export const appConfig: ApplicationConfig = {
       }),
       withComponentInputBinding()
     ),
-    provideHttpClient(withInterceptors([appHttpInterceptor])),
-    provideClientHydration(),
+    provideHttpClient(withXhr(), withInterceptors([appHttpInterceptor])),
+    provideClientHydration(withNoIncrementalHydration()),
     provideAnimationsAsync(),
     // 👉 ADD THIS LINE FOR GOOGLE OAUTH
     provideOAuthClient(),

@@ -1,5 +1,5 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { NavigationService } from '../../services/navigation.service';
 import { MatMenuTrigger } from '@angular/material/menu';
@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
   selector: 'app-navigation',
   standalone: false,
   templateUrl: './navigation.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navigation.component.scss',
 })
 export class NavigationComponent implements OnInit {

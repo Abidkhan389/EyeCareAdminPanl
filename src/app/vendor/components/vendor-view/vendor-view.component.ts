@@ -1,13 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Vendor } from '../../../apiTypes/vendor';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { VendorServiceService } from '../../services/vendor-service.service';
 
 @Component({
-  selector: 'app-vendor-view',
-  templateUrl: './vendor-view.component.html',
-  styleUrl: './vendor-view.component.scss'
+    selector: 'app-vendor-view',
+    templateUrl: './vendor-view.component.html',
+    styleUrl: './vendor-view.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class VendorViewComponent {
   vendor!: Vendor | undefined;

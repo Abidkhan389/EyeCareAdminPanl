@@ -1,6 +1,6 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -28,11 +28,11 @@ import { DayOfWeek } from 'src/app/_common/_helper/enum';
 import { DayNamePopupComponent } from './day-name-popup/day-name-popup.component';
 
 @Component({
-  selector: 'app-doctor-holidays-list',
-  standalone: true,
-  imports: [MaterialModule,CommonModule,SharedModule],
-  templateUrl: './doctor-holidays-list.component.html',
-  styleUrl: './doctor-holidays-list.component.scss'
+    selector: 'app-doctor-holidays-list',
+    imports: [MaterialModule, CommonModule, SharedModule],
+    templateUrl: './doctor-holidays-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './doctor-holidays-list.component.scss'
 })
 export class DoctorHolidaysListComponent implements OnInit {
   form: FormGroup;

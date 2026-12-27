@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Messages } from '../../../shared/Validators/validation-messages';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,9 +13,11 @@ import { CurrencyCodeService } from 'src/services/currency-code.service';
 import { CountryCode } from 'src/app/apiTypes/countrycode';
 
 @Component({
-  selector: 'app-app-setting-form',
-  templateUrl: './app-setting-form.component.html',
-  styleUrl: './app-setting-form.component.scss'
+    selector: 'app-app-setting-form',
+    templateUrl: './app-setting-form.component.html',
+    styleUrl: './app-setting-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AppSettingFormComponent {
   appSettingForm!: FormGroup;
