@@ -1,54 +1,49 @@
-
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { PatientCheckUpDescriptionService } from '../../Services/patient-check-up-description.service';
-import { finalize } from 'rxjs';
-import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage } from 'src/app/_common/messages';
-
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ActivatedRoute } from '@angular/router';
+import { finalize } from 'rxjs';
+
+import { ResultMessages } from 'src/app/_common/constant';
+import { showErrorMessage } from 'src/app/_common/messages';
+import { PatientCheckupHistory, PrescriptionMedicineView } from '../../models/patient-checkup-description.models';
+import { PatientCheckUpDescriptionService } from '../../Services/patient-check-up-description.service';
+
 @Component({
-    selector: 'app-viewpatientcheckup-description',
-    imports: [MatCardModule, MatProgressSpinnerModule],
-    templateUrl: './viewpatientcheckup-description.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './viewpatientcheckup-description.component.scss'
+  selector: 'app-viewpatientcheckup-description',
+  imports: [MatCardModule, MatProgressSpinnerModule],
+  templateUrl: './viewpatientcheckup-description.component.html',
+  styleUrl: './viewpatientcheckup-description.component.scss',
 })
 export class ViewpatientcheckupDescriptionComponent {
-loading:boolean= true;
-  patientAppointmentCheckUpDescription:any
-  
-constructor(
-    private route: ActivatedRoute,
-    private patientCheckUpDescriptionService: PatientCheckUpDescriptionService,
-  ) {
-    
-  }
-  ngOnInit(): void {
-    this.route.params.subscribe((params) => {
-      const id = params['id']; // Get employee ID from the route
-      this.GetPatiencheckupDescription(id);
+  private readonly route = inject(ActivatedRoute);
+  private readonly patientCheckUpDescriptionService = inject(PatientCheckUpDescriptionService);
+
+  readonly loading = signal(true);
+  readonly patientAppointmentCheckUpDescription = signal<PatientCheckupHistory | null>(null);
+  readonly medicines = computed<PrescriptionMedicineView[]>(
+    () => this.patientAppointmentCheckUpDescription()?.medicine ?? [],
+  );
+
+  constructor() {
+    this.route.params.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((params) => {
+      this.GetPatiencheckupDescription(params['id']);
     });
   }
-  GetPatiencheckupDescription(id: any) {
-     this.loading = true;
-     let model = Object.assign({});
-     model.id = id
-     this.patientCheckUpDescriptionService.GetPatientDescriptionByIdForShowHistroy(model).pipe(
-       finalize(() => {
-         this.loading = false;
-       }))
-       .subscribe(result => {
-         if (result) {
-          this.patientAppointmentCheckUpDescription= result.data; 
-         }
-       },
-         error => {
-           showErrorMessage(ResultMessages.serverError);
-         });
- 
-   }
 
+  GetPatiencheckupDescription(id: string) {
+    this.loading.set(true);
+    this.patientCheckUpDescriptionService
+      .getPatientDescriptionByIdForShowHistory(id)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (result) {
+            this.patientAppointmentCheckUpDescription.set(result.data);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
 }

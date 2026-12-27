@@ -1,392 +1,341 @@
 import { NgClass } from '@angular/common';
-import { Component, Inject, ElementRef, ViewChild, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Messages } from 'src/app/shared/Validators/validation-messages';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { finalize } from 'rxjs';
+
 import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { DayOfWeek, Gendertype, MaterialType } from 'src/app/_common/_helper/enum';
-import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { Patterns } from 'src/app/shared/Validators/patterns';
-import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { showErrorMessage, showInfoMessage, showSuccessMessage } from 'src/app/_common/messages';
+import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
 import { ResultMessages } from 'src/app/_common/constant';
-import { finalize } from 'rxjs';
+import { showErrorMessage, showInfoMessage } from 'src/app/_common/messages';
 import { DoctorHolidayService } from 'src/app/doctor-holiday-management/Services/doctor-holiday.service';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-// import { IDoctorHoliday } from '../../../../interfaces/IDoctorHoliday';
+import { Patterns } from 'src/app/shared/Validators/patterns';
+import { Messages } from 'src/app/shared/Validators/validation-messages';
+import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
+import {
+  AddEditPatientAppointmentDialogData,
+  PatientAppointmentDetail,
+  SavePatientAppointmentRequest,
+} from '../../../models/patient-appointment.models';
+import { PatientAppointmentService } from '../../../Services/patient-appointment.service';
 
+/** The part of a doctor-holiday answer this dialog reads. */
+interface HolidayRange {
+  fromDate: string;
+  toDate: string;
+}
 
 @Component({
-    selector: 'app-add-edit-patient-appointment',
-    imports: [
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatIconModule,
-        MatButtonModule,
-        MatDatepickerModule,
-        MatProgressSpinnerModule,
-        ReactiveFormsModule,
-        NgClass,
-    ],
-    templateUrl: './add-edit-patient-appointment.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './add-edit-patient-appointment.component.scss'
+  selector: 'app-add-edit-patient-appointment',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    NgClass,
+  ],
+  templateUrl: './add-edit-patient-appointment.component.html',
+  styleUrl: './add-edit-patient-appointment.component.scss',
 })
-export class AddEditPatientAppointmentComponent {
-  @ViewChild('scrollContainer', { static: false }) scrollContainer!: ElementRef;
-  isreadOnly: boolean = false;
-  PatientForm: FormGroup;
-  loading: any;
-  validationMessages = Messages.validation_messages;
-  PatientList: any;
-  DoctorList: any;
-  hide = true;
-  bloodTypes: string[] = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-','Others'];
-  genderType: { id: string; name: string }[] = [];
-  materialType: { id: string; name: string }[] = [];
-  weekDays: { id: number; name: string }[] = [];
-  doctorAvailibalTimeSlotsDoctorAndDayId:any;
-   // Configuration options
-   showSpinners = true; // Show spinners for hours, minutes, and seconds
-   showSeconds = true; // Show seconds
-   stepHour = 1; // Step value for hours
-   stepMinute = 1; // Step value for minutes
-   stepSecond = 1; // Step value for seconds
-   touchUi = false; // Use touch-friendly UI
-   color = 'primary'; // Color of the datetime picker
-   enableMeridian = true; // Enable AM/PM selection
-   minDate: Date = new Date(); // Today's date
-   maxDate: Date = new Date(new Date().setMonth(new Date().getMonth() + 1)); // Next 1 month limit
-   selectedDoctorId:any;
- 
-   doctorAvailibalTimeSlots: string[] = []; // API se fetched data aayega
-   selectedSlot: string = '';
-   paginatedSlots: string[] = []; // Jo slots currently show honge
-   currentPage: number = 0; // Kis page par hain
-   slotsPerPage: number = 8; // Kitne slots aik dafa dikhane hain
-   selectedDate: string = ''; // To store selected date
-   selectedTime: string = ''; // To store selected time
-   patientCheckUpDayId :any;
-   doctorSelected:any;
-   doctorFeeList:any;
-   selectedFee: number | null = null;
-   doctorHolidaysDates: { from: Date; to: Date }[] = [];
-  constructor(public patientAppointmentService: PatientAppointmentService,private doctorHolidayService:DoctorHolidayService ,private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditPatientAppointmentComponent>,
-    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any) {
-     
-    this.weekDays = Helpers.enumToArray(DayOfWeek) as { id: number; name: string }[];
-    this.genderType =Helpers.enumStringToArray(Gendertype) as { id: string; name: string }[];
-    this.materialType = Helpers.enumStringToArray(MaterialType) as { id: string; name: string }[];
+export class AddEditPatientAppointmentComponent implements OnInit {
+  private readonly patientAppointmentService = inject(PatientAppointmentService);
+  private readonly doctorHolidayService = inject(DoctorHolidayService);
+  private readonly dialogRef = inject(MatDialogRef<AddEditPatientAppointmentComponent>);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly data = inject<AddEditPatientAppointmentDialogData>(MAT_DIALOG_DATA);
+
+  readonly validationMessages = Messages.validation_messages;
+  readonly bloodTypes: string[] = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-', 'Others'];
+  readonly genderType = Helpers.enumStringToArray(Gendertype);
+  readonly materialType = Helpers.enumStringToArray(MaterialType);
+  readonly weekDays = Helpers.enumToArray(DayOfWeek) as { id: number; name: string }[];
+  readonly minDate = new Date();
+  /** Next month is the furthest day an appointment can be booked. */
+  readonly maxDate = new Date(new Date().setMonth(new Date().getMonth() + 1));
+  readonly slotsPerPage = 8;
+
+  readonly loading = signal(false);
+  readonly DoctorList = signal<IdoctorDto[]>([]);
+  readonly doctorAvailibalTimeSlots = signal<string[]>([]);
+  readonly paginatedSlots = signal<string[]>([]);
+  readonly currentPage = signal(0);
+  readonly selectedSlot = signal('');
+  readonly selectedFee = signal<number | null>(null);
+  readonly doctorHolidaysDates = signal<{ from: Date; to: Date }[]>([]);
+
+  readonly PatientForm = this.fb.group({
+    firstName: this.fb.control('', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(30), Validators.minLength(3)])),
+    lastName: this.fb.control('', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(30), Validators.minLength(3)])),
+    gender: this.fb.control<string | null>(null, Validators.required),
+    doctorId: this.fb.control<string | null>(null, Validators.required),
+    doctorFee: this.fb.control<number | null>(null, Validators.required),
+    age: this.fb.control<number | string>('', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.Num), Validators.minLength(1), Validators.maxLength(3)])),
+    appoitmentDate: this.fb.control<Date | string>('', Validators.compose([NoWhitespaceValidator, Validators.required])),
+    timeSlot: this.fb.control<string | null>('', Validators.compose([NoWhitespaceValidator, Validators.required])),
+    phoneNumber: this.fb.control('', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.Num), Validators.minLength(11), Validators.maxLength(11)])),
+    cnic: this.fb.control('', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.CnicPattern), Validators.minLength(15), Validators.maxLength(15)])),
+    city: this.fb.control('', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(50), Validators.minLength(3)])),
+    bloodType: this.fb.control<string | null>(null),
+    maritalStatus: this.fb.control<string | null>(null),
+  });
+
+  /** The form's status as a signal, so the OnPush template sees changes made by async code. */
+  readonly formStatus = signal(this.PatientForm.status);
+
+  private selectedDoctorId: string | null = null;
+  /** Weekday number (0 = Sunday) of the appointment date; sent as `patientCheckUpDayId`. */
+  private patientCheckUpDayId: number | null = null;
+
+  constructor() {
+    this.PatientForm.statusChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((status) => this.formStatus.set(status));
   }
+
   ngOnInit(): void {
     if (this.data.patientId) {
-      this.GetPatient()
+      this.GetPatient();
     }
-    
-   
-    this.validateform();
     this.GetAllDoctors();
-
   }
-  
-  validateform() {
-    // const now = new Date();
-    // const hours = now.getHours().toString().padStart(2, '0'); 
-    // const minutes = now.getMinutes().toString().padStart(2, '0'); 
-    // const currentTime = `${hours}:${minutes}`;
-      this.PatientForm = this.fb.group({
-        firstName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(30),Validators.minLength(3)])],
-        lastName: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(30),Validators.minLength(3)])],
-        gender: [null, Validators.required],
-        doctorId : [null, Validators.required],
-        doctorFee : [null, Validators.required],
-        age: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.Num), Validators.minLength(1), Validators.maxLength(3)])],
-        appoitmentDate:  ['', Validators.compose([NoWhitespaceValidator, Validators.required])],
-        timeSlot:['', Validators.compose([NoWhitespaceValidator, Validators.required])],
-        phoneNumber: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.Num), Validators.minLength(11), Validators.maxLength(11)])],
-        cnic: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.CnicPattern), Validators.minLength(15), Validators.maxLength(15)])],
-        city: ['', Validators.compose([NoWhitespaceValidator, Validators.required, Validators.pattern(Patterns.titleRegex), Validators.maxLength(50),Validators.minLength(3)])],
-        bloodType: [null],
-        maritalStatus: [null],
+
+  GetPatient() {
+    this.loading.set(true);
+    this.patientAppointmentService
+      .getPatientAppointmentById(this.data.patientId ?? '')
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (result) {
+            this.fillForm(result.data);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
       });
   }
-  GetPatient(){
-    this.loading = true;
-    let model = Object.assign({});
-    model.id = this.data.patientId;
-    this.patientAppointmentService.getPatientAppointmentById(model).pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.doctorAvailibalTimeSlots = result.data.vM_DoctorTimeSlotsPerDay?.doctorSlots?.map((slot: { doctorTime: any; }) => slot.doctorTime) ?? [];
 
-          this.doctorAvailibalTimeSlotsDoctorAndDayId = result.data.vM_DoctorTimeSlotsPerDay ?? null;
-          
-         
-          this.updatePaginatedSlots(); 
-          this.selectedDoctorId=result.data.doctorId
-          this.patientCheckUpDayId= result.data.patientCheckUpDayId
-          this.selectSlot(result.data?.TimeSlot) 
-          this.PatientForm.patchValue(result.data);
-          this.updatePaginatedSlots();
-        }
-      },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
+  GetAllDoctors() {
+    this.loading.set(true);
+    this.patientAppointmentService
+      .getAllDoctors()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (result) {
+            this.DoctorList.set(result.data ?? []);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
   }
-  GetAllDoctors(){
-    this.loading = true;
-    this.patientAppointmentService.getAllDoctors().pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.DoctorList = result.data;
-        }
-      },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
-  }
-  onDoctorSelect(doctorId: number) {
+
+  onDoctorSelect(doctorId: string) {
     this.selectedDoctorId = doctorId;
-    this.doctorAvailibalTimeSlots = [];
-    this.paginatedSlots = [];
+    this.doctorAvailibalTimeSlots.set([]);
+    this.paginatedSlots.set([]);
 
-    // ✅ Clear the form control value if needed
-    this.PatientForm.get('timeSlot')?.setValue(null); 
-    // ✅ Mark form control as untouched (if necessary)
-    this.PatientForm.get('timeSlot')?.markAsUntouched();
+    this.PatientForm.controls.timeSlot.setValue(null);
+    this.PatientForm.controls.timeSlot.markAsUntouched();
 
-    // ✅ Fetch holidays
-    this.GetSelectedDoctorHolidays(doctorId.toString());
+    this.GetSelectedDoctorHolidays(doctorId);
 
-    const selectedDoctor = this.DoctorList.find((doc: any) => doc.id === doctorId);
-    this.selectedFee = selectedDoctor?.fee ? selectedDoctor.fee : 0;
-    this.PatientForm.get('doctorFee')?.setValue(this.selectedFee);
-        this.updatePaginatedSlots();
-}
+    const selectedDoctor = this.DoctorList().find((doc) => doc.id === doctorId);
+    this.selectedFee.set(selectedDoctor?.fee ? selectedDoctor.fee : 0);
+    this.PatientForm.controls.doctorFee.setValue(this.selectedFee());
+    this.updatePaginatedSlots();
+  }
 
-  GetSelectedDoctorHolidays(doctorId:any){
-    this.loading = true;
-    let model = { DoctorId: String(doctorId) }; 
-    this.doctorHolidayService.getDoctorHolidayByDoctorIdForPatientAppointment(model).pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.doctorHolidaysDates = result.data.map((h:any) => ({
-            from:new Date(h.fromDate),
-            to:new Date(h.toDate)
-          }));
-          console.log("Mapped Holidays:", this.doctorHolidaysDates);
+  GetSelectedDoctorHolidays(doctorId: string) {
+    this.loading.set(true);
+    this.doctorHolidayService
+      .getDoctorHolidayByDoctorIdForPatientAppointment({ DoctorId: String(doctorId) })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result: { data: HolidayRange[] } | false) => {
+          if (result) {
+            this.doctorHolidaysDates.set(
+              result.data.map((holiday) => ({ from: new Date(holiday.fromDate), to: new Date(holiday.toDate) })),
+            );
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
+
+  /** Saves the appointment (the server's message is shown by the service) and closes the dialog on success. */
+  AddEdit() {
+    if (this.PatientForm.invalid) {
+      this.PatientForm.markAllAsTouched();
+      return;
+    }
+    this.loading.set(true);
+    const raw = this.PatientForm.getRawValue();
+    const request: SavePatientAppointmentRequest = {
+      ...raw,
+      appoitmentDate: this.toLocalIsoString(raw.appoitmentDate),
+      patientCheckUpDayId: this.patientCheckUpDayId,
+    };
+    if (this.data.patientId) {
+      request.patientId = this.data.patientId;
+    }
+
+    this.patientAppointmentService.addEditPatientAppointment(request).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
+        } else {
+          this.loading.set(false);
         }
       },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
-  }
-  
-  AddEdit(){
-    
-    this.loading = true;
-    this.handleDateTimeSelection();
-    let model = Object.assign({}, this.PatientForm.getRawValue());
-    
-    // let phn=Helpers.appendPhoneNumber(this.UserForm.get("mobileNumber").value)
-    // if(phn){
-    //   model.mobileNumber = phn;
-    // }
-    if (this.data.patientId){
-      model.patientId = this.data.patientId
-      model.patientCheckUpDayId=this.patientCheckUpDayId
-    }
-    else{
-      model.patientCheckUpDayId=this.patientCheckUpDayId?.id
-    }
-      
-    this.patientAppointmentService.addEditpatientAppointment(model).subscribe((data: any) => {
-      if(data.success)
-      {
-        showSuccessMessage(data.message);
-        this.dialogref.close(true);
-      }
-      else{
-        showErrorMessage(data.message);
-        this.loading = false;
-      }
-      
+      error: () => this.loading.set(false),
     });
-
   }
-  handleDateTimeSelection() {
-    if (!this.PatientForm) {
-        console.error("PatientForm is not initialized.");
-        return;
-    }
 
-    const appointmentTimeControl = this.PatientForm.get("appoitmentDate");
-
-    if (!appointmentTimeControl || !appointmentTimeControl.value) {
-        console.error("Appointment time is null or undefined.");
-        return;
-    }
-
-    const userSelectedDate = new Date(appointmentTimeControl.value);
-
-    // Convert the user-selected date to local DateTime
-    userSelectedDate.setMinutes(userSelectedDate.getMinutes() - userSelectedDate.getTimezoneOffset());
-
-    // Format the date as an ISO string
-    const isoDateTimeString = userSelectedDate.toISOString();
-
-    // Now, assign the formatted date to the FormGroup
-    this.PatientForm.patchValue({ appoitmentDate: isoDateTimeString });
-}
-
-  //Its Close The DialogRef Modal
+  /** Its close the dialog */
   closeClick() {
-    this.dialogref.close();
+    this.dialogRef.close();
   }
 
-  fetchAvailableSlots(dayId: any, date: any) {
-    this.loading = true;
-    let model: any = {};
-    model.dayId = dayId;
-    model.doctorId = this.selectedDoctorId;
-    
+  fetchAvailableSlots(dayId: number, date: Date) {
+    this.loading.set(true);
     const userSelectedDate = new Date(date);
     userSelectedDate.setMinutes(userSelectedDate.getMinutes() - userSelectedDate.getTimezoneOffset());
-    model.AppointmentDate = userSelectedDate.toISOString();
-    
-    this.patientAppointmentService.getDoctorAppointmentsSlotsOfDay(model).pipe(
-      finalize(() => {
-        this.loading = false;
+
+    this.patientAppointmentService
+      .getDoctorAppointmentsSlotsOfDay({
+        dayId,
+        doctorId: this.selectedDoctorId ?? '',
+        appointmentDate: userSelectedDate.toISOString(),
       })
-    ).subscribe(result => {
-      if (result.success) {
-        let currentTime = new Date();
-        let isToday = 
-          currentTime.getFullYear() === userSelectedDate.getFullYear() &&
-          currentTime.getMonth() === userSelectedDate.getMonth() &&
-          currentTime.getDate() === userSelectedDate.getDate();
-  
-        this.doctorAvailibalTimeSlots = result.data.doctorSlots.filter((slot: { doctorTime: string }) => {
-          if (!isToday) return true; // If not today, return all slots
-          
-          let timeParts = slot.doctorTime.match(/(\d+):(\d+) (AM|PM)/);
-          if (!timeParts) return false;
-  
-          let hours = parseInt(timeParts[1], 10);
-          let minutes = parseInt(timeParts[2], 10);
-          let isPM = timeParts[3] === "PM";
-  
-          if (isPM && hours !== 12) hours += 12;
-          if (!isPM && hours === 12) hours = 0; // Convert 12 AM to 00
-  
-          let slotTimeInMinutes = hours * 60 + minutes;
-          let currentMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
-          
-          return slotTimeInMinutes >= currentMinutes; // Keep only future slots
-        }).map((slot: { doctorTime: string }) => slot.doctorTime);
-        
-        this.doctorAvailibalTimeSlotsDoctorAndDayId = result.data; 
-        this.updatePaginatedSlots(); 
-      } else {
-        this.paginatedSlots = [];
-        showInfoMessage(result.message);
-      }
-    },
-    error => {
-      showErrorMessage(ResultMessages.serverError);
-    });
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (!result.success) {
+            this.doctorAvailibalTimeSlots.set([]);
+            this.paginatedSlots.set([]);
+            showInfoMessage(result.message);
+            return;
+          }
+          const currentTime = new Date();
+          const isToday =
+            currentTime.getFullYear() === userSelectedDate.getFullYear() &&
+            currentTime.getMonth() === userSelectedDate.getMonth() &&
+            currentTime.getDate() === userSelectedDate.getDate();
+
+          this.doctorAvailibalTimeSlots.set(
+            result.data.doctorSlots
+              .filter((slot) => !isToday || this.isSlotInFuture(slot.doctorTime, currentTime))
+              .map((slot) => slot.doctorTime),
+          );
+          this.updatePaginatedSlots();
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
   }
-  
-  
+
   selectSlot(time: string) {
-    this.selectedSlot = time;
-    this.PatientForm.controls['timeSlot'].setValue(time);
-}
+    this.selectedSlot.set(time);
+    this.PatientForm.controls.timeSlot.setValue(time);
+  }
 
-updatePaginatedSlots() {
-  if (this.doctorAvailibalTimeSlots.length === 0) return; // Agar empty hai to return kar dein
-  const startIndex = this.currentPage * this.slotsPerPage;
-  this.paginatedSlots = this.doctorAvailibalTimeSlots.slice(startIndex, startIndex + this.slotsPerPage);
-}
+  updatePaginatedSlots() {
+    const slots = this.doctorAvailibalTimeSlots();
+    if (slots.length === 0) return;
+    const startIndex = this.currentPage() * this.slotsPerPage;
+    this.paginatedSlots.set(slots.slice(startIndex, startIndex + this.slotsPerPage));
+  }
 
-scrollLeft() {
-    if (this.currentPage > 0) {
-        this.currentPage--;
-        this.updatePaginatedSlots();
+  scrollLeft() {
+    if (this.currentPage() > 0) {
+      this.currentPage.update((page) => page - 1);
+      this.updatePaginatedSlots();
     }
-}
+  }
 
-scrollRight() {
-    if ((this.currentPage + 1) * this.slotsPerPage < this.doctorAvailibalTimeSlots.length) {
-        this.currentPage++;
-        this.updatePaginatedSlots();
+  scrollRight() {
+    if ((this.currentPage() + 1) * this.slotsPerPage < this.doctorAvailibalTimeSlots().length) {
+      this.currentPage.update((page) => page + 1);
+      this.updatePaginatedSlots();
     }
-}
-formatCNIC(event: any) {
-  let value = event.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-  if (value.length > 5) value = value.slice(0, 5) + '-' + value.slice(5);
-  if (value.length > 13) value = value.slice(0, 13) + '-' + value.slice(13);
-  this.PatientForm.controls['cnic'].setValue(value, { emitEvent: false });
-}
+  }
 
-// onDoctorChange(doctorId: any) {
-//   if (doctorId) {
-//     this.selectedDoctorId = doctorId;
-//     this.patientAppointmentService.getDoctorFeeByDocotorId(doctorId).pipe(
-//       finalize(() => {
-//         this.loading = false;
-//       }))
-//       .subscribe(result => {
-//         if (result.success) {
-//          this.doctorSelected=true;
-//          this.PatientForm.get('doctorFee')?.setValue(result.data);
-//           this.updatePaginatedSlots(); 
-//         } 
-//         else{
-//           this.paginatedSlots = [];
-//           showErrorMessage(ResultMessages.noSlotsFound);
-//         }
-//       },
-//         error => {
-//           showErrorMessage(ResultMessages.serverError);
-//         });
-//   }
-// }
+  /** Shows the CNIC as XXXXX-XXXXXXX-X while the user types digits. */
+  formatCNIC(event: Event) {
+    let value = (event.target as HTMLInputElement).value.replace(/\D/g, '');
+    if (value.length > 5) value = value.slice(0, 5) + '-' + value.slice(5);
+    if (value.length > 13) value = value.slice(0, 13) + '-' + value.slice(13);
+    this.PatientForm.controls.cnic.setValue(value, { emitEvent: false });
+    this.formStatus.set(this.PatientForm.status);
+  }
 
-onDateChange(selectedDate: any) {
-  if (selectedDate) {
-  
+  onDateChange(selectedDate: Date | null) {
+    if (!selectedDate) return;
     const date = new Date(selectedDate);
     const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
-    this.patientCheckUpDayId = this.weekDays.find(day => day.name.toLocaleLowerCase() === dayName.toLocaleLowerCase());
+    const day = this.weekDays.find((weekDay) => weekDay.name.toLocaleLowerCase() === dayName.toLocaleLowerCase());
+    this.patientCheckUpDayId = day?.id ?? null;
 
-   if((this.patientCheckUpDayId?.id ?? 0) !== null && this.selectedDoctorId)
-   {
-    this.fetchAvailableSlots(this.patientCheckUpDayId?.id, date);
-   }
-    
-  } 
-}
+    if (day && this.selectedDoctorId) {
+      this.fetchAvailableSlots(day.id, date);
+    }
+  }
 
+  private fillForm(detail: PatientAppointmentDetail) {
+    this.doctorAvailibalTimeSlots.set(detail.vM_DoctorTimeSlotsPerDay?.doctorSlots?.map((slot) => slot.doctorTime) ?? []);
+    this.updatePaginatedSlots();
+    this.selectedDoctorId = detail.doctorId;
+    this.patientCheckUpDayId = detail.patientCheckUpDayId;
+    this.selectSlot(detail.timeSlot);
+    this.PatientForm.patchValue({
+      firstName: detail.firstName,
+      lastName: detail.lastName,
+      gender: detail.gender,
+      doctorId: detail.doctorId,
+      doctorFee: detail.doctorFee,
+      age: detail.age,
+      appoitmentDate: detail.appoitmentDate,
+      timeSlot: detail.timeSlot,
+      phoneNumber: detail.phoneNumber,
+      cnic: detail.cnic,
+      city: detail.city,
+      bloodType: detail.bloodType,
+      maritalStatus: detail.maritalStatus,
+    });
+    this.formStatus.set(this.PatientForm.status);
+  }
 
+  /** "09:30 AM" is still ahead of `now` (the same-day slot filter). */
+  private isSlotInFuture(doctorTime: string, now: Date): boolean {
+    const timeParts = doctorTime.match(/(\d+):(\d+) (AM|PM)/);
+    if (!timeParts) return false;
 
+    let hours = parseInt(timeParts[1], 10);
+    const minutes = parseInt(timeParts[2], 10);
+    const isPM = timeParts[3] === 'PM';
+    if (isPM && hours !== 12) hours += 12;
+    if (!isPM && hours === 12) hours = 0; // 12 AM is 00:xx
+
+    return hours * 60 + minutes >= now.getHours() * 60 + now.getMinutes();
+  }
+
+  /** The chosen date as an ISO date-time in local time (the API stores the picked day). */
+  private toLocalIsoString(value: Date | string): string {
+    const date = new Date(value);
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+    return date.toISOString();
+  }
 }
