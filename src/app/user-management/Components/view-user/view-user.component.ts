@@ -1,63 +1,52 @@
-
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
+
+import { ResultMessages } from '../../../_common/constant';
+import { showErrorMessage } from '../../../_common/messages';
+import { ROLES } from '../../../shared/models/ROLES';
+import { UserDetail } from '../../models/user.models';
 import { UserManagementService } from '../../Services/user-management.service';
-import { finalize } from 'rxjs';
-import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage } from 'src/app/_common/messages';
-import { ROLES } from 'src/app/shared/models/ROLES';
 
 @Component({
-    selector: 'app-view-user',
-    imports: [MaterialModule, SharedModule],
-    templateUrl: './view-user.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './view-user.component.scss'
+  selector: 'app-view-user',
+  imports: [MatCardModule, MatSlideToggleModule, MatProgressSpinnerModule],
+  templateUrl: './view-user.component.html',
+  styleUrl: './view-user.component.scss',
 })
-export class ViewUserComponent {
-  isDoctor=false;
-loading:boolean= true;
-  userForView:any
-  
-constructor(
-    private route: ActivatedRoute,
-    private userManagementService:UserManagementService,
-  ) {
-    
-  }
+export class ViewUserComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly userManagementService = inject(UserManagementService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly isDoctor = signal(false);
+  readonly loading = signal(true);
+  readonly userForView = signal<UserDetail | null>(null);
+
   ngOnInit(): void {
-      this.route.params.subscribe((params) => {
-        const id = params['id']; // Get employee ID from the route
-        this.GetUserById(id);
-      });
-    }
-  
-   GetUserById(id:any) {
-       this.loading = true;
-       const model = { id: id }; // ✅ Directly create object
-       this.userManagementService.getUserById(model)
-         .pipe(finalize(() => (this.loading = false))) // ✅ Ensure loading is reset
-         .subscribe({
-           next: (result: any) => { // ✅ Explicitly define type (Consider using an interface)
-             if (result.success) {
-              // ✅ Moved inside `if` block
-               if(result.data.roleName == ROLES.Doctor)
-               {
-                this.isDoctor=true;
-               }
-               this.userForView=result.data;
-     
-             } else {
-               showErrorMessage(result.message);
-             }
-           },
-           error: (error: any) => { // ✅ Explicitly define type
-             console.error("Error fetching user:", error);
-             showErrorMessage(ResultMessages.serverError);
-           }
-         });
-     }
-     
+    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.GetUserById(params['id']);
+    });
+  }
+
+  GetUserById(id: string): void {
+    this.loading.set(true);
+    this.userManagementService.getUserById(id).subscribe({
+      next: (result) => {
+        if (result.success) {
+          this.isDoctor.set(result.data.roleName === ROLES.Doctor);
+          this.userForView.set(result.data);
+        }
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        showErrorMessage(ResultMessages.serverError);
+      },
+    });
+  }
 }
+

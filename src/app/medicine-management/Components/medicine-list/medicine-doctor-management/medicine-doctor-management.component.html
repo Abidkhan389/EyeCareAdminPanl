@@ -1,4 +1,4 @@
-@if (loading) {
+﻿@if (loading()) {
   <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
   </div>
@@ -8,7 +8,7 @@
   <div class="modal-header d-flex justify-content-between align-items-center">
     <mat-card-title>
       {{
-      inEditMode
+      inEditMode()
       ? "Update Doctor Medicine Mapping"
       : "Create Doctor Medicine Mapping"
       }}
@@ -33,7 +33,7 @@
               placeholder="Select Doctor"
               multiple
               >
-              @for (doctor of DoctorList; track doctor) {
+              @for (doctor of doctorList(); track doctor) {
                 <mat-option
                   [value]="doctor.id"
                   >
@@ -51,21 +51,21 @@
         </div>
         <div class="col-xl-2 col-lg-2 col-md-2 col-sm-12 col-12 addButtonMargin">
           <button mat-flat-button type="button" color="primary" (click)="AddDoctos()"
-            [disabled]="!doctorControl.value || doctorControl.value.length === 0">
+            [disabled]="noDoctorPicked()">
             {{ "Add" | translate }}
           </button>
         </div>
       </div>
 
-      @if (arrayDefine) {
+      @if (arrayDefine()) {
         <div class="row mt-4 dynamicRowMargin">
           <div class="dynamic-rows-container w-100">
-            @for (item of doctorIds.controls; track item; let i = $index) {
+            @for (item of doctorRows(); track item; let i = $index) {
               <div
                 class="row py-2 dynamic-row"
                 >
                 <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-12">
-                  {{ getDoctorName($safeNavigationMigration(item.get('doctorId')?.value)) || 'No Doctor Found' }}
+                  {{ getDoctorName(item.controls.doctorId.value) || 'No Doctor Found' }}
                 </div>
                 <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-12">
                   {{ data?.MedicineName || 'No Medicine' }}
@@ -91,8 +91,8 @@
           <i class="fa fa-close"></i> Cancel
         </button>
 
-        <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="MedicinesDoctorForm.invalid">
-          {{ inEditMode ? "Update Doc-Med Map" : "Create Doc-Med Map" }}
+        <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="invalid()">
+          {{ inEditMode() ? "Update Doc-Med Map" : "Create Doc-Med Map" }}
         </button>
       </div>
     </form>

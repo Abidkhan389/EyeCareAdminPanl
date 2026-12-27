@@ -1,24 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { provideAppTesting } from '../../../../testing/app-testing';
+import { LoadingService } from '../../services/loading.service';
 import { LoadingComponent } from './loading.component';
 
 describe('LoadingComponent', () => {
-  let component: LoadingComponent;
   let fixture: ComponentFixture<LoadingComponent>;
+  let loading: LoadingService;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [LoadingComponent],
-      providers: [...provideAppTesting()],
-    }).compileComponents();
-
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [LoadingComponent] });
+    loading = TestBed.inject(LoadingService);
     fixture = TestBed.createComponent(LoadingComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  const overlay = () => (fixture.nativeElement as HTMLElement).querySelector('.spinner-overlay');
+
+  it('shows no spinner while nothing is loading', () => {
+    expect(overlay()).toBeNull();
+  });
+
+  it('shows the spinner when the service says loading and removes it again', () => {
+    loading.show();
+    fixture.detectChanges();
+    expect(overlay()).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.spinner')).not.toBeNull();
+
+    loading.hide();
+    fixture.detectChanges();
+    expect(overlay()).toBeNull();
   });
 });

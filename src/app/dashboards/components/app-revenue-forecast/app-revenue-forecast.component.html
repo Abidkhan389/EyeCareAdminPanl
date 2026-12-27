@@ -39,20 +39,20 @@
 
     <!-- chart -->
     <div class="m-t-16" style="height: 300px">
-      @if (revenueForecastChart) {
+      @if (revenueForecastChart(); as chart) {
       <apx-chart
-        [series]="revenueForecastChart.series"
-        [dataLabels]="revenueForecastChart.dataLabels"
-        [chart]="revenueForecastChart.chart"
-        [legend]="revenueForecastChart.legend"
-        [colors]="revenueForecastChart.colors"
-        [grid]="revenueForecastChart.grid"
-        [fill]="revenueForecastChart.fill"
-        [stroke]="revenueForecastChart.stroke"
-        [tooltip]="revenueForecastChart.tooltip"
-        [markers]="revenueForecastChart.markers"
-        [xaxis]="revenueForecastChart.xaxis"
-        [responsive]="revenueForecastChart.responsive"
+        [series]="chart.series"
+        [dataLabels]="chart.dataLabels"
+        [chart]="chart.chart"
+        [legend]="chart.legend"
+        [colors]="chart.colors"
+        [grid]="chart.grid"
+        [fill]="chart.fill"
+        [stroke]="chart.stroke"
+        [tooltip]="chart.tooltip"
+        [markers]="chart.markers"
+        [xaxis]="chart.xaxis"
+        [responsive]="chart.responsive"
       ></apx-chart>
       }
     </div>

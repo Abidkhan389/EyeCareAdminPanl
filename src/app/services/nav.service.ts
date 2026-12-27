@@ -1,19 +1,18 @@
-import { Injectable } from '@angular/core';
-import { Event, NavigationEnd, Router } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
+/** The URL the router last navigated to, for menus that highlight / expand the active entry. */
 @Injectable({ providedIn: 'root' })
 export class NavService {
-    showClass: any = false;
-    public currentUrl = new BehaviorSubject<any>(undefined);
+  private readonly router = inject(Router);
+  private readonly url = signal<string | undefined>(undefined);
 
-    constructor(private router: Router) {
-        this.router.events.subscribe((event: Event) => {
-            if (event instanceof NavigationEnd) {
-                this.currentUrl.next(event.urlAfterRedirects);
-            }
-        });
-    }
+  readonly currentUrl = this.url.asReadonly();
 
-
+  constructor() {
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => this.url.set(event.urlAfterRedirects));
+  }
 }

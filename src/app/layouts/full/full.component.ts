@@ -1,35 +1,37 @@
-import { BreakpointObserver, MediaMatcher } from '@angular/cdk/layout';
-import { Component, OnInit, ViewChild, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
-import { CoreService } from 'src/app/services/core.service';
-import { AppSettings } from 'src/app/config';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { NgClass } from '@angular/common';
+import { Component, DestroyRef, ViewEncapsulation, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatSidenav, MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { TablerIconComponent } from 'angular-tabler-icons';
+import { NgScrollbar } from 'ngx-scrollbar';
 import { filter, map, mergeMap } from 'rxjs/operators';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { navItems } from './vertical/sidebar/sidebar-data';
-import { NavService } from '../../services/nav.service';
-import { AppNavItemComponent } from './vertical/sidebar/nav-item/nav-item.component';
-import { RouterModule } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
-import { CommonModule } from '@angular/common';
-import { SidebarComponent } from './vertical/sidebar/sidebar.component';
-import { NgScrollbarModule } from 'ngx-scrollbar';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { HeaderComponent } from './vertical/header/header.component';
+
+import { SessionService } from '../../core/session/session.service';
+import { CoreService } from '../../services/core.service';
 import { AppHorizontalHeaderComponent } from './horizontal/header/header.component';
 import { AppHorizontalSidebarComponent } from './horizontal/sidebar/sidebar.component';
 import { AppBreadcrumbComponent } from './shared/breadcrumb/breadcrumb.component';
 import { CustomizerComponent } from './shared/customizer/customizer.component';
-import { AuthService } from 'src/app/auth/services/auth.service';
+import { HeaderComponent } from './vertical/header/header.component';
+import { AppNavItemComponent } from './vertical/sidebar/nav-item/nav-item.component';
 import { NavItem } from './vertical/sidebar/nav-item/nav-item';
+import { SidebarComponent } from './vertical/sidebar/sidebar.component';
+import { navItems } from './vertical/sidebar/sidebar-data';
 
-const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 const MONITOR_VIEW = 'screen and (min-width: 1024px)';
 const BELOWMONITOR = 'screen and (max-width: 1023px)';
+const MOBILE_VIEW = 'screen and (max-width: 768px)';
 
 // for mobile app sidebar
-interface apps {
+interface MobileApp {
   id: number;
   color: string;
   icon: string;
@@ -39,53 +41,57 @@ interface apps {
 }
 
 @Component({
-    selector: 'app-full',
-    imports: [
-        RouterModule,
-        AppNavItemComponent,
-        MaterialModule,
-        CommonModule,
-        SidebarComponent,
-        NgScrollbarModule,
-        TablerIconsModule,
-        HeaderComponent,
-        AppHorizontalHeaderComponent,
-        AppHorizontalSidebarComponent,
-        AppBreadcrumbComponent,
-        CustomizerComponent,
-    ],
-    templateUrl: './full.component.html',
-    styleUrls: [],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    encapsulation: ViewEncapsulation.None
+  selector: 'app-full',
+  imports: [
+    AppNavItemComponent,
+    SidebarComponent,
+    HeaderComponent,
+    AppHorizontalHeaderComponent,
+    AppHorizontalSidebarComponent,
+    AppBreadcrumbComponent,
+    CustomizerComponent,
+    MatIconModule,
+    MatButtonModule,
+    MatCardModule,
+    MatSidenavModule,
+    MatListModule,
+    MatDividerModule,
+    TablerIconComponent,
+    NgScrollbar,
+    RouterLink,
+    RouterOutlet,
+    NgClass,
+  ],
+  templateUrl: './full.component.html',
+  styleUrls: [],
+  encapsulation: ViewEncapsulation.None,
 })
-export class FullComponent implements OnInit {
-  navItems = navItems;
+export class FullComponent {
+  private readonly settings = inject(CoreService);
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly session = inject(SessionService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  @ViewChild('leftsidenav')
-  public sidenav: MatSidenav;
-  resView = false;
-  @ViewChild('content', { static: true }) content!: MatSidenavContent;
-  //get options from service
-  options = this.settings.getOptions();
-  private layoutChangesSubscription = Subscription.EMPTY;
-  private isMobileScreen = false;
-  private isContentWidthFixed = true;
-  private isCollapsedWidthFixed = false;
-  private htmlElement!: HTMLHtmlElement;
-  pageTitle!: string;
-  currentRoute!: string;
+  protected readonly navItems = navItems;
+  protected readonly options = this.settings.options;
 
-  get isOver(): boolean {
-    return this.isMobileScreen;
-  }
+  protected readonly sidenav = viewChild<MatSidenav>('leftsidenav');
+  private readonly content = viewChild<MatSidenavContent>('content');
 
-  get isTablet(): boolean {
-    return this.resView;
-  }
+  /** True below 1024px: the sidebar slides over the page instead of sitting beside it. */
+  /** True below 1024px: the sidebar slides over the page instead of sitting beside it, and the mobile header and sidebar show. */
+  protected readonly resView = signal(false);
+  protected readonly isOver = this.resView.asReadonly();
+  protected readonly isTablet = this.resView.asReadonly();
+
+  protected readonly pageTitle = signal<string | undefined>(undefined);
+  protected readonly currentRoute = signal('');
+
+  private readonly userRoles = computed(() => this.session.user().roles);
 
   // for mobile app sidebar
-  apps: apps[] = [
+  protected readonly apps: MobileApp[] = [
     {
       id: 1,
       icon: 'solar:chat-line-line-duotone',
@@ -152,108 +158,55 @@ export class FullComponent implements OnInit {
     },
   ];
 
-  userRoles: string[] = [];
-  constructor(
-    private settings: CoreService,
-    private mediaMatcher: MediaMatcher,
-    private router: Router,
-    private breakpointObserver: BreakpointObserver,
-    private navService: NavService,
-    private activatedRoute: ActivatedRoute,
-    private authService: AuthService
-  ) {
-    this.htmlElement = document.querySelector('html')!;
-    this.layoutChangesSubscription = this.breakpointObserver
+  constructor() {
+    inject(BreakpointObserver)
       .observe([MOBILE_VIEW, TABLET_VIEW, MONITOR_VIEW, BELOWMONITOR])
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
-        // SidenavOpened must be reset true when layout changes
-        this.options.sidenavOpened = true;
-        this.isMobileScreen = state.breakpoints[BELOWMONITOR];
-        if (this.options.sidenavCollapsed == false) {
-          this.options.sidenavCollapsed = state.breakpoints[TABLET_VIEW];
+        const changes = { sidenavOpened: true, sidenavCollapsed: this.options().sidenavCollapsed };
+        // The sidebar starts open whenever the layout changes; a collapsed one only collapses further on tablets.
+        if (!changes.sidenavCollapsed) {
+          changes.sidenavCollapsed = state.breakpoints[TABLET_VIEW];
         }
-        this.isContentWidthFixed = state.breakpoints[MONITOR_VIEW];
-        this.resView = state.breakpoints[BELOWMONITOR];
-        this.userRoles = authService.getCurrentUser()?.roles ?? [];
+        this.settings.update(changes);
+        this.resView.set(state.breakpoints[BELOWMONITOR]);
       });
 
-    // Initialize project theme with options
-    this.receiveOptions(this.options);
+    const navigationEnd = this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    );
 
-    // This is for scroll to top
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((e) => {
-        this.content.scrollTo({ top: 0 });
-      });
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .pipe(map(() => this.activatedRoute))
+    // Scroll to the top after every navigation.
+    navigationEnd.subscribe(() => this.content()?.scrollTo({ top: 0 }));
+
+    navigationEnd
       .pipe(
-        map((route) => {
+        map(() => {
+          let route = this.activatedRoute;
           while (route.firstChild) {
             route = route.firstChild;
           }
-          this.currentRoute =
-            route.snapshot.pathFromRoot
-              .map((r) => r.routeConfig?.path)
-              .find((path) => path) ?? ''; // Adjust for your route
+          this.currentRoute.set(
+            route.snapshot.pathFromRoot.map((r) => r.routeConfig?.path).find((path) => path) ?? '',
+          );
           return route;
-        })
+        }),
+        filter((route) => route.outlet === 'primary'),
+        mergeMap((route) => route.data),
       )
-      .pipe(filter((route) => route.outlet === 'primary'))
-      .pipe(mergeMap((route) => route.data))
-      // tslint:disable-next-line - Disables all
-      .subscribe((event) => {
-        // tslint:disable-next-line - Disables all
-        this.pageTitle = event['title'];
-      });
+      .subscribe((data) => this.pageTitle.set(data['title']));
   }
 
-  canView(item: NavItem): boolean {
-    return (
-      item.allowedRoles?.some((role) => this.userRoles.includes(role)) ?? false
-    );
+  protected canView(item: NavItem): boolean {
+    return item.allowedRoles?.some((role) => this.userRoles().includes(role)) ?? false;
   }
 
-  ngOnInit(): void {}
-
-  ngOnDestroy() {
-    this.layoutChangesSubscription.unsubscribe();
+  protected toggleCollapsed(): void {
+    this.settings.update({ sidenavCollapsed: !this.options().sidenavCollapsed });
   }
 
-  toggleCollapsed() {
-    this.isContentWidthFixed = false;
-    this.options.sidenavCollapsed = !this.options.sidenavCollapsed;
-    this.resetCollapsedState();
-  }
-
-  resetCollapsedState(timer = 400) {
-    setTimeout(() => this.settings.setOptions(this.options), timer);
-  }
-
-  onSidenavClosedStart() {
-    this.isContentWidthFixed = false;
-  }
-
-  onSidenavOpenedChange(isOpened: boolean) {
-    this.isCollapsedWidthFixed = !this.isOver;
-    this.options.sidenavOpened = isOpened;
-    this.settings.setOptions(this.options);
-  }
-
-  receiveOptions(options: AppSettings): void {
-    this.options = options;
-    this.toggleDarkTheme(options);
-  }
-
-  toggleDarkTheme(options: AppSettings) {
-    if (options.theme === 'dark') {
-      this.htmlElement.classList.add('dark-theme');
-      this.htmlElement.classList.remove('light-theme');
-    } else {
-      this.htmlElement.classList.remove('dark-theme');
-      this.htmlElement.classList.add('light-theme');
-    }
+  protected onSidenavOpenedChange(isOpened: boolean): void {
+    this.settings.update({ sidenavOpened: isOpened });
   }
 }

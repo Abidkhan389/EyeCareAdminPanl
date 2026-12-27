@@ -1,30 +1,28 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
-import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { MaterialModule } from '../../../material.module';
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Router, RouterLink } from '@angular/router';
 
+/** Placeholder: there is no reset-password endpoint, so submitting just returns to the home page. */
 @Component({
-    selector: 'app-side-forgot-password',
-    imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './side-forgot-password.component.html'
+  selector: 'app-side-forgot-password',
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, RouterLink],
+  templateUrl: './side-forgot-password.component.html',
 })
 export class AppSideForgotPasswordComponent {
-  options = this.settings.getOptions();
+  private readonly router = inject(Router);
 
-  constructor(private settings: CoreService, private router: Router) { }
-
-  form = new FormGroup({
-    email: new FormControl('', [Validators.required]),
+  protected readonly form = new FormGroup({
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
   get f() {
     return this.form.controls;
   }
 
-  submit() {
-    // console.log(this.form.value);
+  submit(): void {
     this.router.navigate(['/']);
   }
 }

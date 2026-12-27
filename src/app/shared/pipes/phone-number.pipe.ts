@@ -1,17 +1,15 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+/** `1234567890` -> `(123) 456-7890`; anything that is not ten digits is returned unchanged. */
 @Pipe({
-    name: 'phoneNumber'
+  name: 'phoneNumber',
 })
 export class PhoneNumberPipe implements PipeTransform {
-  transform(value: string): string {
+  transform(value: string | null | undefined): string {
     if (!value) {
       return '';
     }
-    // Remove non-numeric characters
     const cleaned = value.replace(/\D/g, '');
-
-    // Check if we have the correct number of digits (10 digits for US format)
     const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
 
     if (match) {

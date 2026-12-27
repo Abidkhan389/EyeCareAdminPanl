@@ -1,33 +1,14 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { NgApexchartsModule } from 'ng-apexcharts';
 
-import {
-  ApexChart,
-  ChartComponent,
-  ApexDataLabels,
-  ApexLegend,
-  ApexStroke,
-  ApexTooltip,
-  ApexAxisChartSeries,
-  ApexPlotOptions,
-  NgApexchartsModule,
-} from 'ng-apexcharts';
+import { ResultMessages } from '../../../_common/constant';
+import { showErrorMessage } from '../../../_common/messages';
+import { ChartOptions } from '../../models/chart-options';
+import { PreviousDayPatients } from '../../models/dashboard.models';
 import { WelcomeService } from '../../services/welcom/welcome.service';
-import { finalize } from 'rxjs';
-import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage } from 'src/app/_common/messages';
 
-export interface yourperformanceChart {
-  series: ApexAxisChartSeries;
-  chart: ApexChart;
-  dataLabels: ApexDataLabels;
-  plotOptions: ApexPlotOptions;
-  tooltip: ApexTooltip;
-  stroke: ApexStroke;
-  legend: ApexLegend;
-}
-
-interface performanceLists {
+interface PerformanceItem {
   id: number;
   color: string;
   icon: string;
@@ -36,55 +17,33 @@ interface performanceLists {
 }
 
 @Component({
-    selector: 'app-your-performance',
-    imports: [MaterialModule, NgApexchartsModule],
-    templateUrl: './your-performance.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './your-performance.component.scss'
+  selector: 'app-your-performance',
+  imports: [NgApexchartsModule, MatCardModule],
+  templateUrl: './your-performance.component.html',
+  styleUrl: './your-performance.component.scss',
 })
-export class AppYourPerformanceComponent {
-  performanceLists: performanceLists[] = [];
-  loginuserName: any;
-  loginuserId: any;
-  loginuserRole: any;
-  currentYear: any;
-  PreviousDayPatientChecked: any;
-  PreviousDayPatientUnChecked: any;
-  performanceData: any;
-  @ViewChild('chart') chart: ChartComponent = Object.create(null);
-  public yourperformanceChart!: Partial<yourperformanceChart> | any;
+export class AppYourPerformanceComponent implements OnInit {
+  private readonly welcomeService = inject(WelcomeService);
 
-  constructor(private welcomeService: WelcomeService) {
-    this.currentYear = new Date().getFullYear();
-    this.currentYear = new Date().getFullYear();
-    this.loginuserName = localStorage.getItem('FullName');
-    this.loginuserId = localStorage.getItem('id');
-    this.loginuserRole = localStorage.getItem('roles');
-    let model = Object.assign({});
-    model.logInUserId = this.loginuserId;
-    model.logInUserRole = this.loginuserRole;
-    this.getPerformanceDashboard(model);
-  }
-  getPerformanceDashboard(model: any) {
-    this.welcomeService.PreviousDayPatientsRecord(model).pipe(
-      finalize(() => {
-        // this.loading = false; // ✅ Ensures `loading` is reset when the API call completes
-      })
-    )
-      .subscribe(
-        (result: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-          if (result) {
-            this.performanceData = result.data;
-            this.loadChart(this.performanceData);
-          }
-        },
-        (error: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-          showErrorMessage(ResultMessages.serverError);
-        });
+  protected readonly performanceLists = signal<PerformanceItem[]>([]);
+  protected readonly performanceData = signal<PreviousDayPatients | null>(null);
+  /** Filled once the answer arrives; the template draws nothing before that. */
+  protected readonly yourperformanceChart = signal<ChartOptions | null>(null);
+
+  ngOnInit(): void {
+    this.welcomeService.previousDayPatientsRecord().subscribe({
+      next: (result) => {
+        if (result.success && result.data) {
+          this.performanceData.set(result.data);
+          this.loadChart(result.data);
+        }
+      },
+      error: () => showErrorMessage(ResultMessages.serverError),
+    });
   }
 
-  loadChart(performanceData: any) {
-    this.yourperformanceChart = {
+  private loadChart(data: PreviousDayPatients): void {
+    this.yourperformanceChart.set({
       series: [20, 20, 20, 20, 20],
       labels: ['245', '45', '14', '78', '95'],
       chart: {
@@ -108,13 +67,10 @@ export class AppYourPerformanceComponent {
       },
       dataLabels: {
         enabled: false,
-        name: {
-          show: false,
-        },
       },
       stroke: {
         width: 2,
-        colors: 'var(--mat-card-elevated-container-color)',
+        colors: ['var(--mat-card-elevated-container-color)'],
       },
       tooltip: {
         fillSeriesColor: false,
@@ -130,29 +86,29 @@ export class AppYourPerformanceComponent {
           },
         },
       ],
-    };
-    this.performanceLists = [
+    });
+    this.performanceLists.set([
       {
         id: 1,
         color: 'primary',
         icon: 'solar:shop-2-linear',
-        title: performanceData.previousDayPatientChecked.toString(),
+        title: data.previousDayPatientChecked.toString(),
         subtext: 'Checked',
       },
       {
         id: 2,
         color: 'error',
         icon: 'solar:filters-outline',
-        title: performanceData.previousDayPatientUnChecked.toString(),
+        title: data.previousDayPatientUnChecked.toString(),
         subtext: 'unChecked',
       },
       {
         id: 3,
         color: 'accent',
         icon: 'solar:pills-3-linear',
-        title: performanceData.previousDayPatientTotal.toString(),
+        title: data.previousDayPatientTotal.toString(),
         subtext: 'Total',
       },
-    ];
+    ]);
   }
 }

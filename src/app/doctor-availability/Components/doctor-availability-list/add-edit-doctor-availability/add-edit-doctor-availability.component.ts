@@ -1,188 +1,187 @@
-
-import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+﻿import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { finalize } from 'rxjs';
+
 import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { DayOfWeek, DoctorAvailabalTime } from 'src/app/_common/_helper/enum';
 import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { DoctorAvailabilityService } from 'src/app/doctor-availability/Services/doctor-availability.service';
-import { MaterialModule } from 'src/app/material.module';
-import { PatientAppointmentService } from 'src/app/patient-appointment/Services/patient-appointment.service';
-import { SharedModule } from 'src/app/shared/shared.module';
+import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
+import { LookUpService } from 'src/app/_common/_services/look-up.service';
+import { showErrorMessage } from 'src/app/_common/messages';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
-import { atLeastOneItemValidator, NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
+import { atLeastOneItemValidator } from 'src/app/shared/Validators/validators';
+import { DoctorTimeSlot } from '../../../models/doctor-availability.model';
+import { DoctorAvailabilityService } from '../../../Services/doctor-availability.service';
+
+/** What the list passes when opening the dialog: the availability to edit, none to create. */
+export interface AddEditDoctorAvailabilityData {
+  id?: string;
+  IsReadOnly?: boolean;
+}
+
+type SlotForm = FormGroup<{
+  startTime: FormControl<string>;
+  endTime: FormControl<string>;
+}>;
 
 @Component({
-    selector: 'app-add-edit-doctor-availability',
-    imports: [MaterialModule, SharedModule],
-    templateUrl: './add-edit-doctor-availability.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './add-edit-doctor-availability.component.scss'
+  selector: 'app-add-edit-doctor-availability',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+  ],
+  templateUrl: './add-edit-doctor-availability.component.html',
+  styleUrl: './add-edit-doctor-availability.component.scss',
 })
 export class AddEditDoctorAvailabilityComponent implements OnInit {
-  doctorAvailabilityForm: FormGroup;
-  loading: any;
-  validationMessages = Messages.validation_messages;
-  StartEndTimeOption: any = [];
-  doctorappointmentDurationMinutes: { id: number; name: string }[] = [];
-  weekDays: { id: number; name: string }[] = [];
-  doctorList: any;
-  editMode:boolean=false;
-  constructor(private doctorAvailabilityService: DoctorAvailabilityService,public patientAppointmentService: PatientAppointmentService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditDoctorAvailabilityComponent>,
-    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any) {
-    this.weekDays = Helpers.enumToArray(DayOfWeek) as { id: number; name: string }[];
-    this.doctorappointmentDurationMinutes = Helpers.enumToArray(DoctorAvailabalTime) as { id: number; name: string }[];
-  }
+  private readonly service = inject(DoctorAvailabilityService);
+  private readonly lookUp = inject(LookUpService);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly dialogRef = inject(MatDialogRef<AddEditDoctorAvailabilityComponent>);
+  protected readonly data = inject<AddEditDoctorAvailabilityData>(MAT_DIALOG_DATA);
+
+  readonly validationMessages = Messages.validation_messages;
+  readonly weekDays = Helpers.enumToArray(DayOfWeek) as { id: number; name: string }[];
+  readonly doctorappointmentDurationMinutes = Helpers.enumToArray(DoctorAvailabalTime) as { id: number; name: string }[];
+
+  readonly doctorAvailabilityForm = this.fb.group({
+    doctorId: this.fb.control<string | null>(null, Validators.required),
+    appointmentDurationMinutes: this.fb.control<number | null>(null, Validators.required),
+    dayIds: this.fb.control<number[]>([]),
+    doctorTimeSlots: this.fb.array<SlotForm>([], atLeastOneItemValidator),
+  });
+
+  readonly doctorList = signal<IdoctorDto[]>([]);
+  readonly editMode = signal(false);
+  /** The slot rows shown; replaced whenever slots are added, removed or loaded (the FormArray itself is mutated in place). */
+  readonly slotControls = signal<SlotForm[]>([]);
+  readonly selectedDayIds = toSignal(this.doctorAvailabilityForm.controls.dayIds.valueChanges, { initialValue: [] as number[] });
+  private readonly status = toSignal(this.doctorAvailabilityForm.statusChanges, {
+    initialValue: this.doctorAvailabilityForm.status,
+  });
+  readonly formInvalid = computed(() => this.status() === 'INVALID');
+
+  private readonly pending = signal(0);
+  readonly loading = computed(() => this.pending() > 0);
+
   ngOnInit(): void {
     if (this.data.id) {
-      this.getByIdDoctorAvaibality(this.data.id, (data: { [x: string]: any; doctorTimeSlots?: any; dayIds?: any }) => {
-        if (data) {
-          this.editMode=true;
-          this.doctorAvailabilityForm.patchValue(data);
-  
-          // ✅ Load dayId from backend into FormArray
-        const dayIdsArray = this.doctorAvailabilityForm.get('dayIds') as FormArray;
-        dayIdsArray.clear(); // ✅ Clear previous selections
+      this.loadAvailability(this.data.id);
+    }
+    this.getAllDoctors();
+  }
 
-        // ✅ Ensure `dayId` is always an array
-        const dayIds = Array.isArray(data['dayId']) ? data['dayId'] : [data['dayId']];
-        dayIds.forEach((id: number) => {
-          dayIdsArray.push(new FormControl(id));
-        });
-  
-          // ✅ Map `doctorTimeSlots` correctly
-          this.StartEndTimeOption = this.doctorAvailabilityForm.get('doctorTimeSlots') as FormArray;
-          this.StartEndTimeOption.clear(); // Clear old values before adding new ones
-  
-          if (data.doctorTimeSlots && Array.isArray(data.doctorTimeSlots)) {
-            data.doctorTimeSlots.forEach((slot: any) => {
-              this.StartEndTimeOption.push(this.createStartEndTimeOptionForm(slot)); // Add slot
-            });
-          }
+  private loadAvailability(id: string): void {
+    this.begin();
+    this.service
+      .getById(id)
+      .pipe(finalize(() => this.end()))
+      .subscribe({
+        next: (response) => {
+          if (!response.success || !response.data) return;
+          const availability = response.data;
+          this.editMode.set(true);
+          this.doctorAvailabilityForm.patchValue({
+            doctorId: availability.doctorId,
+            appointmentDurationMinutes: availability.appointmentDurationMinutes,
+            dayIds: [availability.dayId],
+          });
+          const slots = this.slotsArray();
+          slots.clear();
+          availability.doctorTimeSlots?.forEach((slot) => slots.push(this.createSlotForm(slot)));
+          this.slotControls.set([...slots.controls]);
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
+
+  getAllDoctors(): void {
+    this.begin();
+    this.lookUp
+      .getAllDoctors()
+      .pipe(finalize(() => this.end()))
+      .subscribe((doctors) => this.doctorList.set(doctors));
+  }
+
+  addTimeSlot(): void {
+    this.slotsArray().push(this.createSlotForm());
+    this.slotControls.set([...this.slotsArray().controls]);
+  }
+
+  removeStartEndTimeOption(index: number): void {
+    this.slotsArray().removeAt(index);
+    this.slotControls.set([...this.slotsArray().controls]);
+  }
+
+  onDaySelect(dayId: number, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const control = this.doctorAvailabilityForm.controls.dayIds;
+    const current = control.value;
+    control.setValue(checked ? [...current, dayId] : current.filter((id) => id !== dayId));
+  }
+
+  isDaySelected(dayId: number): boolean {
+    return this.selectedDayIds().includes(dayId);
+  }
+
+  AddEdit(): void {
+    if (this.doctorAvailabilityForm.invalid) return;
+    const raw = this.doctorAvailabilityForm.getRawValue();
+    this.begin();
+    this.service
+      .addEdit({
+        ...(this.data.id ? { id: this.data.id } : {}),
+        doctorId: raw.doctorId ?? '',
+        appointmentDurationMinutes: raw.appointmentDurationMinutes ?? 0,
+        dayIds: raw.dayIds,
+        doctorTimeSlots: raw.doctorTimeSlots,
+      })
+      .pipe(finalize(() => this.end()))
+      .subscribe((response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
         }
       });
-    }
-  
-    this.validateform();
-    this.GetAllDoctors();
   }
-  
-  getByIdDoctorAvaibality(id: any, callback: any) {
-    this.loading = true;
-    let model = Object.assign({});
-    model.id = id;
-    this.doctorAvailabilityService.getByIdDoctorAvaibality(model).pipe(
-      finalize(() => {
-        this.loading = false;
-      })
-    ).subscribe(
-      result => {
-        if (result) {
-          callback(result.data);
-        }
-      },
-      error => {
-        console.error("Error fetching doctor availability:", error);
-        showErrorMessage(ResultMessages.serverError);
-      }
-    );
-  }
-  
-  validateform() {
-    this.doctorAvailabilityForm = this.fb.group({
-      doctorId: [null, Validators.required],
-      appointmentDurationMinutes: [null, Validators.required],
-      dayIds: this.fb.array([]),
-      doctorTimeSlots: this.fb.array([], atLeastOneItemValidator),
-    });
 
+  closeClick(): void {
+    this.dialogRef.close();
   }
-  adddoctorTimeSlots(val?: any, type?: any) {
-    this.StartEndTimeOption = this.doctorAvailabilityForm.get('doctorTimeSlots') as FormArray;
-    this.StartEndTimeOption.push(this.createStartEndTimeOptionForm(val, type));
+
+  private slotsArray() {
+    return this.doctorAvailabilityForm.controls.doctorTimeSlots;
   }
-  createStartEndTimeOptionForm(item?: any, type?: any) {
+
+  /** A start/end pair; a new one starts at the current time, an edited one at the saved times. */
+  private createSlotForm(slot?: DoctorTimeSlot): SlotForm {
     const now = new Date();
-    const hours = now.getHours().toString().padStart(2, '0');
-    const minutes = now.getMinutes().toString().padStart(2, '0');
-    const currentTime = `${hours}:${minutes}`;
-  
+    const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
     return this.fb.group({
-      startTime: [item?.startTime || currentTime, Validators.required], // ✅ Edit case -> use server data, else use current time
-      endTime: [item?.endTime || currentTime, Validators.required], // ✅ Edit case -> use server data, else use current time
+      startTime: [slot?.startTime || currentTime, Validators.required],
+      endTime: [slot?.endTime || currentTime, Validators.required],
     });
   }
-  
-  // Remove start and end time at a specific index
-  removeStartEndTimeOption(index: number) {
-    this.getStartEndTimeOptionArray().removeAt(index);
-  }
-  // Get the start and end time FormArray
-  getStartEndTimeOptionArray(): FormArray {
-    return this.doctorAvailabilityForm.get('doctorTimeSlots') as FormArray;
-  }
-  onDaySelect(dayId: number, event: any) {
-    const dayIdsArray = this.doctorAvailabilityForm.get('dayIds') as FormArray;
-  
-    if (event.target.checked) {
-      // Add the selected day ID to FormArray
-      dayIdsArray.push(new FormControl(dayId));
-    } else {
-      // Remove the unselected day ID from FormArray
-      const index = dayIdsArray.controls.findIndex(control => control.value === dayId);
-      if (index !== -1) {
-        dayIdsArray.removeAt(index);
-      }
-    }
-  
-    console.log("Selected Days:", this.doctorAvailabilityForm.value.dayIds);
-  }
-  GetAllDoctors(){
-    this.loading = true;
-    this.patientAppointmentService.getAllDoctors().pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.doctorList = result.data;
-        }
-      },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
-  }
-  AddEdit(){
-    this.loading = true;
-    let model = Object.assign({}, this.doctorAvailabilityForm.getRawValue());
-    
-    if (this.data.id)
-      model.Id = this.data.id
-    this.doctorAvailabilityService.addEditDoctorAvaibality(model).subscribe((data: any) => {
-      if(data)
-            {
-              //showSuccessMessage(data.message);
-              this.dialogref.close(true);
-            }
-            else{
-              showErrorMessage(data.message);
-              this.loading = true;
-            }
-    });
 
+  private begin(): void {
+    this.pending.update((n) => n + 1);
   }
 
-  //Its Close The DialogRef Modal
-  closeClick() {
-    this.dialogref.close();
+  private end(): void {
+    this.pending.update((n) => n - 1);
   }
-  isDaySelected(dayId: number): boolean {
-    const dayIdsArray = this.doctorAvailabilityForm.get('dayIds') as FormArray;
-    return dayIdsArray.value.includes(dayId);  // ✅ Check if `dayId` exists in FormArray
-  }
-  
-  
 }
+
+

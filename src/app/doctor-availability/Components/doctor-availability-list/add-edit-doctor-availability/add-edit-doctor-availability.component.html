@@ -1,4 +1,4 @@
-@if (loading) {
+﻿@if (loading()) {
   <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
   </div>
@@ -48,7 +48,7 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Select Doctor</mat-label>
             <mat-select formControlName="doctorId">
-              @for (doctor of doctorList; track doctor) {
+              @for (doctor of doctorList(); track doctor.id) {
                 <mat-option [value]="doctor.id">
                   {{ doctor.userName }}
                 </mat-option>
@@ -77,7 +77,7 @@
                 [value]="day.id"
                 [checked]="isDaySelected(day.id)"
                 (change)="onDaySelect(day.id, $event)"
-                [disabled]="editMode "
+                [disabled]="editMode()"
                 >
                 {{ day.name }}
               </label>
@@ -90,14 +90,14 @@
           <div class="col-6 text-bold-400"></div>
           <div class="col-6 float-right">
             <button [disabled]="data.IsReadOnly" class="btn btn-primary float-end mb-1" title="Add New"
-              type="button" (click)="adddoctorTimeSlots(null,false)"><i class="fa fa-plus"></i> <span>Add Time
+              type="button" (click)="addTimeSlot()"><i class="fa fa-plus"></i> <span>Add Time
             Slots</span></button>
           </div>
         </div>
         <!-- Time Slot Table -->
         <div class="row mt-2">
           <div formArrayName="doctorTimeSlots" class="col-12">
-            @for (slot of getStartEndTimeOptionArray().controls; track slot; let i = $index) {
+            @for (slot of slotControls(); track slot; let i = $index) {
               <div class="d-flex flex-wrap align-items-center gap-2 mb-2"
                 [formGroupName]="i">
                 <!-- Start Time Input -->
@@ -128,7 +128,7 @@
           </button>
 
           <button mat-raised-button color="primary" type="submit" class="saveButton"
-            [disabled]="doctorAvailabilityForm.invalid">
+            [disabled]="formInvalid()">
             {{ data.id ? "Update" : "Create" }}
           </button>
         </div>

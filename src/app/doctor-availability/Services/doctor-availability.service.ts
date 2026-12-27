@@ -1,119 +1,42 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable, finalize, map } from 'rxjs';
-import { ApiService } from 'src/app/_common/_services/api.service';
+﻿import { Injectable, inject } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
 import { APIPaths } from 'src/app/_common/constant';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { Table } from 'src/app/interfaces/ITable';
-import { environment } from 'src/environments/environment';
+import { ApiClient } from 'src/app/core/api/api-client';
+import { notifyFailure, notifyOutcome } from 'src/app/core/api/api-operators';
+import { ApiResponse, ListData } from 'src/app/core/api/api-response';
+import {
+  AddEditDoctorAvailabilityRequest,
+  DoctorAvailability,
+  DoctorAvailabilityListRequest,
+  DoctorAvailabilityStatusRequest,
+} from '../models/doctor-availability.model';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class DoctorAvailabilityService  extends ApiService{
+@Injectable({ providedIn: 'root' })
+export class DoctorAvailabilityService {
+  private readonly api = inject(ApiClient);
 
- // private apiUrl = environment.baseUrl + 'DoctorAvailability';
-  constructor(private http: HttpClient) {
-     super(http);
-   }
-
-  // getAllByProc(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetAllByProc`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
- getAllByProc(model: Table) {
-  let onSuccess = (value:any) => {
-    let data = value;
-    if (data.totalCount != 0) {
-      return data;
-    } else {
-      showErrorMessage(data.message)
-      return false;
-    }
-  };
-  return this.service(this.post(APIPaths.getAllDoctorAvailability, model)).pipe(
-    map(value => this.processPayload(value)),
-    map(onSuccess)
-  );
-}
-
-  
-
-  // activeInActive(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/ActiveInActive`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-    DoctorAvaailabilityActiveInActive(model: any) {
-    let onSuccess = (value:any) => {
-      let data = value;
-      return data
-    };
-    return this.service(this.post(APIPaths.DoctorAvaailabilityActiveInActive, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+  /** One page of availabilities; a failure answer is shown in an error popup. */
+  getAllByProc(request: DoctorAvailabilityListRequest): Observable<ApiResponse<ListData<DoctorAvailability>>> {
+    return this.api
+      .post<ListData<DoctorAvailability>>(APIPaths.getAllDoctorAvailability, request)
+      .pipe(notifyFailure());
   }
-  // getByIdDoctorAvaibality(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/GetByIdDoctorAvaibality`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-   getByIdDoctorAvaibality(model: any) {
-    const guid = model?.Id || model?.id || model; // extract the string value
-  let params = new HttpParams().set('Id', guid.toString());
-    let onSuccess = (value:any) => {
-      let data = value;
-      if (data.success) {
 
-        return data;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.get(APIPaths.getByIdDoctorAvaibality, params)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
+  /** Switches an availability on or off. The caller shows the popups (it also reverts the toggle). */
+  activeInActive(request: DoctorAvailabilityStatusRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.DoctorAvaailabilityActiveInActive, request);
   }
- 
-  // addEditDoctorAvaibality(modal: any): Observable<any> {
-  //   const endpoint = `${this.apiUrl}/AddEditDoctorAvaibality`;
-  //   return this.http.post<any>(endpoint, modal).pipe(
-  //     finalize(() => {
-  //       console.log("API call completed");
-  //     })
-  //   );
-  // }
-  addEditDoctorAvaibality(model: any) {
-    let onSuccess = (value:any) => {
-      let data = value;
-      if (data.success) {
-        showSuccessMessage(data.message)
-        return true;
-      } else {
-        showErrorMessage(data.message)
-        return false;
-      }
-    };
-    return this.service(this.post(APIPaths.addEditDoctorAvaibality, model)).pipe(
-      map(value => this.processPayload(value)),
-      map(onSuccess)
-    );
-  }
-  // deleteDoctorAvalability(Ids:any): Observable<void> {
-  //   return this.http.delete<void>(`${this.apiUrl}/${Ids}`);
-  // }
 
+  /** One availability; a failure answer is shown in an error popup. */
+  getById(id: string): Observable<ApiResponse<DoctorAvailability>> {
+    const params = new HttpParams().set('Id', id);
+    return this.api.get<DoctorAvailability>(APIPaths.getByIdDoctorAvaibality, params).pipe(notifyFailure());
+  }
+
+  /** Creates or updates; the server's message is shown in a success or an error popup. */
+  addEdit(request: AddEditDoctorAvailabilityRequest): Observable<ApiResponse<null>> {
+    return this.api.post<null>(APIPaths.addEditDoctorAvaibality, request).pipe(notifyOutcome());
+  }
 }

@@ -1,220 +1,288 @@
-
-import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { finalize } from 'rxjs';
-import { Helpers } from 'src/app/_common/_helper/app_helper';
-import { Eyes, EyeDistance } from 'src/app/_common/_helper/enum';
+
 import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { MaterialModule } from 'src/app/material.module';
+import { showErrorMessage } from 'src/app/_common/messages';
 import { MedicinesService } from 'src/app/medicine-management/Services/medicines.service';
-import { PatientCheckUpDescriptionService } from 'src/app/patient-checkup-description/Services/patient-check-up-description.service';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { Patterns } from 'src/app/shared/Validators/patterns';
 import { Messages } from 'src/app/shared/Validators/validation-messages';
 import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
+import {
+  DoctorMedicineOption,
+  MedicinePotencyOption,
+  PatientCheckupDetail,
+  PatientCheckupDialogData,
+  PrescriptionMedicine,
+  SavePatientDescriptionRequest,
+} from '../../../models/patient-checkup-description.models';
+import { PatientCheckUpDescriptionService } from '../../../Services/patient-check-up-description.service';
+
+/** One medicine row of the prescription form. */
+function createMedicineForm(fb: NonNullableFormBuilder) {
+  return fb.group({
+    id: fb.control<string | null>(null),
+    medicineId: fb.control<string | null>(null, Validators.compose([Validators.required])),
+    potencyId: fb.control<string | null>(null, Validators.compose([Validators.required])),
+    durationInDays: fb.control<number | null>(null, Validators.compose([Validators.required])),
+    morning: fb.control(false),
+    afternoon: fb.control(false),
+    evening: fb.control(false),
+    night: fb.control(false),
+    repeatEveryHours: fb.control(false),
+    repeatEveryTwoHours: fb.control(false),
+  });
+}
+type MedicineForm = ReturnType<typeof createMedicineForm>;
 
 @Component({
-    selector: 'app-add-edit-patient-checkup-description',
-    imports: [MaterialModule, SharedModule],
-    templateUrl: './add-edit-patient-checkup-description.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './add-edit-patient-checkup-description.component.scss'
+  selector: 'app-add-edit-patient-checkup-description',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+  ],
+  templateUrl: './add-edit-patient-checkup-description.component.html',
+  styleUrl: './add-edit-patient-checkup-description.component.scss',
 })
 export class AddEditPatientCheckupDescriptionComponent implements OnInit {
-  PatientDescriptionForm: FormGroup;
-  loading: boolean = false;
-  validationMessages = Messages.validation_messages;
-  hide = true;
-  MedicineOption: any = [];
-  patientDescription: any;
-  medicineList: any;
-  editCase: boolean = false;
-  monthDays: number[] = Array.from({ length: 60 }, (_, i) => i + 1);
-  medicinePotencyListArray: any[] = []; 
-  constructor(public patientCheckUpDescriptionService: PatientCheckUpDescriptionService, private medicineService: MedicinesService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<AddEditPatientCheckupDescriptionComponent>,
-    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any) {
+  private readonly patientCheckUpDescriptionService = inject(PatientCheckUpDescriptionService);
+  private readonly medicineService = inject(MedicinesService);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly dialogRef = inject(MatDialogRef<AddEditPatientCheckupDescriptionComponent>);
+  readonly data = inject<PatientCheckupDialogData>(MAT_DIALOG_DATA);
 
-  }
+  readonly validationMessages = Messages.validation_messages;
+  readonly monthDays: number[] = Array.from({ length: 60 }, (_, i) => i + 1);
+
+  readonly loading = signal(false);
+  readonly editCase = signal(false);
+  readonly medicineList = signal<DoctorMedicineOption[]>([]);
+  /** Potencies of the medicine chosen in each row (same index as the row). */
+  readonly medicinePotencyListArray = signal<MedicinePotencyOption[][]>([]);
+  /** The rows of the medicine table, as a signal so the OnPush template follows add/remove/load. */
+  readonly medicineRows = signal<MedicineForm[]>([]);
+
+  readonly MedicineOption = this.fb.array<MedicineForm>([]);
+  readonly PatientDescriptionForm = this.fb.group({
+    complaintOf: this.textField(),
+    diagnosis: this.textField(),
+    plan: this.textField(),
+    medicine: this.MedicineOption,
+    leftVision: this.eyeField(),
+    rightVision: this.eyeField(),
+    leftMG: this.eyeField(),
+    rightMG: this.eyeField(),
+    leftEOM: this.eyeField(),
+    rightEom: this.eyeField(),
+    leftOrtho: this.eyeField(),
+    rightOrtho: this.eyeField(),
+    leftTension: this.eyeField(),
+    rightTension: this.eyeField(),
+    leftAntSegment: this.eyeField(),
+    rightAntSegment: this.eyeField(),
+    leftDisc: this.eyeField(),
+    rightDisc: this.eyeField(),
+    leftMacula: this.eyeField(),
+    rightMacula: this.eyeField(),
+    leftPeriphery: this.eyeField(),
+    rightPeriphery: this.eyeField(),
+  });
+
+  /** The form's status as a signal, so the OnPush template follows changes made by async code. */
+  readonly formStatus = toSignal(this.PatientDescriptionForm.statusChanges, { initialValue: this.PatientDescriptionForm.status });
+
   ngOnInit(): void {
-    this.validateform();
     if (this.data.patient) {
-      this.editCase = false;
-      this.getDoctorMedicine(this.data.patient.doctorId)
+      this.editCase.set(false);
+      this.getDoctorMedicine(this.data.patient.doctorId);
     }
-    if (this.data.prescriptionObj) {
-      this.editCase = true;
-      this.getDoctorMedicine(this.data.prescriptionObj.doctorId)
-      this.GetPatiencheckupDescription(this.data.prescriptionObj.prescriptionId, (data: { [x: string]: any; doctorTimeSlots?: any; dayIds?: any }) => {
-        if (data) {
-          this.PatientDescriptionForm.patchValue(data);
+    const prescription = this.data.prescriptionObj;
+    if (prescription) {
+      this.editCase.set(true);
+      this.getDoctorMedicine(prescription.doctorId);
+      this.GetPatiencheckupDescription(prescription.prescriptionId, (detail) => this.fillForm(detail));
+    }
+  }
 
-          this.MedicineOption = this.PatientDescriptionForm.get('medicine') as FormArray;
-
-          // Clear existing medicine form array
-          this.MedicineOption.clear();
-
-          // Add new medicine form controls from backend data
-          // Add new medicine form controls from backend data
-          if (data['medicine'] && data['medicine'].length > 0) {
-            data['medicine'].forEach((item: any, index: number) => {
-              const medicineForm = this.createMedicineForm(); // create form group
-              this.MedicineOption.push(medicineForm); // add to FormArray
-          
-              // Fetch potency for this specific medicineId
-              this.medicineService.GetDoctorMedicinePotencyById({ medicineId: item.medicineId }).subscribe(result => {
-                if (result) {
-                  this.medicinePotencyListArray[index] = result.data; // save per-row potency list
-          
-                  // Now patch after potency is available
-                  medicineForm.patchValue(item);
-                }
-              });
-            });
+  getDoctorMedicine(doctorId: string) {
+    this.loading.set(true);
+    this.medicineService
+      .getAllDoctorMedicine({ doctorId })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (result.success) {
+            this.medicineList.set(result.data);
           }
-          
-
-        }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
       });
-    }
+  }
 
+  /** Fetch the potencies of the medicine chosen in row `index`. */
+  OnMedicineChangeFetchPotency(medicineId: string, index: number) {
+    this.medicineService
+      .GetDoctorMedicinePotencyById({ medicineId })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (result.success) {
+            this.setPotencies(index, result.data);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
   }
-  getDoctorMedicine(doctorId: any) {
-    this.loading = true;
-    let model = Object.assign({});
-    model.doctorId = doctorId
-    this.medicineService.getAllDoctorMedicine(model).pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.medicineList = result.data;
-        }
-      },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
+
+  /** Adds an empty medicine row. */
+  addMedicine() {
+    this.MedicineOption.push(createMedicineForm(this.fb));
+    this.syncMedicineRows();
   }
-  // Fetch potency from backend
-  OnMedicineChangeFetchPotency(medicineId: any,index: number) {
-    let model = Object.assign({});
-    model.medicineId = medicineId
-    this.medicineService.GetDoctorMedicinePotencyById(model).pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.medicinePotencyListArray[index] = result.data;
-        }
-      },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
-  }
-  validateform() {
-    this.PatientDescriptionForm = this.fb.group({
-      complaintOf: ['', Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(1000), Validators.minLength(5)])],
-      diagnosis: ['', Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(1000), Validators.minLength(5)])],
-      plan: ['', Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(1000), Validators.minLength(5)])],
-      medicine: this.fb.array([]),
-      leftVision: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightVision: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftMG: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightMG: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftEOM: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightEom: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftOrtho: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightOrtho: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftTension: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightTension: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftAntSegment: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightAntSegment: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftDisc: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightDisc: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftMacula: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightMacula: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      leftPeriphery: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-      rightPeriphery: [null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex),])],
-    });
-  }
-  //Add medicine with  Option
-  addMedicine(val?: any, type?: any) {
-    this.MedicineOption = this.PatientDescriptionForm.get('medicine') as FormArray;
-    this.MedicineOption.push(this.createMedicineForm(val, type));
-  }
-  createMedicineForm(item?: any, type?: any) {
-    return this.fb.group({
-      id: [null],
-      medicineId: [null, Validators.compose([Validators.required])],
-      potencyId: [null, Validators.compose([Validators.required])],
-      durationInDays: [null, Validators.compose([Validators.required])],
-      morning: [false],
-      afternoon: [false],
-      evening: [false],
-      night: [false],
-      repeatEveryHours: [false],
-      repeatEveryTwoHours: [false],
-    });
-  }
-  // Remove medicine at a specific index
+
+  /** Remove the medicine row at `index` together with its potency list. */
   removeMedicine(index: number) {
-    this.getMedicineArray().removeAt(index);
+    this.MedicineOption.removeAt(index);
+    this.medicinePotencyListArray.update((lists) => lists.filter((_, i) => i !== index));
+    this.syncMedicineRows();
   }
-  // Get the medicine FormArray
-  getMedicineArray(): FormArray {
-    return this.PatientDescriptionForm.get('medicine') as FormArray;
+
+  GetPatiencheckupDescription(prescriptionId: string, callback: (detail: PatientCheckupDetail) => void) {
+    this.loading.set(true);
+    this.patientCheckUpDescriptionService
+      .getPatientDescriptionById(prescriptionId)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          if (result) {
+            callback(result.data);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
   }
-  GetPatiencheckupDescription(id: any, callback: any) {
-    this.loading = true;
-    let model = Object.assign({});
-    model.id = id
-    this.patientCheckUpDescriptionService.GetPatientDescriptionById(model).pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          callback(result.data);
+
+  /** Saves the prescription (the server's message is shown by the service) and closes the dialog on success. */
+  AddEdit() {
+    if (this.PatientDescriptionForm.invalid) {
+      this.PatientDescriptionForm.markAllAsTouched();
+      return;
+    }
+    this.loading.set(true);
+    const raw = this.PatientDescriptionForm.getRawValue();
+    const prescription = this.data.prescriptionObj;
+    const target = this.editCase() ? prescription : this.data.patient;
+    const request: SavePatientDescriptionRequest = {
+      ...raw,
+      patientId: target?.patientId ?? '',
+      doctorId: target?.doctorId ?? '',
+    };
+    if (this.editCase() && prescription) {
+      request.id = prescription.prescriptionId;
+    }
+
+    this.patientCheckUpDescriptionService.addPatientDescription(request).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
+        } else {
+          this.loading.set(false);
         }
       },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
-
+      error: () => this.loading.set(false),
+    });
   }
-  AddEdit() {
 
-    this.loading = true;
-    let model = Object.assign({}, this.PatientDescriptionForm.getRawValue());
-    if (this.editCase) {
-      model.id = this.data.prescriptionObj.prescriptionId
-      model.patientId = this.data.prescriptionObj.patientId
-      model.doctorId = this.data.prescriptionObj.doctorId
-    }
-    else {
-      model.patientId = this.data.patient.patientId
-      model.doctorId = this.data.patient.doctorId
-    }
+  /** Close the dialog */
+  closeClick() {
+    this.dialogRef.close();
+  }
 
-    this.patientCheckUpDescriptionService.addPatientDescription(model).subscribe((data: any) => {
-      if (data.success) {
-        showSuccessMessage(data.message);
-        this.dialogref.close(true);
-      }
-      else {
-        showErrorMessage(data.message);
-        this.loading = false;
-      }
+  private fillForm(detail: PatientCheckupDetail) {
+    this.PatientDescriptionForm.patchValue({
+      complaintOf: detail.complaint,
+      diagnosis: detail.diagnosis,
+      plan: detail.plan,
+      leftVision: detail.leftVision,
+      rightVision: detail.rightVision,
+      leftMG: detail.leftMG,
+      rightMG: detail.rightMG,
+      leftEOM: detail.leftEOM,
+      rightEom: detail.rightEOM,
+      leftOrtho: detail.leftOrtho,
+      rightOrtho: detail.rightOrtho,
+      leftTension: detail.leftTension,
+      rightTension: detail.rightTension,
+      leftAntSegment: detail.leftAntSegment,
+      rightAntSegment: detail.rightAntSegment,
+      leftDisc: detail.leftDisc,
+      rightDisc: detail.rightDisc,
+      leftMacula: detail.leftMacula,
+      rightMacula: detail.rightMacula,
+      leftPeriphery: detail.leftPeriphery,
+      rightPeriphery: detail.rightPeriphery,
     });
 
+    this.MedicineOption.clear();
+    this.medicinePotencyListArray.set([]);
+    (detail.medicine ?? []).forEach((item, index) => {
+      const medicineForm = createMedicineForm(this.fb);
+      this.MedicineOption.push(medicineForm);
+      this.loadSavedMedicine(medicineForm, item, index);
+    });
+    this.syncMedicineRows();
   }
-  //Its Close The DialogRef Modal
-  closeClick() {
 
-    this.dialogref.close();
+  /** The row's potency options must exist before the saved potency can be selected, so patch after they load. */
+  private loadSavedMedicine(medicineForm: MedicineForm, item: PrescriptionMedicine, index: number) {
+    this.medicineService.GetDoctorMedicinePotencyById({ medicineId: item.medicineId }).subscribe((result) => {
+      if (result.success) {
+        this.setPotencies(index, result.data);
+        medicineForm.patchValue({
+          ...item,
+          morning: item.morning ?? false,
+          afternoon: item.afternoon ?? false,
+          evening: item.evening ?? false,
+          night: item.night ?? false,
+          repeatEveryHours: item.repeatEveryHours ?? false,
+          repeatEveryTwoHours: item.repeatEveryTwoHours ?? false,
+        });
+      }
+    });
+  }
+
+  private setPotencies(index: number, potencies: MedicinePotencyOption[]) {
+    this.medicinePotencyListArray.update((lists) => {
+      const copy = [...lists];
+      copy[index] = potencies;
+      return copy;
+    });
+  }
+
+  private syncMedicineRows() {
+    this.medicineRows.set([...this.MedicineOption.controls]);
+  }
+
+  private textField() {
+    return this.fb.control<string | null>('', Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(1000), Validators.minLength(5)]));
+  }
+
+  private eyeField() {
+    return this.fb.control<string | null>(null, Validators.compose([NoWhitespaceValidator, Validators.pattern(Patterns.PatientEyeRegex)]));
   }
 }

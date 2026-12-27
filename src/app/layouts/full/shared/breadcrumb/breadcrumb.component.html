@@ -1,10 +1,10 @@
-@if(pageInfo?.['title']){ @if(pageInfo?.['title'] != 'Dashboard 1' &&
-pageInfo?.['title'] != 'Dashboard 2' && pageInfo?.['title'] != 'Dashboard 3'){
+@if(pageInfo()['title']){ @if(pageInfo()['title'] != 'Dashboard 1' &&
+pageInfo()['title'] != 'Dashboard 2' && pageInfo()['title'] != 'Dashboard 3'){
 <div class="bg-white rounded p-20 m-b-30">
   <div class="row">
     <div class="col-sm-8">
       <h4 class="page-title m-0 f-s-18 f-w-600">
-        {{ pageInfo?.['title'] }}
+        {{ pageInfo()['title'] }}
       </h4>
     </div>
     <div class="col-sm-4 text-right">
@@ -12,7 +12,7 @@ pageInfo?.['title'] != 'Dashboard 2' && pageInfo?.['title'] != 'Dashboard 3'){
         class="d-flex align-items-center justify-content-start justify-content-lg-end"
       >
         <ul class="breadcrumb">
-          @for (url of pageInfo?.['urls']; track url.url;let index = $index,last
+          @for (url of urls(); track url.url;let index = $index,last
           = $last ) { @if(!last){
 
           <li class="breadcrumb-item" [routerLink]="url.url">

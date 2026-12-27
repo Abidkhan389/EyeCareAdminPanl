@@ -1,16 +1,21 @@
-import { Component, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
-import { MatDialog } from '@angular/material/dialog';
-import { navItems } from '../../vertical/sidebar/sidebar-data';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
-import { BrandingComponent } from '../../vertical/sidebar/branding.component';
+import { Component, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AppSettings } from 'src/app/config';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { RouterLink } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { TablerIconComponent } from 'angular-tabler-icons';
 
-interface notifications {
+import { CoreService } from '../../../../services/core.service';
+import { BrandingComponent } from '../../vertical/sidebar/branding.component';
+import { navItems } from '../../vertical/sidebar/sidebar-data';
+
+interface HeaderNotification {
   id: number;
   icon: string;
   color: string;
@@ -19,14 +24,14 @@ interface notifications {
   subtitle: string;
 }
 
-interface profiledd {
+interface ProfileLink {
   id: number;
   title: string;
   link: string;
   new?: boolean;
 }
 
-interface apps {
+interface HeaderApp {
   id: number;
   icon: string;
   color: string;
@@ -34,29 +39,37 @@ interface apps {
   subtitle: string;
   link: string;
 }
+
+interface Language {
+  language: string;
+  code: string;
+  type?: string;
+  icon: string;
+}
+
 @Component({
-    selector: 'app-horizontal-header',
-    imports: [RouterModule, TablerIconsModule, MaterialModule, BrandingComponent, TranslateModule],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './header.component.html'
+  selector: 'app-horizontal-header',
+  imports: [BrandingComponent, MatButtonModule, MatMenuModule, MatToolbarModule, TablerIconComponent, RouterLink],
+  templateUrl: './header.component.html',
 })
 export class AppHorizontalHeaderComponent {
-  @Input() showToggle = true;
-  @Input() toggleChecked = false;
-  @Output() toggleMobileNav = new EventEmitter<void>();
-  @Output() toggleMobileFilterNav = new EventEmitter<void>();
-  @Output() toggleCollapsed = new EventEmitter<void>();
+  private readonly settings = inject(CoreService);
+  private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
 
-  showFiller = false;
+  readonly toggleMobileNav = output<void>();
+  readonly toggleMobileFilterNav = output<void>();
 
-  public selectedLanguage: any = {
+  protected readonly options = this.settings.options;
+
+  protected readonly selectedLanguage = signal<Language>({
     language: 'English',
     code: 'en',
     type: 'US',
     icon: '/assets/images/flag/icon-flag-en.svg',
-  };
+  });
 
-  public languages: any[] = [
+  protected readonly languages: Language[] = [
     {
       language: 'English',
       code: 'en',
@@ -80,35 +93,20 @@ export class AppHorizontalHeaderComponent {
     },
   ];
 
-  constructor(
-    private settings: CoreService,
-    private vsidenav: CoreService,
-    public dialog: MatDialog,
-    private translate: TranslateService
-  ) {
-    translate.setDefaultLang('en');
-  }
-
-  options = this.settings.getOptions();
-
-  setDark() {
+  protected setDark(): void {
     this.settings.toggleTheme();
   }
 
-  openDialog() {
-    const dialogRef = this.dialog.open(AppHorizontalSearchDialogComponent);
-
-    dialogRef.afterClosed().subscribe((result) => {
-      console.log(`Dialog result: ${result}`);
-    });
+  protected openDialog(): void {
+    this.dialog.open(AppHorizontalSearchDialogComponent);
   }
 
-  changeLanguage(lang: any): void {
+  protected changeLanguage(lang: Language): void {
     this.translate.use(lang.code);
-    this.selectedLanguage = lang;
+    this.selectedLanguage.set(lang);
   }
 
-  notifications: notifications[] = [
+  protected readonly notifications: HeaderNotification[] = [
     {
       id: 1,
       icon: 'a-b-2',
@@ -151,7 +149,7 @@ export class AppHorizontalHeaderComponent {
     },
   ];
 
-  profiledd: profiledd[] = [
+  protected readonly profiledd: ProfileLink[] = [
     {
       id: 1,
       title: 'My Profile',
@@ -180,7 +178,7 @@ export class AppHorizontalHeaderComponent {
     },
   ];
 
-  apps: apps[] = [
+  protected readonly apps: HeaderApp[] = [
     {
       id: 1,
       icon: 'solar:chat-line-line-duotone',
@@ -249,18 +247,20 @@ export class AppHorizontalHeaderComponent {
 }
 
 @Component({
-    selector: 'app-search-dialog',
-    imports: [RouterModule, MaterialModule, TablerIconsModule, FormsModule],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: 'search-dialog.component.html'
+  selector: 'app-search-dialog',
+  imports: [
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatDividerModule,
+    TablerIconComponent,
+    RouterLink,
+  ],
+  templateUrl: 'search-dialog.component.html',
 })
 export class AppHorizontalSearchDialogComponent {
-  searchText: string = '';
-  navItems = navItems;
-
-  navItemsData = navItems.filter((navitem) => navitem.displayName);
-
-  // filtered = this.navItemsData.find((obj) => {
-  //   return obj.displayName == this.searchinput;
-  // });
+  protected readonly searchText = signal('');
+  protected readonly navItemsData = navItems.filter((navitem) => navitem.displayName);
 }

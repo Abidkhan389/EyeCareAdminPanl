@@ -1,24 +1,10 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
+﻿import { Component } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-    selector: 'app-userManagement',
-    templateUrl: './userManagement.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MaterialModule, RouterOutlet]
+  selector: 'app-userManagement',
+  templateUrl: './userManagement.component.html',
+  imports: [RouterOutlet, MatCardModule],
 })
-export class userManagementComponent {
-  title = new BehaviorSubject<string>('UserManagement');
-
-  constructor(private route: ActivatedRoute) {}
-
-  ngOnInit(): void {
-    this.route.data.subscribe((data) => {
-      if (data['title']) {
-        this.title.next(data['title']); // Dynamically update title from route data
-      }
-    });
-  }
-}
+export class userManagementComponent {}

@@ -1,186 +1,181 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ENTER, COMMA } from '@angular/cdk/keycodes';
-
-import { Component, inject, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, FormArray, FormControl } from '@angular/forms';
-import { MatChipInputEvent } from '@angular/material/chips';
-import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+﻿import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
+
 import { ResultMessages } from 'src/app/_common/constant';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { MaterialModule } from 'src/app/material.module';
-import { MedicinesService } from 'src/app/medicine-management/Services/medicines.service';
-import { SharedModule } from 'src/app/shared/shared.module';
-import { Patterns } from 'src/app/shared/Validators/patterns';
-import { Messages } from 'src/app/shared/Validators/validation-messages';
-import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { AddEditMedicineComponent } from '../add-edit-medicine/add-edit-medicine.component';
-import { doctorList } from 'src/app/interfaces/IDoctorList';
+import { showErrorMessage } from 'src/app/_common/messages';
+import { IdoctorDto } from 'src/app/_common/_interfaces/doctor/IdoctorDto';
+import { SaveDoctorMedicineRequest } from '../../../models/doctor-medicine.models';
+import { MedicinesService } from '../../../Services/medicines.service';
+
+/** What the medicine list passes in: the medicine whose doctors are managed. */
+export interface MedicineDoctorDialogData {
+  MedicineId: string;
+  MedicineName: string;
+}
+
+type DoctorRowGroup = FormGroup<{ doctorId: FormControl<string | null> }>;
 
 @Component({
-    selector: 'app-medicine-doctor-management',
-    imports: [MaterialModule, SharedModule],
-    templateUrl: './medicine-doctor-management.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './medicine-doctor-management.component.scss'
+  selector: 'app-medicine-doctor-management',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatCardModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
+  templateUrl: './medicine-doctor-management.component.html',
+  styleUrl: './medicine-doctor-management.component.scss',
 })
-export class MedicineDoctorManagementComponent implements OnInit{
-  inEditMode: boolean = false;
-  doctorIdsList: number[] = []; // Holds selected doctor IDs
-  MedicinesDoctorForm: FormGroup;
-  doctorControl = new FormControl([]);
-  loading: any;
-  validationMessages = Messages.validation_messages;
-  hide = true;
-  readonly addOnBlur = true;
-  readonly separatorKeysCodes = [ENTER, COMMA] as const;
-  readonly announcer = inject(LiveAnnouncer);
-  minDate: Date = new Date(); // Today's date
-  maxDate: Date = new Date(new Date().setFullYear(new Date().getFullYear() + 4));
-  DoctorList: any;
-  medicineTypesList: any;
-  medicinePotencyList: any;
-  arrayDefine: boolean = false;
-  MedicineDoctorManagementList: any;
-  doctormedicineId:any;
-  constructor(private medicineService: MedicinesService, private fb: FormBuilder, protected router: Router, private dialogref: MatDialogRef<MedicineDoctorManagementComponent>,
-    private dilog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any) {
+export class MedicineDoctorManagementComponent implements OnInit {
+  private readonly medicineService = inject(MedicinesService);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly dialogRef = inject<MatDialogRef<MedicineDoctorManagementComponent, boolean>>(MatDialogRef);
+  readonly data = inject<MedicineDoctorDialogData>(MAT_DIALOG_DATA);
 
+  readonly MedicinesDoctorForm = this.fb.group({
+    medicineId: this.fb.control<string | null>(null),
+    doctorIds: this.fb.array<DoctorRowGroup>([]),
+  });
+  /** The doctor picker above the rows; its chosen ids are moved into the rows by "Add". */
+  readonly doctorControl = new FormControl<string[]>([], { nonNullable: true });
+  private readonly pickedDoctors = toSignal(this.doctorControl.valueChanges, { initialValue: this.doctorControl.value });
+  readonly noDoctorPicked = computed(() => this.pickedDoctors().length === 0);
+  private readonly status = toSignal(this.MedicinesDoctorForm.statusChanges, {
+    initialValue: this.MedicinesDoctorForm.status,
+  });
+  readonly invalid = computed(() => this.status() === 'INVALID');
+
+  readonly inEditMode = signal(false);
+  readonly loading = signal(false);
+  readonly arrayDefine = signal(false);
+  readonly doctorList = signal<IdoctorDto[]>([]);
+  /** Mirror of the form array's controls (the array itself is mutated in place). */
+  readonly doctorRows = signal<DoctorRowGroup[]>([]);
+  private doctorIdsList: string[] = [];
+
+  get doctorIds() {
+    return this.MedicinesDoctorForm.controls.doctorIds;
   }
+
   ngOnInit(): void {
-    this.validateform();
     if (this.data.MedicineId) {
-      this.GetDoctorMedicineById()
+      this.getDoctorMedicineById();
     }
-    this.GetAllDoctors();
-
-  }
-  GetDoctorMedicineById(){
-      this.medicineService
-        .GetDoctorMedicineMapping(this.data.MedicineId).pipe(
-          finalize(() => {
-            this.loading = false;
-          }))
-          .subscribe(result => {       
-            if (result.success) {
-              this.MedicineDoctorManagementList = result.data;
-              if (this.MedicineDoctorManagementList.doctorIds != null) {
-                this.MedicineDoctorManagementList.doctorIds.forEach(
-                  (pair: doctorList) => {
-                    this.doctorIds.push(
-                      this.fb.group({
-                        doctorId: new FormControl(pair.doctorId),
-                      })
-                    );
-                  }
-                );
-                this.MedicinesDoctorForm.patchValue(result.data);
-                this.inEditMode = true;
-              }
-              this.arrayDefine = true;
-            //this.isLoading = false;      
-            }
-          },
-            error => {
-              showErrorMessage(ResultMessages.serverError);
-            });      
-  }
-  validateform() {
-    this.MedicinesDoctorForm= this.fb.group({
-      medicineId : [null],
-      doctorIds: this.fb.array([]),
-    })
-  }
-  get doctorIds(): FormArray {
-    return this.MedicinesDoctorForm.get('doctorIds') as FormArray;
-  }
-  addStudentPair(doctorId: number) {
-    const studentGroup = this.createDoctorMedicineGroup(doctorId);
-    this.doctorIds.push(studentGroup);
+    this.getAllDoctors();
   }
 
-  createDoctorMedicineGroup(doctorId?: number): FormGroup {
+  getDoctorMedicineById(): void {
+    this.medicineService
+      .getDoctorMedicineMapping(this.data.MedicineId)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (response) => {
+          if (!response.success) return;
+          const mapping = response.data;
+          if (mapping.doctorIds != null) {
+            mapping.doctorIds.forEach((pair) => this.doctorIds.push(this.createDoctorMedicineGroup(pair.doctorId)));
+            this.MedicinesDoctorForm.patchValue({ medicineId: mapping.medicineId });
+            this.inEditMode.set(true);
+          }
+          this.syncRows();
+          this.arrayDefine.set(true);
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
+
+  createDoctorMedicineGroup(doctorId: string | null): DoctorRowGroup {
     return this.fb.group({
-      doctorId: [doctorId, Validators.required], // Changed to 'id' for consistency
+      doctorId: this.fb.control<string | null>(doctorId, Validators.required),
     });
   }
-  removeDoctorMedicinePair(index: number) {
+
+  removeDoctorMedicinePair(index: number): void {
     this.doctorIds.removeAt(index);
+    this.syncRows();
   }
 
-  // Handle selection change to update studentIdsList
-  onDoctorSelectionChange(event: any): void {
-    // Loop through the selected student IDs
-    event.value.forEach((studentId: number) => {
-      // Check if the studentId is already in the studentIdsList
-      if (!this.doctorIdsList.includes(studentId)) {
-        // If not, add it to the list
-        this.doctorIdsList.push(studentId);
+  /** Remembers every doctor ticked in the picker until "Add" moves them into the rows. */
+  onDoctorSelectionChange(event: MatSelectChange): void {
+    (event.value as string[]).forEach((doctorId) => {
+      if (!this.doctorIdsList.includes(doctorId)) {
+        this.doctorIdsList.push(doctorId);
       }
     });
   }
 
-  AddEdit(){
-    this.loading = true;
-    // this.addEdituser = this.userForm.value;
-    let model = Object.assign({}, this.MedicinesDoctorForm.getRawValue());
-    // let phn=Helpers.appendPhoneNumber(this.UserForm.get("mobileNumber").value)
-    // if(phn){
-    //   model.mobileNumber = phn;
-    // }
-    if (this.data.MedicineId)
-      model.medicineId = this.data.MedicineId
-      model.id = this.doctormedicineId
-
-      this.medicineService.addEditDoctorMedicines(model).subscribe((result: any) => {
-        if(result)
-          {
-            
-            this.dialogref.close(true);
-          }
-          else{
-           
-            this.loading = false;
-          }
-    });
-    
-  }
-   //Its Close The DialogRef Modal
-   closeClick() {
-    this.dialogref.close();
-  }
-  GetAllDoctors(){
-    this.loading = true;
-    this.medicineService.getAllDoctors().pipe(
-      finalize(() => {
-        this.loading = false;
-      }))
-      .subscribe(result => {
-        if (result) {
-          this.DoctorList = result.data;
+  AddEdit(): void {
+    this.loading.set(true);
+    const model: SaveDoctorMedicineRequest = {
+      medicineId: this.data.MedicineId,
+      doctorIds: this.doctorIds.getRawValue().map((row) => ({ doctorId: row.doctorId ?? '' })),
+    };
+    this.medicineService.addEditDoctorMedicines(model).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.dialogRef.close(true);
+        } else {
+          this.loading.set(false);
         }
       },
-        error => {
-          showErrorMessage(ResultMessages.serverError);
-        });
+      error: () => this.loading.set(false),
+    });
   }
-  AddDoctos() {
+
+  closeClick(): void {
+    this.dialogRef.close();
+  }
+
+  getAllDoctors(): void {
+    this.loading.set(true);
+    this.medicineService
+      .getAllDoctors()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.doctorList.set(response.data);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
+
+  /** Moves the doctors ticked in the picker into the rows (skipping ones already there). */
+  AddDoctos(): void {
     this.doctorIdsList.forEach((doctorId) => {
-      const exists = this.doctorIds.controls.some(
-        (control) => control.value.doctorId === doctorId
-      );
-  
+      const exists = this.doctorIds.controls.some((control) => control.value.doctorId === doctorId);
       if (!exists) {
         this.doctorIds.push(this.createDoctorMedicineGroup(doctorId));
       }
     });
     this.doctorIdsList = [];
     this.doctorControl.setValue([]);
-    this.arrayDefine = this.doctorIds.length > 0; // Ensure rows display
+    this.syncRows();
+    this.arrayDefine.set(this.doctorIds.length > 0);
   }
-  
-  getDoctorName(doctorId: any): string | undefined {
-    return this.DoctorList.find((f: any) => f.id === doctorId)?.userName;
+
+  getDoctorName(doctorId: string | null): string | undefined {
+    return this.doctorList().find((doctor) => doctor.id === doctorId)?.userName;
+  }
+
+  private syncRows(): void {
+    this.doctorRows.set([...this.doctorIds.controls]);
   }
 }

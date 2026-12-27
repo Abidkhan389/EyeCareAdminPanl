@@ -1,87 +1,89 @@
-
-import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { MatDialogRef,  MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { finalize } from 'rxjs';
+
 import { Helpers } from 'src/app/_common/_helper/app_helper';
 import { excelGeneratorService } from 'src/app/_common/_helper/excelGeneratorService';
+import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
-import { PatientCheckUpHistryReportsService } from 'src/services/Reports/patient-check-up-histry-reports.service';
-import { AuthService } from '../services/auth.service';
+import { SessionService } from 'src/app/core/session/session.service';
+import { PatientReportsByDoctorService } from './patient-reports-by-doctor.service';
 
 @Component({
-    selector: 'app-patient-reports-by-doctor',
-    imports: [MaterialModule, SharedModule],
-    templateUrl: './patient-reports-by-doctor.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./patient-reports-by-doctor.component.scss']
+  selector: 'app-patient-reports-by-doctor',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatProgressSpinnerModule,
+    DragDropModule,
+    ReactiveFormsModule,
+  ],
+  templateUrl: './patient-reports-by-doctor.component.html',
+  styleUrls: ['./patient-reports-by-doctor.component.scss'],
 })
-export class PatientReportsByDoctorComponent implements OnInit {
-  reportForm!: FormGroup;
-  loading: any;
-  maxDate: Date = new Date();
-  minDate!: Date;
+export class PatientReportsByDoctorComponent {
+  private readonly reportsService = inject(PatientReportsByDoctorService);
+  private readonly dialogRef = inject(MatDialogRef<PatientReportsByDoctorComponent>);
+  private readonly session = inject(SessionService);
+  private readonly fb = inject(NonNullableFormBuilder);
 
-  constructor(private patientCheckUpHistryReportsService: PatientCheckUpHistryReportsService, private fb: FormBuilder, private dialogref: MatDialogRef<PatientReportsByDoctorComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any,private authService:AuthService) { }
-  ngOnInit(): void {
-    this.minDate = this.getDateYearsBack(3);
-    this.validateform();
-  }
-  validateform() {
-    this.reportForm = this.fb.group({
-      fromDate: [],
-      toDate: []
-    });
-  }
+  readonly loading = signal(false);
+  readonly maxDate = new Date();
+  readonly minDate = this.getDateYearsBack(3);
+  readonly reportForm = this.fb.group({
+    fromDate: this.fb.control<Date | null>(null),
+    toDate: this.fb.control<Date | null>(null),
+  });
+
+  /** Loads the report and, only when the server answered `success`, downloads it as an Excel file. */
   GetCheckedPatientHistoryByDoctorReport() {
-    this.loading = true;
+    this.loading.set(true);
     const raw = this.reportForm.getRawValue();
-    const model= {
-      ...raw,
+    const model = {
       fromDate: Helpers.formatDate(raw.fromDate),
-      toDate: Helpers.formatDate(raw.toDate)
-    }
+      toDate: Helpers.formatDate(raw.toDate),
+    };
 
-    this.patientCheckUpHistryReportsService
-      .GetCheckedPatientHistoryByDoctorReport(model)
-      .pipe(finalize(() => this.loading = false))
+    this.reportsService
+      .getCheckedPatientHistoryByDoctorReport(model)
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (res: any) => {
-          if (res.success) {
-           // Logged in user name (example)
-        const userName =   localStorage.getItem('firstName') + ' ' + localStorage.getItem('lastName');
-
-        const fileName =
-          `PatientReport_${userName}_${Helpers.formatDate(new Date())}`;
-
-        excelGeneratorService
-          .exportDoctorPatientReport(res.data, fileName)
-          .then(() => {
-            showSuccessMessage('Excel downloaded successfully');
-            this.dialogref.close(true);
-          })
-          .catch((err) => {
-            console.error(err);
-            showErrorMessage('The Excel file could not be created.');
-          });
-          } else {
+        next: (res) => {
+          if (!res.success) {
             showErrorMessage(res.message);
+            return;
           }
+          const userName = this.session.read().fullName;
+          const fileName = `PatientReport_${userName}_${Helpers.formatDate(new Date())}`;
+
+          excelGeneratorService
+            .exportDoctorPatientReport(res.data, fileName)
+            .then(() => {
+              showSuccessMessage('Excel downloaded successfully');
+              this.dialogRef.close(true);
+            })
+            .catch(() => showErrorMessage('The Excel file could not be created.'));
         },
-        error: (err) => {
-          console.error(err);
-          showErrorMessage(this.data.message);
-        }
+        error: () => showErrorMessage(ResultMessages.serverError),
       });
   }
-  
-  //Its Close The DialogRef Modal
+
+  /** Closes the dialog without a report. */
   closeClick() {
-    this.dialogref.close();
+    this.dialogRef.close();
   }
+
   private getDateYearsBack(years: number): Date {
     const date = new Date();
     date.setFullYear(date.getFullYear() - years);

@@ -1,96 +1,74 @@
-import {
-  Component,
-  HostBinding,
-  Input,
-  OnInit,
-  OnChanges,
-  Output,
-  EventEmitter,
-  ChangeDetectionStrategy
-} from '@angular/core';
-import { NavItem } from './nav-item';
+import { NgClass } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
 import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { NavService } from '../../../../../services/nav.service';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
-import { TranslateModule } from '@ngx-translate/core';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
-import { CommonModule } from '@angular/common';
+import { NavItem } from './nav-item';
 
 @Component({
-    selector: 'app-nav-item',
-    imports: [TranslateModule, TablerIconsModule, MaterialModule, CommonModule],
-    templateUrl: './nav-item.component.html',
-    styleUrls: [],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    animations: [
-        trigger('indicatorRotate', [
-            state('collapsed', style({ transform: 'rotate(0deg)' })),
-            state('expanded', style({ transform: 'rotate(180deg)' })),
-            transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4,0.0,0.2,1)')),
-        ]),
-    ]
-})
-export class AppNavItemComponent implements OnChanges {
-  @Output() toggleMobileLink: any = new EventEmitter<void>();
-  @Output() notify: EventEmitter<boolean> = new EventEmitter<boolean>();
-
-  expanded: any = false;
-  disabled: any = false;
-  twoLines: any = false;
-  @HostBinding('attr.aria-expanded') ariaExpanded = this.expanded;
-  @Input() item: NavItem | any;
-  @Input() depth: any;
-
-  constructor(public navService: NavService, public router: Router) {
-    if (this.depth === undefined) {
-      this.depth = 0;
-    }
-  }
-
-  ngOnChanges() {
-    this.navService.currentUrl.subscribe((url: string) => {
-      if (this.item.route && url) {
-        // console.log(`Checking '/${this.item.route}' against '${url}'`);
-        this.expanded = url.indexOf(`/${this.item.route}`) === 0;
-        this.ariaExpanded = this.expanded;
-        //console.log(`${this.item.route} is expanded: ${this.expanded}`);
+  selector: 'app-nav-item',
+  imports: [MatIconModule, MatListModule, TranslatePipe, NgClass],
+  templateUrl: './nav-item.component.html',
+  host: { '[attr.aria-expanded]': 'expanded()' },
+  // The arrow turns when the menu opens; a CSS transition does what the deprecated
+  // @angular/animations trigger did (same 225 ms curve).
+  styles: [
+    `
+      .indicator {
+        transition: transform 225ms cubic-bezier(0.4, 0, 0.2, 1);
       }
-    });
-  }
+      .indicator.expanded {
+        transform: rotate(180deg);
+      }
+    `,
+  ],
+})
+export class AppNavItemComponent {
+  private readonly router = inject(Router);
+  private readonly navService = inject(NavService);
 
-  onItemSelected(item: NavItem) {
-    if (!item.children || !item.children.length) {
-      this.router.navigate([item.route]);
-      
+  readonly item = input.required<NavItem>();
+  readonly depth = input(0);
+  readonly notify = output<void>();
+
+  /** Open when the current URL is under this item's route; a click on a parent toggles it. */
+  protected readonly expanded = linkedSignal<{ url: string | undefined; route: string | undefined }, boolean>({
+    source: () => ({ url: this.navService.currentUrl(), route: this.item().route }),
+    computation: ({ url, route }, previous) =>
+      route && url ? url.startsWith(route.startsWith('/') ? route : `/${route}`) : (previous?.value ?? false),
+  });
+
+  /** Highlights the entry whose route is the current page (re-evaluated on every navigation). */
+  protected readonly isActive = computed(() => {
+    this.navService.currentUrl();
+    const route = this.item().route;
+    return route ? this.router.isActive(route, true) : false;
+  });
+
+  protected onItemSelected(item: NavItem): void {
+    if (!item.children?.length) {
+      if (item.route) {
+        this.router.navigate([item.route]);
+      }
+    } else {
+      this.expanded.update((open) => !open);
     }
-    if (item.children && item.children.length) {
-      this.expanded = !this.expanded;
-    }
-    //scroll
     window.scroll({
       top: 0,
       left: 0,
       behavior: 'smooth',
     });
-    if (!this.expanded){
-    if (window.innerWidth < 1024) {
+    if (!this.expanded() && window.innerWidth < 1024) {
       this.notify.emit();
     }
   }
-  }
 
-  onSubItemSelected(item: NavItem) {
-    if (!item.children || !item.children.length){
-      if (this.expanded && window.innerWidth < 1024) {
-        this.notify.emit();
-      }
+  protected onSubItemSelected(item: NavItem): void {
+    if (!item.children?.length && this.expanded() && window.innerWidth < 1024) {
+      this.notify.emit();
     }
   }
 }

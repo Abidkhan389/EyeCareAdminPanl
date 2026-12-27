@@ -1,4 +1,4 @@
-@if (loading) {
+﻿@if (loading()) {
   <div class="loading-spinner-overlay">
     <mat-spinner></mat-spinner>
   </div>
@@ -40,7 +40,7 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Select Medicine Type</mat-label>
             <mat-select formControlName="medicineTypeId">
-              @for (type of medicineTypesList; track type) {
+              @for (type of medicineTypesList(); track type) {
                 <mat-option [value]="type.medicineTypeId">
                   {{ type.medicineTypeName }}
                 </mat-option>
@@ -60,7 +60,7 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Select Medicine Potency</mat-label>
             <mat-select formControlName="medicineTypePotencyId">
-              @for (type of medicinePotencyList; track type) {
+              @for (type of medicinePotencyList(); track type) {
                 <mat-option [value]="type.medicineTypePotencyId">
                   {{ type.potency }}
                 </mat-option>
@@ -106,7 +106,7 @@
             <i class="fa fa-close"></i> Cancel
           </button>
 
-          <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="MedicinesForm.invalid">
+          <button mat-raised-button color="primary" type="submit" class="saveButton" [disabled]="invalid()">
             {{ data.MedicineId ? "Update Medicine" : "Create Medicine" }}
           </button>
         </div>

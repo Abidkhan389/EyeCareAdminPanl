@@ -1,281 +1,214 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ProfileSettingService } from '../../Services/profile-setting.service';
-import { Messages } from '../../../shared/Validators/validation-messages';
-import { Patterns } from 'src/app/shared/Validators/patterns';
-import { NoWhitespaceValidator } from 'src/app/shared/Validators/validators';
-import { RepoResponse } from 'src/app/apiTypes/RepoResponse';
-import { Observable } from 'rxjs';
-import { IBrand } from 'src/app/shared/models/brand';
-import { BrandService } from 'src/app/shared/services/brand.service';
+﻿import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, Router } from '@angular/router';
-import { showErrorMessage, showSuccessMessage } from 'src/app/_common/messages';
-import { CommonModule } from '@angular/common';
-import { SharedModule } from 'src/app/shared/shared.module';
+import { MatTabsModule } from '@angular/material/tabs';
+import { ActivatedRoute } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TablerIconComponent } from 'angular-tabler-icons';
+
+import { SessionService } from '../../../core/session/session.service';
+import { ROLES } from '../../../shared/models/ROLES';
+import { Patterns } from '../../../shared/Validators/patterns';
+import { Messages } from '../../../shared/Validators/validation-messages';
+import { NoWhitespaceValidator } from '../../../shared/Validators/validators';
+import { ProfileSettingService } from '../../Services/profile-setting.service';
+
+const DEFAULT_PICTURE = '/assets/images/profile/user-1.jpg';
+
+/** Sets `passwordMismatch` on the confirm field while it differs from the new password. */
+function comparePasswords(group: AbstractControl): null {
+  const passwordCtrl = group.get('newPassword');
+  const confirmPasswordCtrl = group.get('confirmNewPassword');
+
+  if (confirmPasswordCtrl?.errors == null || !confirmPasswordCtrl.errors['passwordMismatch']) {
+    if (passwordCtrl?.value !== confirmPasswordCtrl?.value) {
+      confirmPasswordCtrl?.setErrors({ passwordMismatch: true });
+    } else {
+      confirmPasswordCtrl?.setErrors(null);
+    }
+  }
+  return null;
+}
 
 @Component({
-    selector: 'app-profile-setting',
-    templateUrl: './profile-setting.component.html',
-    styleUrl: './profile-setting.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, SharedModule]
+  selector: 'app-profile-setting',
+  templateUrl: './profile-setting.component.html',
+  styleUrl: './profile-setting.component.scss',
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    MatCardModule,
+    MatSlideToggleModule,
+    MatTabsModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    TablerIconComponent,
+  ],
 })
 export class ProfileSettingComponent implements OnInit {
-  UserForm : FormGroup
-  brand$!: Observable<IBrand>;
-  validationMessages = Messages.validation_messages;
-  isLoading:boolean=true;
-  hidePassword = true;
-  oldPassword:any;
-  selectedFile:any;
-  entityId:any;
-  userId:any;
-  oldPicture:any;
-  imageChange:boolean=false;
-  profilePicture: string;
-  selectedTab: string = '';
-  selectedIndex: number = 0; // Default to the first tab
-  constructor(private fb:FormBuilder , private profileSettingService : ProfileSettingService,private message: MatSnackBar,
-     private brandService: BrandService,private route: ActivatedRoute,private router: Router
-    ){
-    this.ValidateForm();
-    this.loadUserInfo();
-  }
-  ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.selectedTab = params['tab'];
-      switch (this.selectedTab) {
-        case 'profile':
-          this.selectedIndex = 0;  // Profile tab
-          break;
-        case 'subscription':
-          this.selectedIndex = 1;  // Subscription tab
-          break;
-          case 'security':
-            this.selectedIndex = 3;  // security tab
-            break;
-          case 'invoice':
-            this.selectedIndex = 4;  // invoice tab
-            break;
-        default:
-          this.selectedIndex = 0;  // Default to Profile tab
-          break;
-      }
-      this.isLoading = false; // Assume data is loaded after setting the tab
-    });
-    this.brand$ = this.brandService.brand$;
-    this.UserForm.get('oldPassword')?.valueChanges.subscribe(value=>{
-      this.oldPassword=value;
-    });
-  }
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly profileSettingService = inject(ProfileSettingService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly route = inject(ActivatedRoute);
+  private readonly session = inject(SessionService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  loadUserInfo()
-  {
-    let model = Object.assign({});
-    model.emailOrPhoneNumber=localStorage.getItem('email');
-    model.userId= localStorage.getItem('id');
-    this.profileSettingService.GetUserProfileByEmailAndId(model).subscribe({
-      next: (response: RepoResponse<any[]>) => {
-        if (response.success) {
-          this.UserForm.patchValue(response.data); 
-          this.UserForm.get('emailorPhoneNumber')?.disable();
-          this.entityId=this.UserForm.get('entityId')?.value;
-          this.userId=this.UserForm.get('userId')?.value;
-          this.selectedFile= this.UserForm.get('profilePicture')?.value;
-          const profileImage =this.UserForm.get('profilePicture')?.value;
-          this.oldPicture = profileImage ? `/UploadedFiles/${profileImage}` : '/assets/images/profile/user-1.jpg' ;
-          this.profilePicture =profileImage ? `/UploadedFiles/${profileImage}` : '/assets/images/profile/user-1.jpg';
-          this.isLoading = false;
-        }
-      },
-      error: (err) => {
-        this.isLoading = false;
-      },
-    });
-  }
-  
-  ValidateForm()
-  {
-    this.UserForm = this.fb.group({
-      userId: ['' ], // UserId is required and should match the type (string)
-      firstName: ['', [
-        Validators.compose([
-          NoWhitespaceValidator,
-          Validators.pattern(Patterns.titleRegex),
-          Validators.maxLength(100)
-        ])
-      ]],
-      lastName: ['', [
-        Validators.compose([
-          NoWhitespaceValidator,
-          Validators.pattern(Patterns.titleRegex),
-          Validators.maxLength(100)
-        ])
-      ]],
-      profilePicture: [''], // ProfilePicture is optional
-      phoneNumber: ['', [
-        Validators.compose([
-          NoWhitespaceValidator,
-          Validators.pattern(Patterns.Num),
-          Validators.maxLength(15) // Assuming max length for phone numbers
-        ])
-      ]],
-      emailorPhoneNumber: ['', [
-        Validators.compose([
+  readonly validationMessages = Messages.validation_messages;
+
+  readonly UserForm = this.fb.group(
+    {
+      userId: [''],
+      firstName: ['', [NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(100)]],
+      lastName: ['', [NoWhitespaceValidator, Validators.pattern(Patterns.titleRegex), Validators.maxLength(100)]],
+      profilePicture: [''],
+      phoneNumber: ['', [NoWhitespaceValidator, Validators.pattern(Patterns.Num), Validators.maxLength(15)]],
+      emailorPhoneNumber: [
+        '',
+        [
           NoWhitespaceValidator,
           Validators.required,
           Validators.pattern(Patterns.emailOrPhoneRegex),
-          Validators.maxLength(100)
-        ])
-      ]],
+          Validators.maxLength(100),
+        ],
+      ],
       oldPassword: [
         '',
-        Validators.compose([
-          NoWhitespaceValidator,
-          Validators.pattern(Patterns.passwordRegex),Validators.minLength(4),
-          Validators.maxLength(20),
-        ]),
+        [NoWhitespaceValidator, Validators.pattern(Patterns.passwordRegex), Validators.minLength(4), Validators.maxLength(20)],
       ],
       newPassword: [
         '',
-        Validators.compose([
-          NoWhitespaceValidator,
-          Validators.pattern(Patterns.passwordRegex),Validators.minLength(4),
-          Validators.maxLength(20),
-        ]),
+        [NoWhitespaceValidator, Validators.pattern(Patterns.passwordRegex), Validators.minLength(4), Validators.maxLength(20)],
       ],
       confirmNewPassword: [
         '',
-        Validators.compose([
-          NoWhitespaceValidator,
-          Validators.pattern(Patterns.passwordRegex),Validators.minLength(4),
-          Validators.maxLength(20),
-        ]),
+        [NoWhitespaceValidator, Validators.pattern(Patterns.passwordRegex), Validators.minLength(4), Validators.maxLength(20)],
       ],
-      passwordChange: [false] // Boolean default value
+      passwordChange: [false],
     },
-    { validator: this.comparePasswords }
+    { validators: comparePasswords },
   );
-    
-  }
-  comparePasswords(fb: FormGroup) {
-    const passwordCtrl = fb.get('newPassword');
-    const confirmPasswordCtrl = fb.get('confirmNewPassword');
-  
-    if (confirmPasswordCtrl?.errors == null || !confirmPasswordCtrl.errors['passwordMismatch']) {
-      if (passwordCtrl?.value !== confirmPasswordCtrl?.value) {
-        confirmPasswordCtrl?.setErrors({ passwordMismatch: true });
-      } else {
-        confirmPasswordCtrl?.setErrors(null);
+
+  readonly isLoading = signal(true);
+  readonly hidePassword = signal(true);
+  readonly profilePicture = signal(DEFAULT_PICTURE);
+  /** Index of the open tab (two-way bound to the tab group). */
+  readonly selectedIndex = signal(0);
+
+  /** The picture picked in the file dialog, or the stored picture path until a new one is picked. */
+  private selectedFile: File | string | null = null;
+  private oldPicture = DEFAULT_PICTURE;
+
+  ngOnInit(): void {
+    this.loadUserInfo();
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      switch (params['tab']) {
+        case 'subscription':
+          this.selectedIndex.set(1);
+          break;
+        case 'security':
+          this.selectedIndex.set(3);
+          break;
+        case 'invoice':
+          this.selectedIndex.set(4);
+          break;
+        default: // 'profile' and anything else
+          this.selectedIndex.set(0);
+          break;
       }
+      this.isLoading.set(false);
+    });
+  }
+
+  loadUserInfo(): void {
+    const user = this.session.read();
+    this.profileSettingService.GetUserProfileByEmailAndId({ emailOrPhoneNumber: user.userName, userId: user.id }).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.UserForm.patchValue({ ...response.data, profilePicture: response.data.profilePicture ?? '' });
+          this.UserForm.controls.emailorPhoneNumber.disable();
+          const profileImage = this.UserForm.controls.profilePicture.value;
+          this.selectedFile = profileImage;
+          this.oldPicture = profileImage ? `/UploadedFiles/${profileImage}` : DEFAULT_PICTURE;
+          this.profilePicture.set(this.oldPicture);
+          this.isLoading.set(false);
+        }
+      },
+      error: () => this.isLoading.set(false),
+    });
+  }
+
+  onFormSubmit(): void {
+    this.isLoading.set(true);
+    const model = new FormData();
+    const formValues = this.UserForm.getRawValue();
+    (Object.keys(formValues) as (keyof typeof formValues)[]).forEach((key) => {
+      model.append(key, String(formValues[key]));
+    });
+
+    // A new password counts as a change only when it differs from the old one.
+    const { newPassword, oldPassword } = formValues;
+    model.set('passwordChange', newPassword && oldPassword !== newPassword ? 'true' : 'false');
+
+    model.append('EntityType', 'Profile');
+    if (this.selectedFile instanceof File) {
+      model.append('File', this.selectedFile);
+    }
+
+    this.profileSettingService.UpdateUserProfile(model).subscribe({
+      next: () => this.isLoading.set(false),
+      error: () => {
+        this.showErrorMessage('User Profile Can not be Updated  successfully');
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      this.selectedFile = file;
+
+      // The form keeps the picture as a base64 data URL; the file itself is uploaded as `File`.
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64String = reader.result as string;
+        this.UserForm.controls.profilePicture.setValue(base64String);
+        this.profilePicture.set(base64String);
+      };
+      reader.readAsDataURL(file);
     }
   }
-  
-  get passwordMatchError() {
-    return (
-      this.UserForm.get('confirmNewPassword')?.hasError('passwordMismatch') &&
-      this.UserForm.get('confirmNewPassword')?.touched
-    );
+
+  resetPicture(): void {
+    this.selectedFile = this.oldPicture;
+    this.profilePicture.set(this.oldPicture);
   }
-  onFormSubmit(){
-    this.isLoading=true;
-    let model = new FormData(); // Create a FormData object
 
-// Append regular form data
-const formValues = this.UserForm.getRawValue();
-Object.keys(formValues).forEach((key) => {
-  model.append(key, formValues[key]);
-});
-
-// Check if the password has changed
-let newPassword = this.UserForm.get('newPassword')?.value;
-// Ensure newPassword is not null or an empty string before comparing
-if (newPassword && newPassword !== '' && this.oldPassword !== newPassword) {
-  model.set('passwordChange', 'true'); 
-} else {
-  model.set('passwordChange', 'false');
-}
-
-model.append('EntityType', "Profile");
-// Append the selected file if present
-if (this.selectedFile) {
-  model.append('File', this.selectedFile);  
-}
-    this.profileSettingService.UpdateUserProfile(model).subscribe({
-      next: (response: RepoResponse<any[]>) => {
-        if (response.success) {
-          // if(this.imageChange)
-          // {
-          //   this.fileUploadMethod();
-          // }
-          showSuccessMessage(response.message);
-          this.isLoading = false;
-        }
-        else{
-           showErrorMessage(response.message);
-                  this.isLoading = false;
-        }
-      },
-      error: (err) => {
-        this.showErrorMessage('User Profile Can not be Updated  successfully');
-        this.isLoading = false;
-      },
-    });
-    
-   
-  }
- 
-  onFileSelected(event:any)
-  {
-    const input = event.target as HTMLInputElement;
-
-  if (input.files && input.files[0]) {
-    const file = input.files[0];
-    this.selectedFile=file;
-
-    console.log('File selected:', this.selectedFile); 
-    // Example: Convert the file to a base64 string for storing in the form control
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64String = reader.result as string;
-
-      // Update the form control with the base64 string
-      this.UserForm.get('profilePicture')?.setValue(base64String);
-      this.profilePicture = base64String;
-      this.imageChange=true;
-    };
-    
-
-    reader.readAsDataURL(file); // Read the file as a base64 data URL
-  }
-  }
-  resetPicture()
-  {
-    this.selectedFile=this.oldPicture;
-    this.profilePicture = this.oldPicture;
-    this.imageChange=false;
-  }
-  showSuccessMessage(successMessage: string) {
-    this.message.open(successMessage, 'Close', {
-      duration: 3000, // Duration in milliseconds
+  showErrorMessage(failMessage: string): void {
+    this.snackBar.open(failMessage, 'Retry', {
+      duration: 5000,
       horizontalPosition: 'center',
-      verticalPosition: 'bottom', // or 'top'
-      panelClass: ['success-snackbar'], // Optional: for custom styling
+      verticalPosition: 'bottom',
+      panelClass: ['error-snackbar'],
     });
   }
-  showErrorMessage(failMessage: string) {
-    this.message.open(failMessage, 'Retry', {
-      duration: 5000, // Duration in milliseconds
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom', // or 'top'
-      panelClass: ['error-snackbar'], // Optional: for custom styling
-    });
-  }
- 
+
+  /** True for the Admin and SuperAdmin roles (the stored roles are 'Admin' / 'SuperAdmin', not upper-case). */
   isAdminOrSuperAdmin(): boolean {
-    const userRole = localStorage.getItem('roles');
-    // Check if the role is Admin or SuperAdmin
-    return userRole=== 'ADMIN' || userRole === 'SUPERADMIN';
+    return this.session.hasAnyRole([ROLES.Admin, ROLES.SuperAdmin]);
   }
 }
+
+

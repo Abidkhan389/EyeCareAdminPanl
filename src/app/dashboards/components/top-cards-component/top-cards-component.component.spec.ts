@@ -4,21 +4,17 @@ import { provideAppTesting } from '../../../../testing/app-testing';
 import { AppTopCardsComponentComponent } from './top-cards-component.component';
 
 describe('AppTopCardsComponentComponent', () => {
-  let component: AppTopCardsComponentComponent;
   let fixture: ComponentFixture<AppTopCardsComponentComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AppTopCardsComponentComponent],
-      providers: [...provideAppTesting()],
-    }).compileComponents();
-
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [AppTopCardsComponentComponent], providers: [...provideAppTesting()] });
     fixture = TestBed.createComponent(AppTopCardsComponentComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders the card container with no cards (the API has no data for them) and makes no request', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('mat-card')).not.toBeNull();
+    expect(root.querySelectorAll('.col').length).toBe(0);
   });
 });

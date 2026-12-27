@@ -1,73 +1,62 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+﻿import { DatePipe, NgStyle } from '@angular/common';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
+
 import { ResultMessages } from 'src/app/_common/constant';
 import { showErrorMessage } from 'src/app/_common/messages';
+import { MedicineDetail } from '../../models/medicine.models';
 import { MedicinesService } from '../../Services/medicines.service';
-import { ActivatedRoute } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { MaterialModule } from 'src/app/material.module';
-import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
-    selector: 'app-view-medicine',
-    imports: [MaterialModule, CommonModule, SharedModule],
-    templateUrl: './view-medicine.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './view-medicine.component.scss'
+  selector: 'app-view-medicine',
+  imports: [MatCardModule, MatProgressSpinnerModule, NgStyle, DatePipe],
+  templateUrl: './view-medicine.component.html',
+  styleUrl: './view-medicine.component.scss',
 })
-export class ViewMedicineComponent {
-  loading:boolean= true;
-  medicineDetail:any
-  
-constructor(
-    private route: ActivatedRoute,
-    private medicineService:MedicinesService,
-  ) {
-    
-  }
+export class ViewMedicineComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly medicineService = inject(MedicinesService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly loading = signal(true);
+  /** Null until the medicine has loaded; the template shows "N/A" meanwhile. */
+  readonly medicineDetail = signal<MedicineDetail | null>(null);
+
   ngOnInit(): void {
-    this.route.params.subscribe((params) => {
-      const id = params['id']; // Get employee ID from the route
-      this.GetMedicine(id);
+    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.getMedicine(params['id']);
     });
   }
 
-  GetMedicine(id:any) {
-     this.loading = true;
-     let model = Object.assign({});
-     model.id = id;
-   
-     this.medicineService.getMedicineById(model).pipe(
-       finalize(() => {
-         this.loading = false; // ✅ Ensures `loading` is reset when the API call completes
-       })
-     )
-     .subscribe(
-       (result: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-         if (result) {
-          this.medicineDetail=result.data;
-         }
-       },
-       (error: any) => { // ✅ Explicitly define type as 'any' to avoid TS7006
-         showErrorMessage(ResultMessages.serverError);
-       }
-     );
-   }
-   isExpiringSoon(date: string | null): boolean {
+  getMedicine(id: string): void {
+    this.loading.set(true);
+    this.medicineService
+      .getMedicineById(id)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.medicineDetail.set(response.data);
+          }
+        },
+        error: () => showErrorMessage(ResultMessages.serverError),
+      });
+  }
+
+  /** Red when the medicine expires today, tomorrow or already has. */
+  isExpiringSoon(date: string | null | undefined): boolean {
     if (!date) return false;
-  
+
     const expiryDate = new Date(date);
     const currentDate = new Date();
-  
-    // Reset time to 00:00:00 for accurate day comparison
     expiryDate.setHours(0, 0, 0, 0);
     currentDate.setHours(0, 0, 0, 0);
-  
-    // Calculate the difference in days
-    const timeDifference = expiryDate.getTime() - currentDate.getTime();
-    const differenceInDays = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-  
-    // Mark red if expiry is today, in the past, or within 5 days
+
+    const differenceInDays = Math.ceil((expiryDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24));
     return differenceInDays <= 1;
   }
 }

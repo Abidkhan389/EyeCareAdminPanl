@@ -1,40 +1,16 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CoreService } from 'src/app/services/core.service';
-import { AppSettings } from 'src/app/config';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { RouterOutlet } from '@angular/router';
-import { MaterialModule } from 'src/app/material.module';
 
+import { CoreService } from '../../services/core.service';
+
+/** Layout of the sign-in / register pages: just the router outlet inside the themed container. */
 @Component({
-    selector: 'app-blank',
-    templateUrl: './blank.component.html',
-    styleUrls: [],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterOutlet, MaterialModule, CommonModule]
+  selector: 'app-blank',
+  templateUrl: './blank.component.html',
+  imports: [RouterOutlet, MatSidenavModule, NgClass],
 })
 export class BlankComponent {
-  private htmlElement!: HTMLHtmlElement;
-
-  options = this.settings.getOptions();
-
-  constructor(private settings: CoreService) {
-    this.htmlElement = document.querySelector('html')!;
-    // Initialize project theme with options
-    this.receiveOptions(this.options);
-  }
-
-  receiveOptions(options: AppSettings): void {
-    this.options = options;
-    this.toggleDarkTheme(options);
-  }
-
-  toggleDarkTheme(options: AppSettings) {
-    if (options.theme === 'dark') {
-      this.htmlElement.classList.add('dark-theme');
-      this.htmlElement.classList.remove('light-theme');
-    } else {
-      this.htmlElement.classList.remove('dark-theme');
-      this.htmlElement.classList.add('light-theme');
-    }
-  }
+  protected readonly options = inject(CoreService).options;
 }

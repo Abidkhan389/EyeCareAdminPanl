@@ -1,14 +1,14 @@
 <mat-toolbar class="topbar">
   <!-- --------------------------------------------------------------- -->
   <!-- Desktop Menu -->
-  @if(showToggle) {
+  @if(showToggle()) {
     <button mat-mini-fab color="inherit" (click)="toggleCollapsed.emit()" class="d-flex justify-content-center">
       <i class="iconify icon-20 d-flex" data-icon="solar:hamburger-menu-line-duotone"></i>
     </button>
   }
 
   <!-- Mobile Menu -->
-  @if(!showToggle) {
+  @if(!showToggle()) {
     <button mat-mini-fab color="inherit" (click)="toggleMobileNav.emit()" class="d-flex justify-content-center">
       <i class="iconify icon-20 d-flex" data-icon="solar:hamburger-menu-line-duotone"></i>
     </button>
@@ -64,13 +64,13 @@
   </div>
 
   <span class="flex-1-auto"></span>
-  @if (isSuperAdmin) {
+  @if (isSuperAdmin()) {
     <button mat-mini-fab color="inherit" (click)="openPatientReports()" matTooltip="Reports">
       <mat-icon>assignment</mat-icon>
     </button>
   }
   <button mat-mini-fab color="inherit" aria-label="lightdark" class="d-flex justify-content-center" (click)="setDark()">
-    <i-tabler class="d-flex icon-22" [name]="options.theme === 'dark' ? 'sun' : 'moon'"></i-tabler>
+    <i-tabler class="d-flex icon-22" [name]="options().theme === 'dark' ? 'sun' : 'moon'"></i-tabler>
   </button>
 
   <!-- Mobile Menu -->
@@ -83,7 +83,7 @@
   mat-mini-fab
   color="inherit"
   class="d-flex justify-content-center"
-  [(ngModel)]="options.theme"
+  [(ngModel)]="options().theme"
   (change)="setDark()"
   >
   <span [value]="'dark'">
@@ -144,7 +144,7 @@
 <!-- langugage Dropdown -->
 <!-- --------------------------------------------------------------- -->
 <button [matMenuTriggerFor]="flags" mat-mini-fab color="inherit">
-  <img [src]="selectedLanguage.icon" class="rounded-circle object-cover icon-20" />
+  <img [src]="selectedLanguage().icon" class="rounded-circle object-cover icon-20" />
 </button>
 <mat-menu #flags="matMenu" class="cardWithShadow">
   @for(lang of languages; track lang.icon) {
@@ -163,7 +163,7 @@
 <button mat-fab extended color="inherit" [matMenuTriggerFor]="profilemenu" aria-label="Notifications"
   class="d-flex justify-content-center profile-btn-dd">
   <div class="d-flex align-items-center gap-4">
-    <img src="{{ this.userDetail.userProfilePicturePath }}" class="rounded-circle object-cover icon-35 profile-dd"
+    <img src="{{ userDetail().userProfilePicturePath }}" class="rounded-circle object-cover icon-35 profile-dd"
       width="35" />
 
       <i data-icon="solar:alt-arrow-down-bold" class="iconify f-s-8"></i>
@@ -172,20 +172,19 @@
   <mat-menu #profilemenu="matMenu" class="topbar-dd cardWithShadow">
     <div class="p-x-32 p-y-16">
       <div class="d-flex align-items-center p-b-24 b-b-1 m-t-16">
-        <img src="{{ this.userDetail.userProfilePicturePath }}" class="rounded-circle" width="56" />
+        <img src="{{ userDetail().userProfilePicturePath }}" class="rounded-circle" width="56" />
         <div class="m-l-16">
           <h6 class="f-s-14 f-w-600 m-0 mat-subtitle-1 d-flex align-items-center">
-            {{ this.userDetail.userFullName }}
+            {{ userDetail().userFullName }}
           </h6>
-          <span> {{ this.userDetail.userEmail }}</span>
+          <span> {{ userDetail().userEmail }}</span>
         </div>
       </div>
     </div>
     <div class="p-x-32 p-b-16">
-      @for (profile of profiledd; track trackByTitle($index, profile)) {
+      @for (profile of profiledd; track profile.title) {
         @if (
-          userDetail.userRole === 'ADMIN' ||
-          userDetail.userRole === 'SUPERADMIN' ||
+          isAdmin() ||
           (profile.title !== 'My Subscription' &&
           profile.title !== 'My Invoice' &&
           profile.title !== ' Account Settings')
